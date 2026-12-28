@@ -882,7 +882,20 @@ async function fetchStatus(force = false) {
   if (apiAvailable || !IS_HTTP || statusBusy) return false;
   statusBusy = true;
   try {
-    const res = await fetch(`https://raw.githubusercontent.com/pongpal588-ui/regent-fids/main/status.json?t=${Date.now()}`, { cache: "no-store" });
+    const t = Date.now();
+    let res = null;
+    if (force) {
+      try {
+        const apiRes = await fetch(`https://api.github.com/repos/pongpal588-ui/regent-fids/contents/status.json?ref=main&_=${t}`, {
+          cache: "no-store",
+          headers: { "Accept": "application/vnd.github.raw+json" }
+        });
+        if (apiRes.ok) res = apiRes;
+      } catch (e) { /* raw fallback */ }
+    }
+    if (!res) {
+      res = await fetch(`https://raw.githubusercontent.com/pongpal588-ui/regent-fids/main/status.json?t=${t}`, { cache: "no-store" });
+    }
     if (!res.ok) { statusPresent = false; return false; }
     const j = await res.json();
     if (j && j.ok !== false && Array.isArray(j.flights)) {
