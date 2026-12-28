@@ -1025,7 +1025,7 @@ function isOldPick(it, arrMap, future, nowM) {
   const st = r.status || "";
   if (!st.includes("도착") && !st.includes("착륙")) return false;
   const m = toMin(r.arrEst || r.arrStd);
-  return m !== null && (nowM - m) >= 35;
+  return m !== null && (nowM - m) >= 30;
 }
 function shortCity(s) {
   return (s || "").split("/")[0].replace(/\([^)]*\)/g, "").trim();
