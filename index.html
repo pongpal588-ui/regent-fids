@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0E1116">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="리젠트 배차">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon.png">
@@ -601,10 +601,9 @@ thead th { position: sticky; top: 0; z-index: 25; background: #181E27; box-shado
       #0A0E16 !important;
   }
   header {
-    background: rgba(14, 19, 29, 0.84) !important;
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border-bottom: 1px solid rgba(148, 163, 184, 0.14) !important;
+    background: #101621 !important;
+    padding-top: calc(14px + env(safe-area-inset-top)) !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18) !important;
   }
   .strip {
     background: rgba(20, 26, 38, 0.82) !important;
