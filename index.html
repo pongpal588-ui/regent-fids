@@ -551,7 +551,7 @@ thead th { position: sticky; top: 0; z-index: 25; background: #181E27; box-shado
 <div class="tabs mode-only">
   <button id="t-dep" class="active">호텔출발</button>
   <button id="t-arr">공항픽업</button>
-  <button id="t-past" class="ref" style="flex:0 0 74px;color:var(--muted);border-color:var(--border);background:#1B212A;">지난 편</button>
+  <button id="t-past" style="flex:0 0 auto;min-width:78px;padding:0 10px;white-space:nowrap;">지난 편</button>
   <button id="t-fr24" class="ref" style="display:none;flex:0 0 58px;color:#B8C7F0;border-color:#2A3340;background:#1B212A;">FR24</button>
   <button id="t-ref" class="ref" style="flex:0 0 70px;transition:transform .1s ease,background .18s ease,color .18s ease,border-color .18s ease;">새로고침</button>
 </div>
@@ -626,10 +626,11 @@ thead th { position: sticky; top: 0; z-index: 25; background: #181E27; box-shado
     background: rgba(22, 29, 42, 0.9) !important;
     box-shadow: 0 2px 8px rgba(0,0,0,0.22);
   }
-  .tabs.mode-only button.active {
+  .tabs.mode-only button.active,
+  .tabs.mode-only button.past-on {
     background: linear-gradient(135deg, #FACC15, #F59E0B) !important;
-    color: #161100 !important;
-    border-color: rgba(250, 204, 21, 0.7) !important;
+    color: #11151B !important;
+    border-color: rgba(250, 204, 21, 0.85) !important;
     box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35) !important;
   }
   #t-ref {
@@ -1116,9 +1117,10 @@ function render() {
   const curPastCnt = mobileTab === "dep" ? oldSends.length : oldPicks.length;
   if (pastBtn) {
     pastBtn.textContent = showPast ? "지난편 숨김" : (curPastCnt ? `지난편 ${curPastCnt}` : "지난 편");
-    pastBtn.style.background = showPast ? "var(--amber)" : "#1B212A";
-    pastBtn.style.color = showPast ? "#11151B" : (curPastCnt ? "var(--amber)" : "var(--muted)");
-    pastBtn.style.borderColor = showPast ? "var(--amber)" : "var(--border)";
+    pastBtn.classList.toggle("past-on", showPast);
+    pastBtn.style.background = "";
+    pastBtn.style.color = showPast ? "" : (curPastCnt ? "#FDE047" : "#CBD5E1");
+    pastBtn.style.borderColor = showPast ? "" : (curPastCnt ? "rgba(250,204,21,0.5)" : "");
   }
 
   const sendPax = visSends.reduce((s, it) => s + (it.pax || 0), 0);
