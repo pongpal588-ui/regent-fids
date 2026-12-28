@@ -848,11 +848,15 @@ async function fetchDispatch(force = false) {
     const t = Date.now();
     const urls = [];
     if (apiAvailable) urls.push(`api/dispatch?t=${t}${force ? "&force=1" : ""}`);
+    if (force && !apiAvailable) {
+      urls.push(`https://api.github.com/repos/pongpal588-ui/regent-fids/contents/dispatch.json?ref=main&_=${t}`);
+    }
     if (IS_HTTP && !IS_LOCAL_HOST) urls.push(`${DISPATCH_JSON_URL}?t=${t}`);
     urls.push(`${DISPATCH_RAW_URL}?t=${t}`);
     for (const u of urls) {
       try {
-        const res = await fetch(u, { cache: "no-store" });
+        const hdrs = u.indexOf("api.github.com") >= 0 ? { "Accept": "application/vnd.github.raw+json" } : undefined;
+        const res = await fetch(u, { cache: "no-store", headers: hdrs });
         if (!res.ok) continue;
         const j = await res.json();
         if (!applyDispatch(j)) continue;
