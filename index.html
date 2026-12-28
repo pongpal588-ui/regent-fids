@@ -648,11 +648,30 @@ thead th { position: sticky; top: 0; z-index: 25; background: #181E27; box-shado
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
   }
   .phdr {
-    background: linear-gradient(90deg, rgba(250, 204, 21, 0.14), rgba(22, 29, 42, 0.96)) !important;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.14) !important;
+    position: relative !important;
+    z-index: 30 !important;
+    background: #241F13 !important;
+    border-bottom: 1px solid #3D331B !important;
   }
   .phdr.arr {
-    background: linear-gradient(90deg, rgba(56, 189, 248, 0.16), rgba(22, 29, 42, 0.96)) !important;
+    position: relative !important;
+    z-index: 30 !important;
+    background: #132235 !important;
+    border-bottom: 1px solid #243C5A !important;
+  }
+  .tbl-scroll {
+    position: relative;
+    background: #0E1116 !important;
+    overscroll-behavior-y: contain;
+    isolation: isolate;
+  }
+  thead th {
+    position: sticky !important;
+    top: -1px !important;
+    z-index: 35 !important;
+    background: #181E27 !important;
+    transform: translateZ(0);
+    box-shadow: 0 2px 0 #2A3340, 0 -2px 0 #181E27 !important;
   }
   @media (min-width: 900px) {
   }
