@@ -809,7 +809,7 @@ async function fetchStatus(force = false) {
   if (apiAvailable || !IS_HTTP || statusBusy) return false;
   statusBusy = true;
   try {
-    const res = await fetch(`status.json?t=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(`https://raw.githubusercontent.com/pongpal588-ui/regent-fids/main/status.json?t=${Date.now()}`, { cache: "no-store" });
     if (!res.ok) { statusPresent = false; return false; }
     const j = await res.json();
     if (j && j.ok !== false && Array.isArray(j.flights)) {
