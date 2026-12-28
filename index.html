@@ -373,7 +373,7 @@ header {
   position: static;
   padding-top: calc(10px + env(safe-area-inset-top));
 }
-.brand h1 { font-size: clamp(9.5px, 2.55vw, 15px); letter-spacing: -0.03em; }
+.brand h1 { font-size: clamp(8.5px, 2.25vw, 15px); letter-spacing: -0.03em; }
 .boards { flex: 1; min-height: 0; overflow: hidden; }
 .panel { display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden; }
 .phdr { flex-shrink: 0; }
@@ -813,8 +813,13 @@ async function fetchStatus(force = false) {
     if (!res.ok) { statusPresent = false; return false; }
     const j = await res.json();
     if (j && j.ok !== false && Array.isArray(j.flights)) {
-      liveData = j;
-      if (j.fr24 && typeof j.fr24 === "object") fr24Data = j.fr24;
+      if (String(j.day || "") && String(j.day) !== DISPATCH_DAY) {
+        liveData = null;
+        fr24Data = {};
+      } else {
+        liveData = j;
+        if (j.fr24 && typeof j.fr24 === "object") fr24Data = j.fr24;
+      }
       liveSource = "status";
       statusPresent = true;
       updateSub();
