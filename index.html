@@ -357,6 +357,25 @@ tbody td {
 .lg { display: inline-flex; align-items: center; gap: 4px; }
 .sw { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
 
+/* 모바일·PC 공통: 상단 고정 + 목록만 스크롤 + 제목 한 줄 안 잘리게 */
+html, body { height: 100vh; height: 100dvh; overflow: hidden; margin: 0; }
+body { display: flex; flex-direction: column; min-height: 0; padding-bottom: 0; }
+header, .strip, .tabs.mode-only { flex-shrink: 0; }
+header { position: static; }
+.brand h1 { font-size: clamp(9.5px, 2.55vw, 15px); letter-spacing: -0.03em; }
+.boards { flex: 1; min-height: 0; overflow: hidden; }
+.panel { display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden; }
+.phdr { flex-shrink: 0; }
+.tbl-scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+table { border-collapse: separate; border-spacing: 0; }
+thead th { position: sticky; top: 0; z-index: 25; background: #181E27; box-shadow: 0 2px 0 #2A3340; }
+.legend { flex-shrink: 0; padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+@media (max-width: 779px) {
+  .boards { display: block; padding: 0 10px 6px; }
+  .panel { display: none; height: 100%; }
+  .panel.active { display: flex; flex-direction: column; }
+}
+
 /* PC 모니터 전용: 모든 기본 폰 스타일 뒤에 배치해서 100% 덮어쓰기 */
 @media (min-width: 900px) {
   html, body { height: 100vh; overflow: hidden; margin: 0; }
