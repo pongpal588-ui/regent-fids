@@ -1077,7 +1077,6 @@ function render() {
     if (r && r.dep) subParts.push(shortCity(r.dep));
     if (est) {
       if (st.includes("도착") || st.includes("착륙")) subParts.push(`도착 ${est}`);
-      else if (dispSt === "비행중") subParts.push(`예측 ${(!r.arrEst || r.arrEst === r.arrStd) ? `~${est}` : est}`);
       else subParts.push(`예정 ${est}`);
     }
     const f = fr24Data[fln];
@@ -1134,13 +1133,10 @@ function render() {
     }
     const estStyle = (r && est && r.arrStd && est !== r.arrStd) ? ` style="color:var(--amber);font-weight:700;"` : "";
     let timeLbl = "";
-    if (est) {
-      if (f && f.gpsOff) timeLbl = `${est} <small style="color:#34D399;font-weight:800;">도착 완료</small>`;
-      else if (f && f.eta && !st.includes("도착") && !st.includes("착륙") && !(f.onJejuGround)) timeLbl = `${est} <small style="color:#38BDF8;font-weight:800;">FR24</small>`;
-      else if (isLanded) timeLbl = `${est} <small style="color:#34D399;font-weight:800;">도착 완료</small>`;
-      else if (dispSt === "비행중") timeLbl = `${(!r.arrEst || r.arrEst === r.arrStd) ? `~${est}` : est} <small style="opacity:0.85;">예측</small>`;
-      else timeLbl = `${est} <small style="opacity:0.85;">예정</small>`;
-    }
+    if (f && f.gpsOff) timeLbl = `${f.eta || est} <small style="color:#34D399;font-weight:800;">도착 완료</small>`;
+    else if (f && f.eta && !st.includes("도착") && !st.includes("착륙") && !(f.onJejuGround)) timeLbl = `${f.eta} <small style="color:#38BDF8;font-weight:800;">FR24</small>`;
+    else if (isLanded) timeLbl = `${(f && f.eta) || est} <small style="color:#34D399;font-weight:800;">도착 완료</small>`;
+    else if (est) timeLbl = `${est} <small style="opacity:0.85;">예정</small>`;
     const rtHtml = r
       ? `${shortCity(r.dep)}${timeLbl ? ` · <span style="font-size:12px;font-weight:700;color:${(r && est && r.arrStd && est !== r.arrStd) ? 'var(--amber)' : '#F1F5F9'};">${timeLbl}</span>` : ""}`
       : (it.note || "-");
