@@ -164,6 +164,16 @@
       "note": ""
     },
     {
+      "id": "14",
+      "time": "10:35",
+      "kind": "pickup",
+      "flight": "KE1053",
+      "pax": 2,
+      "driver": "smh",
+      "name": "신명호",
+      "note": ""
+    },
+    {
       "id": "15",
       "time": "10:50",
       "kind": "send",
