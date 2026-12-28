@@ -814,6 +814,7 @@ async function fetchStatus(force = false) {
     const j = await res.json();
     if (j && j.ok !== false && Array.isArray(j.flights)) {
       liveData = j;
+      if (j.fr24 && typeof j.fr24 === "object") fr24Data = j.fr24;
       liveSource = "status";
       statusPresent = true;
       updateSub();
