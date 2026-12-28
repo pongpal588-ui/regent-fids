@@ -1,0 +1,1338 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HOTEL REGENTMARINE THE BLUE</title>
+<style>
+:root {
+  --bg: #0E1116;
+  --top: #161B22;
+  --panel: #141920;
+  --row-odd: #1B212A;
+  --row-even: #161B23;
+  --row-sep: #0D1117;
+  --border: #2A3340;
+  --amber: #FFD644;
+  --white: #F3F5F8;
+  --muted: #9AA6B8;
+  --green: #4ADE80;
+  --green-bg: #0D2F1E;
+  --blue: #60A5FA;
+  --blue-bg: #142847;
+  --orange: #FFA630;
+  --orange-bg: #3D2508;
+  --red: #FF5A5F;
+  --red-bg: #3F151E;
+  --gray-bg: #252E3B;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--white);
+  font-family: Pretendard, system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+}
+body {
+  min-height: 100vh;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
+}
+header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--top);
+  border-bottom: 1px solid rgba(255,224,72,0.45);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.brand-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #12161D;
+  border: 2px solid rgba(245,248,255,0.92);
+  border-radius: 8px;
+  padding: 2px 5px;
+  flex-shrink: 0;
+}
+.brand-icon svg { display: block; height: 22px; width: auto; }
+.stale-bar {
+  display: none;
+  margin: 6px 10px 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #4A2B08;
+  border: 1px solid #FFA630;
+  color: #FFE048;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+.air-b {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 2px 5px;
+  border-radius: 3px;
+  margin-right: 4px;
+  vertical-align: middle;
+  letter-spacing: -0.02em;
+}
+.air-KE { background: #005CB2; color: #FFFFFF; }
+.air-LJ { background: #B8E022; color: #14200A; }
+.air-7C { background: #F25C16; color: #FFFFFF; }
+.air-def { background: #334E88; color: #FFFFFF; }
+.brand h1 {
+  margin: 0;
+  font-family: Pretendard, sans-serif;
+  font-size: clamp(10.5px, 2.85vw, 15px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.brand .sub {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.clock-box {
+  text-align: right;
+  flex-shrink: 0;
+}
+.clock {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--white);
+  line-height: 1;
+}
+.clock-date {
+  font-size: 9.5px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0;
+  margin: 8px 10px;
+  background: #1B212A;
+  border: 1px solid rgba(176,198,236,0.18);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.pill {
+  background: transparent;
+  border: 0;
+  border-right: 1px solid rgba(176,198,236,0.12);
+  border-radius: 0;
+  padding: 6px 2px;
+  text-align: center;
+}
+.pill:last-child { border-right: 0; }
+.pill .v {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.pill .l {
+  font-size: 9px;
+  color: var(--muted);
+  margin-top: 1px;
+}
+.tabs {
+  display: flex;
+  gap: 5px;
+  padding: 0 10px 8px;
+}
+.tabs button {
+  appearance: none;
+  flex: 1;
+  border: 1px solid var(--border);
+  background: #1B212A;
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 6px 4px;
+  min-height: 36px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.tabs button.active {
+  background: var(--amber);
+  color: #11151B;
+  border-color: var(--amber);
+}
+.tabs button.ref {
+  flex: 0 0 78px;
+  color: var(--green);
+  border-color: #1C6B42;
+  background: #0A2E20;
+}
+.boards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  padding: 0 10px;
+}
+@media (min-width: 780px) {
+  .tabs.mode-only {
+    justify-content: flex-end;
+    padding: 0 16px 10px;
+    gap: 8px;
+  }
+  #t-dep, #t-arr { display: none; }
+  #t-fr24 { display: inline-flex !important; align-items: center; justify-content: center; }
+  .boards {
+    grid-template-columns: 1fr 1fr;
+    padding: 0 16px;
+    gap: 14px;
+  }
+  header { padding: 12px 18px; }
+  .brand h1 { font-size: 20px; }
+  .clock { font-size: 24px; }
+  .strip { padding: 10px 16px; gap: 8px; }
+}
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.phdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: #241E12;
+  border-top: 2px solid var(--amber);
+  border-bottom: 2px solid rgba(255,214,68,0.45);
+}
+.phdr.arr {
+  background: #132030;
+  border-top: 2px solid #60A5FA;
+  border-bottom: 2px solid rgba(96,165,250,0.45);
+}
+.phdr .en {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--amber);
+}
+.phdr.arr .en { color: #60A5FA; }
+.phdr .ko {
+  font-size: 11.5px;
+  color: var(--white);
+  margin-left: 6px;
+  font-weight: 700;
+}
+.phdr .cnt {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+thead th {
+  background: #181E27;
+  color: var(--white);
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 7px 6px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+thead th.c { text-align: center; }
+tbody tr {
+  background: var(--row-odd);
+  border-bottom: 2px solid var(--row-sep);
+}
+tbody tr:nth-child(even) { background: var(--row-even); }
+tbody td {
+  padding: 10px 6px;
+  vertical-align: middle;
+}
+.tm {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--white);
+  line-height: 1.05;
+}
+.tm.arr { color: var(--white); }
+.num {
+  font-size: 9.5px;
+  color: rgba(176,198,236,0.75);
+  margin-top: 2px;
+}
+.fln {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--white);
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rt {
+  font-size: 10.5px;
+  color: var(--muted);
+  margin-top: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.drv {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 7px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.pax {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #E2E8F0;
+  margin-top: 3px;
+}
+.st {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+.st-plain { background: transparent; color: var(--muted); }
+.st-blue { background: rgba(94,168,255,0.16); color: #8AC4FF; }
+.st-green { background: transparent; color: var(--green); }
+.st-orange { background: transparent; color: var(--amber); }
+.st-red { background: rgba(255,90,95,0.2); color: #FF787C; }
+.sub-st {
+  display: block;
+  font-size: 9px;
+  font-weight: 700;
+  margin-top: 2px;
+  color: var(--orange);
+}
+.sub-st.exit { color: var(--green); }
+.empty {
+  text-align: center;
+  padding: 20px 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  padding: 10px 12px 6px;
+  font-size: 10px;
+  color: var(--muted);
+  justify-content: center;
+}
+.lg { display: inline-flex; align-items: center; gap: 4px; }
+.sw { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+
+/* PC 모니터 전용: 모든 기본 폰 스타일 뒤에 배치해서 100% 덮어쓰기 */
+@media (min-width: 900px) {
+  html, body { height: 100vh; overflow: hidden; margin: 0; }
+  body { display: flex; flex-direction: column; padding-bottom: 0; min-height: 0; }
+  header { flex-shrink: 0; position: static; padding: 7px 20px; }
+  .brand-icon { border-width: 2px; padding: 2px 5px; }
+  .brand-icon svg { height: 26px; }
+  .brand h1 { font-size: 22px; }
+  .brand .sub { font-size: 12.5px; margin-top: 1px; }
+  .clock { font-size: 28px; }
+  .strip { flex-shrink: 0; margin: 6px 16px; border-radius: 6px; padding: 0; }
+  .pill {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 5px 4px;
+  }
+  .pill .v { font-size: 18px; line-height: 1; }
+  .pill .l { font-size: 13px; margin: 0; font-weight: 700; color: #C6D2E6; }
+  .tabs.mode-only { flex-shrink: 0; padding: 0 16px 6px; gap: 8px; }
+  .tabs button { font-size: 12.5px; padding: 4px 12px; min-height: 28px; flex: 0 0 auto !important; }
+  .boards {
+    flex: 1;
+    min-height: 0;
+    padding: 0 16px 4px;
+    gap: 14px;
+    align-items: stretch;
+  }
+  .panel {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .phdr {
+    flex-shrink: 0;
+    padding: 9px 14px;
+    height: 44px;
+    box-sizing: border-box;
+    border-radius: 12px 12px 0 0;
+  }
+  .phdr .en { font-size: 20px; }
+  .phdr .ko { font-size: 17px; margin-left: 8px; }
+  .phdr .cnt { font-size: 16px; font-weight: 800; }
+  .tbl-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .tbl-scroll::-webkit-scrollbar { width: 8px; }
+  .tbl-scroll::-webkit-scrollbar-thumb { background: #334054; border-radius: 4px; }
+  .tbl-scroll::-webkit-scrollbar-track { background: #0E1116; }
+  table { border-collapse: separate; border-spacing: 0; }
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 25;
+    background: #181E27 !important;
+    font-size: 14.5px;
+    padding: 8px 10px;
+    box-shadow: 0 2px 0 #2A3340;
+  }
+  tbody td { padding: 11px 10px; }
+  .air-b { font-size: 12px; padding: 2px 6px; }
+  .fln { font-size: 23px; line-height: 1.2; }
+  .rt { font-size: 16px; margin-top: 3px; }
+  .tm { font-size: 25px; }
+  .num { font-size: 13.5px; margin-top: 2px; }
+  .drv { font-size: 16px; padding: 5px 11px; }
+  .pax { font-size: 17px; margin-top: 4px; }
+  .st { font-size: 16px; padding: 5px 11px; }
+  .sub-st { font-size: 14px; margin-top: 3px; }
+  .legend { flex-shrink: 0; font-size: 13px; gap: 8px 14px; padding: 6px 14px 8px; }
+  .sw { width: 11px; height: 11px; }
+}
+
+/* V7: 동기화 배지 · 상태 표시 */
+.vbadge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 900;
+  color: #052218;
+  background: #10B981;
+  padding: 1px 6px;
+  border-radius: 5px;
+  vertical-align: middle;
+  margin-left: 4px;
+  letter-spacing: 0.02em;
+  line-height: 1.35;
+}
+.sync {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-top: 2px;
+  white-space: nowrap;
+}
+.sync-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #64748B;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.sync.ok { color: #6EE7B7; }
+.sync.ok .sync-dot { background: #34D399; }
+.sync.warn { color: #FCD34D; }
+.sync.warn .sync-dot { background: #FBBF24; }
+.sync.err { color: #FF9A9E; }
+.sync.err .sync-dot { background: #FF6B70; }
+@media (min-width: 900px) {
+  .vbadge { font-size: 13px; padding: 1px 7px; }
+  .sync { font-size: 12px; margin-top: 1px; gap: 5px; }
+  .sync-dot { width: 8px; height: 8px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-icon" id="brand-icon" aria-hidden="true"></div>
+    <div style="min-width:0;">
+      <h1>HOTEL REGENTMARINE THE BLUE <span class="vbadge">V7</span></h1>
+      <div class="sub" id="sub">배차표 불러오는 중…</div>
+    </div>
+  </div>
+  <div class="clock-box">
+    <div class="clock" id="clk">--:--:--</div>
+    <div class="sync" id="sync" title="dispatch.json 동기화 상태"><span class="sync-dot"></span><span id="sync-txt">동기화 대기</span></div>
+  </div>
+</header>
+
+<div class="stale-bar" id="stale-bar"></div>
+<div id="fr24-modal" style="display:none;position:fixed;inset:0;background:rgba(5,12,35,0.82);z-index:99;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:#1A2029;border:1px solid #303A4A;border-radius:12px;padding:16px;max-width:340px;width:100%;color:#F5F8FF;">
+    <div style="font-size:15px;font-weight:800;margin-bottom:6px;">✈️ FR24 실시간 API 연동</div>
+    <div style="font-size:12px;color:#B8C7F0;margin-bottom:10px;line-height:1.45;">금고에서 복사한 <b>FR24_API_KEY</b>를 한 번만 붙여 넣으세요. 서버 안전 폴더에만 저장되고 공유 링크에는 보이지 않습니다.</div>
+    <input id="fr24-inp" type="password" placeholder="여기에 FR24 API 키 붙여넣기" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #3A4659;background:#0E1116;color:#fff;font-size:13px;margin-bottom:10px;" />
+    <div id="fr24-msg" style="font-size:11.5px;color:#FFE048;min-height:16px;margin-bottom:8px;"></div>
+    <div style="display:flex;gap:8px;">
+      <button id="fr24-cancel" style="flex:1;padding:9px;border-radius:8px;border:1px solid #3A4659;background:#1B212A;color:#CBD7F8;font-weight:700;">닫기</button>
+      <button id="fr24-save" style="flex:1;padding:9px;border-radius:8px;border:0;background:#10B981;color:#062319;font-weight:800;">저장 & 연동</button>
+    </div>
+  </div>
+</div>
+
+<div class="strip">
+  <div class="pill"><div class="v" id="st-all">71</div><div class="l">배차</div></div>
+  <div class="pill"><div class="v" style="color:var(--amber);" id="st-dep">26</div><div class="l">호텔출발</div></div>
+  <div class="pill"><div class="v" style="color:var(--blue);" id="st-arr">45</div><div class="l">공항픽업</div></div>
+  <div class="pill"><div class="v" style="color:var(--blue);" id="st-fly">0</div><div class="l">비행중</div></div>
+  <div class="pill"><div class="v" style="color:var(--orange);" id="st-dly">0</div><div class="l">지연</div></div>
+  <div class="pill"><div class="v" style="color:var(--red);" id="st-cxl">0</div><div class="l">결항</div></div>
+</div>
+
+<div class="tabs mode-only">
+  <button id="t-dep" class="active">호텔출발</button>
+  <button id="t-arr">공항픽업</button>
+  <button id="t-past" class="ref" style="flex:0 0 74px;color:var(--muted);border-color:var(--border);background:#1B212A;">지난 편</button>
+  <button id="t-fr24" class="ref" style="display:none;flex:0 0 58px;color:#B8C7F0;border-color:#2A3340;background:#1B212A;">FR24</button>
+  <button id="t-ref" class="ref" style="flex:0 0 70px;transition:transform .1s ease,background .18s ease,color .18s ease,border-color .18s ease;">새로고침</button>
+</div>
+
+<div class="boards">
+  <section class="panel" id="p-dep">
+    <div class="phdr">
+      <div><span class="en">DEPARTURES</span><span class="ko">호텔출발</span></div>
+      <div class="cnt" id="c-dep">26건</div>
+    </div>
+    <div class="tbl-scroll">
+    <table>
+      <thead><tr><th style="width:36%;">편명·목적지</th><th style="width:18%;">출발</th><th class="c" style="width:21%;">담당·인원</th><th class="c" style="width:25%;">상태</th></tr></thead>
+      <tbody id="b-dep"></tbody>
+    </table>
+    </div>
+  </section>
+
+  <section class="panel" id="p-arr">
+    <div class="phdr arr">
+      <div><span class="en">ARRIVALS</span><span class="ko">공항픽업</span></div>
+      <div class="cnt" id="c-arr">45건</div>
+    </div>
+    <div class="tbl-scroll">
+    <table>
+      <thead><tr><th style="width:36%;">편명·출발지</th><th style="width:20%;">픽업 예상</th><th class="c" style="width:19%;">담당·인원</th><th class="c" style="width:25%;">상태</th></tr></thead>
+      <tbody id="b-arr"></tbody>
+    </table>
+    </div>
+  </section>
+</div>
+
+<div class="legend" id="legend"></div>
+
+<script>
+let DISPATCH_DAY = "20261228";
+let DISPATCH_LABEL = "26.12.28";
+let ROUTE_FLIGHT_MIN = {
+  "광주": 45, "여수": 45, "무안": 45,
+  "부산": 40, "김해": 40, "사천": 40, "진주": 40,
+  "대구": 54, "울산": 54, "포항": 54,
+  "청주": 50, "군산": 50,
+  "김포": 55, "원주": 55
+};
+let DRV_COLOR = {
+  "김윤희": ["#C00000", "#FFFFFF"],
+  "박상민": ["#00B0F0", "#071824"],
+  "양두홍": ["#FAD4B4", "#1A120A"],
+  "김정길": ["#7030A0", "#FFFFFF"],
+  "김용환": ["#00B050", "#061B0E"],
+  "임민수": ["#843C0C", "#FFFFFF"],
+  "택시": ["#FFE048", "#1A1400"],
+};
+let ITEMS = [
+  { id: "1", time: "05:05", kind: "send", flight: "LJ7492", pax: 10, driver: "yn", name: "김윤희", note: "" },
+  { id: "2", time: "05:10", kind: "send", flight: "KE1104, KE1110", pax: 11, driver: "sm", name: "박상민", note: "" },
+  { id: "3", time: "05:35", kind: "send", flight: "KE1122", pax: 8, driver: "yn", name: "김윤희", note: "" },
+  { id: "4", time: "05:45", kind: "send", flight: "LJ7572", pax: 6, driver: "sm", name: "박상민", note: "" },
+  { id: "5", time: "05:50", kind: "send", flight: "KE1130", pax: 6, driver: "yd", name: "양두홍", note: "" },
+  { id: "6", time: "06:05", kind: "send", flight: "KE1566, KE1702", pax: 11, driver: "yn", name: "김윤희", note: "" },
+  { id: "7", time: "06:25", kind: "pickup", flight: "LJ942", pax: 4, driver: "yn", name: "김윤희", note: "국제선" },
+  { id: "8", time: "06:30", kind: "send", flight: "KE1604", pax: 6, driver: "sm", name: "박상민", note: "" },
+  { id: "9", time: "06:30", kind: "send", flight: "LJ7824", pax: 6, driver: "yd", name: "양두홍", note: "" },
+  { id: "10", time: "06:30", kind: "pickup", flight: "LJ954", pax: 4, driver: "sm", name: "박상민", note: "국제선" },
+  { id: "11", time: "07:00", kind: "send", flight: "KE1150", pax: 2, driver: "yd", name: "양두홍", note: "" },
+  { id: "12", time: "08:05", kind: "pickup", flight: "KE1013", pax: 2, driver: "yn", name: "김윤희", note: "" },
+  { id: "13", time: "09:25", kind: "send", flight: "KE1632, KE2125", pax: 12, driver: "yn", name: "김윤희", note: "" },
+  { id: "추1", time: "09:45", kind: "pickup", flight: "LJ7917", pax: 2, driver: "un", name: "미배정", note: "당일추가" },
+  { id: "15", time: "09:55", kind: "send", flight: "KE1614", pax: 4, driver: "sm", name: "박상민", note: "" },
+  { id: "16", time: "10:25", kind: "send", flight: "KE1180, KE1720", pax: 7, driver: "yn", name: "김윤희", note: "" },
+  { id: "17", time: "10:50", kind: "pickup", flight: "KE1059", pax: 2, driver: "yn", name: "김윤희", note: "" },
+  { id: "18", time: "11:10", kind: "send", flight: "LJ7826", pax: 6, driver: "sm", name: "박상민", note: "" },
+  { id: "19", time: "11:20", kind: "send", flight: "KE1202", pax: 3, driver: "yd", name: "양두홍", note: "" },
+  { id: "20", time: "11:30", kind: "pickup", flight: "KE1703", pax: 5, driver: "sm", name: "박상민", note: "" },
+  { id: "21", time: "11:35", kind: "send", flight: "LJ6318, LJ7604", pax: 8, driver: "yn", name: "김윤희", note: "4+4" },
+  { id: "22", time: "11:50", kind: "send", flight: "KE1530, KE1636", pax: 9, driver: "jg", name: "김정길", note: "" },
+  { id: "23", time: "11:50", kind: "pickup", flight: "KE1605", pax: 2, driver: "yn", name: "김윤희", note: "" },
+  { id: "24", time: "12:10", kind: "pickup", flight: "LJ7483", pax: 4, driver: "jg", name: "김정길", note: "" },
+  { id: "25", time: "12:20", kind: "send", flight: "LJ6354", pax: 4, driver: "sm", name: "박상민", note: "" },
+  { id: "26", time: "12:30", kind: "send", flight: "KE1596, KE1618", pax: 7, driver: "yn", name: "김윤희", note: "" },
+  { id: "28", time: "12:45", kind: "pickup", flight: "KE1075", pax: 2, driver: "sm", name: "박상민", note: "" },
+  { id: "29", time: "12:50", kind: "send", flight: "LJ7368, LJ7486", pax: 8, driver: "jg", name: "김정길", note: "" },
+  { id: "30", time: "13:00", kind: "send", flight: "KE1208, KE1574, KE799P", pax: 6, driver: "yn", name: "김윤희", note: "" },
+  { id: "31", time: "13:15", kind: "pickup", flight: "KE1567", pax: 2, driver: "jg", name: "김정길", note: "" },
+  { id: "32", time: "13:15", kind: "pickup", flight: "KE1607", pax: 6, driver: "yn", name: "김윤희", note: "" },
+  { id: "33", time: "13:25", kind: "pickup", flight: "LJ7485", pax: 6, driver: "sm", name: "박상민", note: "" },
+  { id: "34", time: "13:30", kind: "pickup", flight: "LJ6417", pax: 4, driver: "yd", name: "양두홍", note: "" },
+  { id: "35", time: "13:40", kind: "send", flight: "KE2065", pax: 9, driver: "jg", name: "김정길", note: "국제선" },
+  { id: "36", time: "13:50", kind: "pickup", flight: "KE1631", pax: 2, driver: "jg", name: "김정길", note: "" },
+  { id: "37", time: "14:00", kind: "pickup", flight: "LJ7585", pax: 4, driver: "im", name: "임민수", note: "" },
+  { id: "38", time: "14:10", kind: "send", flight: "KE1640", pax: 6, driver: "yh", name: "김용환", note: "" },
+  { id: "39", time: "14:10", kind: "pickup", flight: "KE1609", pax: 2, driver: "yd", name: "양두홍", note: "" },
+  { id: "40", time: "14:35", kind: "pickup", flight: "KE2066", pax: 2, driver: "yh", name: "김용환", note: "국제선" },
+  { id: "41", time: "14:45", kind: "pickup", flight: "KE1709", pax: 6, driver: "jg", name: "김정길", note: "" },
+  { id: "42", time: "15:05", kind: "send", flight: "KE1244", pax: 2, driver: "im", name: "임민수", note: "" },
+  { id: "43", time: "15:40", kind: "send", flight: "KE1624", pax: 6, driver: "yh", name: "김용환", note: "" },
+  { id: "44", time: "15:45", kind: "pickup", flight: "KE1585", pax: 6, driver: "im", name: "임민수", note: "" },
+  { id: "45", time: "15:45", kind: "pickup", flight: "LJ7605", pax: 6, driver: "yh", name: "김용환", note: "" },
+  { id: "46", time: "16:15", kind: "pickup", flight: "KE1635", pax: 4, driver: "jg", name: "김정길", note: "" },
+  { id: "47", time: "16:50", kind: "pickup", flight: "KE1617", pax: 6, driver: "im", name: "임민수", note: "" },
+  { id: "48", time: "16:55", kind: "send", flight: "KE1626", pax: 2, driver: "yh", name: "김용환", note: "" },
+  { id: "49", time: "17:00", kind: "send", flight: "LJ7602", pax: 2, driver: "jg", name: "김정길", note: "" },
+  { id: "50", time: "17:35", kind: "send", flight: "KE1308", pax: 2, driver: "im", name: "임민수", note: "" },
+  { id: "51", time: "17:35", kind: "pickup", flight: "KE1569", pax: 3, driver: "yh", name: "김용환", note: "" },
+  { id: "52", time: "17:55", kind: "pickup", flight: "LJ7369", pax: 3, driver: "jg", name: "김정길", note: "" },
+  { id: "53", time: "18:05", kind: "pickup", flight: "KE1621", pax: 5, driver: "im", name: "임민수", note: "" },
+  { id: "54", time: "18:45", kind: "pickup", flight: "KE1579", pax: 2, driver: "yh", name: "김용환", note: "" },
+  { id: "55", time: "19:05", kind: "send", flight: "LJ6452", pax: 4, driver: "im", name: "임민수", note: "" },
+  { id: "56", time: "19:40", kind: "pickup", flight: "LJ7587", pax: 4, driver: "im", name: "임민수", note: "" },
+  { id: "57", time: "20:25", kind: "send", flight: "LJ941, LJ953", pax: 10, driver: "yh", name: "김용환", note: "국제선 2편" },
+  { id: "58", time: "20:55", kind: "pickup", flight: "LJ7589", pax: 6, driver: "jg", name: "김정길", note: "" },
+  { id: "59", time: "21:15", kind: "pickup", flight: "KE1629", pax: 5, driver: "im", name: "임민수", note: "" },
+  { id: "60", time: "21:20", kind: "pickup", flight: "KE1727", pax: 5, driver: "yh", name: "김용환", note: "" },
+  { id: "61", time: "21:25", kind: "pickup", flight: "KE1197", pax: 5, driver: "jg", name: "김정길", note: "" },
+  { id: "62", time: "21:25", kind: "pickup", flight: "LJ7603", pax: 4, driver: "yd", name: "양두홍", note: "" },
+  { id: "63", time: "22:10", kind: "pickup", flight: "KE1217", pax: 6, driver: "yh", name: "김용환", note: "" },
+  { id: "64", time: "22:15", kind: "pickup", flight: "KE1223", pax: 6, driver: "im", name: "임민수", note: "" },
+  { id: "65", time: "22:15", kind: "pickup", flight: "LJ7489", pax: 10, driver: "yh", name: "김용환", note: "" },
+  { id: "66", time: "22:25", kind: "pickup", flight: "KE1729", pax: 6, driver: "yd", name: "양두홍", note: "" },
+  { id: "67", time: "22:35", kind: "pickup", flight: "KE1235", pax: 9, driver: "im", name: "임민수", note: "" }
+];
+
+// ── V7: dispatch.json 자동 동기화 (60초마다) ─────────────────────────
+const DISPATCH_JSON_URL = "dispatch.json";
+const DISPATCH_RAW_URL = "https://raw.githubusercontent.com/pongpal588-ui/regent-fids/main/dispatch.json";
+const IS_HTTP = location.protocol === "http:" || location.protocol === "https:";
+const IS_LOCAL_HOST = /^(127\.0\.0\.1|localhost|\[::1\])$/i.test(location.hostname);
+let apiAvailable = IS_LOCAL_HOST && IS_HTTP; // PC 로컬 서버(api/live) 사용 가능 여부
+let liveSource = ""; // "api"(PC 로컬) | "status"(정적 status.json)
+let statusPresent = false;
+let statusBusy = false;
+let lastStatusProbeAt = 0;
+let dispBusy = false;
+let dispatchSource = "";
+let dispatchUpdatedAt = "";
+let lastDispatchOkAt = 0;
+
+function setText(id, v) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = v;
+}
+function kstHHMM(ms) {
+  const k = new Date(ms + 9 * 3600 * 1000);
+  return `${pad(k.getUTCHours())}:${pad(k.getUTCMinutes())}`;
+}
+function setSyncStatus(kind, text) {
+  const el = document.getElementById("sync");
+  if (!el) return;
+  el.classList.remove("ok", "warn", "err");
+  if (kind) el.classList.add(kind);
+  setText("sync-txt", text);
+}
+function dispatchDayLabel() {
+  return DISPATCH_DAY === nowKstDay() ? shortTodayLabel() : `${DISPATCH_LABEL} 배차표`;
+}
+function buildLegend() {
+  const el = document.getElementById("legend");
+  if (!el) return;
+  el.innerHTML = Object.entries(DRV_COLOR).map(([n, c]) => `<span class="lg"><span class="sw" style="background:${c[0]};"></span>${n}</span>`).join("");
+}
+function normalizeDispatchItem(x, i) {
+  const pax = Number(x && x.pax);
+  return {
+    id: x && x.id != null ? String(x.id) : String(i + 1),
+    time: x && x.time ? String(x.time) : "",
+    kind: (x && x.kind === "send") ? "send" : "pickup",
+    flight: x && x.flight != null ? String(x.flight) : "",
+    pax: isFinite(pax) ? pax : 0,
+    driver: x && x.driver ? String(x.driver) : "un",
+    name: x && x.name ? String(x.name) : "미배정",
+    note: x && x.note ? String(x.note) : "",
+  };
+}
+function applyDispatch(j) {
+  if (!j || typeof j !== "object") return false;
+  const items = Array.isArray(j.ITEMS) ? j.ITEMS : (Array.isArray(j.items) ? j.items : null);
+  const day = String(j.DISPATCH_DAY || j.day || "");
+  if (!items || !items.length || !/^\d{8}$/.test(day)) return false;
+  DISPATCH_DAY = day;
+  DISPATCH_LABEL = String(j.DISPATCH_LABEL || j.label || `${day.slice(2, 4)}.${day.slice(4, 6)}.${day.slice(6, 8)}`);
+  if (j.ROUTE_FLIGHT_MIN && typeof j.ROUTE_FLIGHT_MIN === "object") ROUTE_FLIGHT_MIN = j.ROUTE_FLIGHT_MIN;
+  if (j.DRV_COLOR && typeof j.DRV_COLOR === "object") DRV_COLOR = j.DRV_COLOR;
+  ITEMS = items.map(normalizeDispatchItem);
+  dispatchUpdatedAt = String(j.updatedAt || j.updated_at || "");
+  buildLegend();
+  render();
+  return true;
+}
+function updateSub() {
+  const el = document.getElementById("sub");
+  const staleBar = document.getElementById("stale-bar");
+  if (!el) return;
+  const dLbl = dispatchDayLabel();
+  if (liveSource === "api" && liveData) {
+    if (liveData.stale) {
+      if (staleBar) {
+        staleBar.style.display = "block";
+        staleBar.textContent = `⚠️ 공공데이터포털 응답 지연 — ${liveData.updatedAt || ""} 캐시 표시 중`;
+      }
+      el.textContent = `${dLbl} · 지연(${liveData.updatedAt || ""})`;
+    } else {
+      if (staleBar) staleBar.style.display = "none";
+      el.textContent = `${dLbl} · LIVE ${liveData.updatedAt || ""}`;
+    }
+    return;
+  }
+  if (staleBar) staleBar.style.display = "none";
+  if (liveSource === "status" && liveData) {
+    el.textContent = `${dLbl} · 상태 ${liveData.updatedAt || ""}`.trim();
+    return;
+  }
+  el.textContent = dispatchSource ? `${dLbl} · 자동 동기화` : `${dLbl} · 내장 배차표`;
+}
+async function fetchDispatch(force = false) {
+  if (dispBusy) return false;
+  dispBusy = true;
+  try {
+    const t = Date.now();
+    const urls = [];
+    if (apiAvailable) urls.push(`api/dispatch?t=${t}${force ? "&force=1" : ""}`);
+    if (IS_HTTP && !IS_LOCAL_HOST) urls.push(`${DISPATCH_JSON_URL}?t=${t}`);
+    urls.push(`${DISPATCH_RAW_URL}?t=${t}`);
+    for (const u of urls) {
+      try {
+        const res = await fetch(u, { cache: "no-store" });
+        if (!res.ok) continue;
+        const j = await res.json();
+        if (!applyDispatch(j)) continue;
+        dispatchSource = j._source ? String(j._source) : (u.indexOf("api/") === 0 ? "server" : (u.indexOf("dispatch.json") === 0 ? "same-origin" : "github"));
+        lastDispatchOkAt = t;
+        const syncEl = document.getElementById("sync");
+        if (syncEl) syncEl.title = `dispatch.json${dispatchUpdatedAt ? " · 수정 " + dispatchUpdatedAt : ""} · ${ITEMS.length}건`;
+        if (j._stale) {
+          if (j._fetchedAt) setSyncStatus("warn", `동기화 ${String(j._fetchedAt).slice(0, 5)} 캐시`);
+          else setSyncStatus("warn", "오프라인 · 내장 배차표");
+        } else {
+          setSyncStatus("ok", `동기화 ${kstHHMM(t)}`);
+        }
+        updateSub();
+        return true;
+      } catch (e) { /* 다음 경로 시도 */ }
+    }
+    setSyncStatus("err", `동기화 실패 ${kstHHMM(t)}`);
+    updateSub();
+    return false;
+  } finally {
+    dispBusy = false;
+  }
+}
+// GitHub Pages 같은 정적 환경에서 나중에 추가될 수 있는 status.json을 조용히 확인
+async function fetchStatus(force = false) {
+  if (apiAvailable || !IS_HTTP || statusBusy) return false;
+  statusBusy = true;
+  try {
+    const res = await fetch(`status.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) { statusPresent = false; return false; }
+    const j = await res.json();
+    if (j && j.ok !== false && Array.isArray(j.flights)) {
+      liveData = j;
+      liveSource = "status";
+      statusPresent = true;
+      updateSub();
+      render();
+      return true;
+    }
+    statusPresent = false;
+    return false;
+  } catch (e) {
+    statusPresent = false;
+    return false;
+  } finally {
+    statusBusy = false;
+    lastStatusProbeAt = Date.now();
+  }
+}
+function dropApiMode() {
+  if (!apiAvailable) return;
+  apiAvailable = false;
+  liveData = null;
+  liveSource = "";
+  updateFr24Btn();
+  updateSub();
+  fetchStatus(true);
+}
+
+let liveData = null;
+let mobileTab = "arr";
+
+function pad(n) { return String(n).padStart(2, "0"); }
+function shortTodayLabel() {
+  const k = new Date(Date.now() + 9 * 3600 * 1000);
+  const days = ["일","월","화","수","목","금","토"];
+  return `${String(k.getUTCFullYear()).slice(2)}.${pad(k.getUTCMonth()+1)}.${pad(k.getUTCDate())} (${days[k.getUTCDay()]})`;
+}
+function tickClock() {
+  const k = new Date(Date.now() + 9 * 3600 * 1000);
+  document.getElementById("clk").textContent = `${pad(k.getUTCHours())}:${pad(k.getUTCMinutes())}:${pad(k.getUTCSeconds())}`;
+}
+setInterval(tickClock, 1000);
+tickClock();
+
+function nowKstDay() {
+  const k = new Date(Date.now() + 9 * 3600 * 1000);
+  return `${k.getUTCFullYear()}${pad(k.getUTCMonth()+1)}${pad(k.getUTCDate())}`;
+}
+function nowKstMin() {
+  const k = new Date(Date.now() + 9 * 3600 * 1000);
+  return k.getUTCHours() * 60 + k.getUTCMinutes();
+}
+function toMin(hhmm) {
+  const m = /^(\d{2}):(\d{2})$/.exec(hhmm || "");
+  return m ? parseInt(m[1], 10) * 60 + parseInt(m[2], 10) : null;
+}
+function addMin(hhmm, delta) {
+  const t = toMin(hhmm);
+  if (t === null) return "";
+  const x = (t + delta + 1440) % 1440;
+  return `${pad(Math.floor(x / 60))}:${pad(x % 60)}`;
+}
+function badgeClass(st) {
+  if (st.includes("결항")) return "st-red";
+  if (st.includes("도착") || st.includes("착륙")) return "st-green";
+  if (st.includes("지연")) return "st-orange";
+  if (st.includes("출발") || st.includes("탑승") || st.includes("수속")) return "st-blue";
+  return "st-plain";
+}
+function airBadge(fln) {
+  const f = (fln || "").trim().toUpperCase();
+  if (f.startsWith("KE")) return `<span class="air-b air-KE">대한항공</span>`;
+  if (f.startsWith("LJ")) return `<span class="air-b air-LJ">진에어</span>`;
+  if (f.startsWith("7C")) return `<span class="air-b air-7C">제주항공</span>`;
+  return `<span class="air-b air-def">${f.slice(0,2)}</span>`;
+}
+function fidsLabel(st) {
+  if (st.includes("결항")) return "CANCEL";
+  if (st.includes("도착") || st.includes("착륙")) return "도착 완료";
+  if (st.includes("지연")) return "DELAYED";
+  return st;
+}
+let showPast = false;
+function isOldSend(it, future, nowM) {
+  return !future && (toMin(it.time) + 5 <= nowM);
+}
+function isOldPick(it, arrMap, future, nowM) {
+  if (future) return false;
+  const r = arrMap[it.flight.trim()];
+  if (!r) return false;
+  const st = r.status || "";
+  if (!st.includes("도착") && !st.includes("착륙")) return false;
+  const m = toMin(r.arrEst || r.arrStd);
+  return m !== null && (nowM - m) >= 35;
+}
+function shortCity(s) {
+  return (s || "").split("/")[0].replace(/\([^)]*\)/g, "").trim();
+}
+function drvPill(name) {
+  const c = DRV_COLOR[name] || ["#334155", "#FFFFFF"];
+  return `<span class="drv" style="background:${c[0]};color:${c[1]};">${name}</span>`;
+}
+function getEstArr(r) {
+  if (!r) return "";
+  const f = fr24Data[r.fln];
+  if (f && f.eta) return f.eta;
+  if (r.arrEst && r.arrEst !== r.arrStd) return r.arrEst;
+  const ds = (r.depStatus || "").trim();
+  const st = (r.status || "").trim();
+  if (st.includes("도착") || st.includes("착륙") || st.includes("결항")) return r.arrEst || r.arrStd || "";
+  const dur = ROUTE_FLIGHT_MIN[(r.dep || "").trim()] || 55;
+  if (ds.includes("출발") || (r.depEst && r.depStd && r.depEst !== r.depStd)) {
+    const base = r.depEst || r.depStd;
+    if (base) return addMin(base, dur);
+  }
+  // 국내선인데 아직 출발 전이고 예정 이륙시각이 이미 지났다면, 지금 + 비행시간 이전에는 도착 불가
+  if (r.line === "국내" && !ds.includes("출발") && DISPATCH_DAY === nowKstDay()) {
+    const nowM = nowKstMin();
+    const depM = toMin(r.depEst || r.depStd);
+    const stdM = toMin(r.arrStd);
+    if (depM !== null && nowM > depM && (stdM === null || nowM + dur > stdM)) {
+      const m = nowM + dur;
+      return `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+    }
+  }
+  return r.arrStd || "";
+}
+const ICON_DEP = `<svg viewBox="0 0 112 30" xmlns="http://www.w3.org/2000/svg">
+  <rect x="6" y="4" width="28" height="22" rx="1.5" fill="#F5F8FF"/>
+  <rect x="13" y="2" width="14" height="3" rx="0.8" fill="#FFE048"/>
+  <rect x="10" y="7" width="4" height="3.5" rx="0.5" fill="#161B22"/>
+  <rect x="18" y="7" width="4" height="3.5" rx="0.5" fill="#161B22"/>
+  <rect x="26" y="7" width="4" height="3.5" rx="0.5" fill="#161B22"/>
+  <rect x="10" y="13" width="4" height="3.5" rx="0.5" fill="#161B22"/>
+  <rect x="18" y="13" width="4" height="3.5" rx="0.5" fill="#161B22"/>
+  <rect x="26" y="13" width="4" height="3.5" rx="0.5" fill="#161B22"/>
+  <rect x="16" y="19" width="8" height="7" rx="0.8" fill="#161B22"/>
+  <line x1="40" y1="15" x2="49" y2="15" stroke="#FFE048" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="53,15 47,10.5 47,19.5" fill="#FFE048"/>
+  <g transform="translate(83,15) scale(1.12) translate(-12,-12)">
+    <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" fill="#F5F8FF" transform="rotate(90 12 12)"/>
+  </g>
+</svg>`;
+const ICON_ARR = `<svg viewBox="0 0 112 30" xmlns="http://www.w3.org/2000/svg">
+  <g transform="translate(29,15) scale(1.12) translate(-12,-12)">
+    <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" fill="#F5F8FF" transform="rotate(90 12 12)"/>
+  </g>
+  <line x1="60" y1="15" x2="69" y2="15" stroke="#FFE048" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="73,15 67,10.5 67,19.5" fill="#FFE048"/>
+  <rect x="78" y="4" width="28" height="22" rx="1.5" fill="#F5F8FF"/>
+  <rect x="85" y="2" width="14" height="3" rx="0.8" fill="#FFE048"/>
+  <rect x="82" y="7" width="4" height="3.5" rx="0.5" fill="#161B22"/>
+  <rect x="90" y="7" width="4" height="3.5" rx="0.5" fill="#161B22"/>
+  <rect x="98" y="7" width="4" height="3.5" rx="0.5" fill="#161B22"/>
+  <rect x="82" y="13" width="4" height="3.5" rx="0.5" fill="#161B22"/>
+  <rect x="90" y="13" width="4" height="3.5" rx="0.5" fill="#161B22"/>
+  <rect x="98" y="13" width="4" height="3.5" rx="0.5" fill="#161B22"/>
+  <rect x="88" y="19" width="8" height="7" rx="0.8" fill="#161B22"/>
+</svg>`;
+function render() {
+  const isWide = window.innerWidth >= 780;
+  const bi = document.getElementById("brand-icon");
+  if (bi) bi.innerHTML = (!isWide && mobileTab === "dep") ? ICON_DEP : ICON_ARR;
+  document.getElementById("p-dep").style.display = (isWide || mobileTab === "dep") ? "" : "none";
+  document.getElementById("p-arr").style.display = (isWide || mobileTab === "arr") ? "" : "none";
+  document.getElementById("t-dep").classList.toggle("active", mobileTab === "dep");
+  document.getElementById("t-arr").classList.toggle("active", mobileTab === "arr");
+
+  const arrMap = {};
+  const depMap = {};
+  if (liveData) {
+    (liveData.flights || []).forEach(x => { if (x.regent) arrMap[x.fln] = x; });
+    (liveData.departures || []).forEach(x => { if (x.regent) depMap[x.fln] = x; });
+  }
+
+  const sends = ITEMS.filter(x => x.kind === "send");
+  const picks = ITEMS.filter(x => x.kind === "pickup");
+  setText("st-all", ITEMS.length);
+  setText("st-dep", sends.length);
+  setText("st-arr", picks.length);
+  const future = DISPATCH_DAY > nowKstDay();
+  const nowM = nowKstMin();
+
+  // Close-race detection ("순서확인") for flying pickups within 5 min
+  const flyingEsts = picks.map(it => {
+    const r = arrMap[it.flight.trim()];
+    if (!r) return null;
+    const st = (r.status || ""), ds = (r.depStatus || "");
+    if (st.includes("도착") || st.includes("착륙") || st.includes("결항") || !ds.includes("출발")) return null;
+    return { fln: r.fln, m: toMin(getEstArr(r)) };
+  }).filter(x => x && x.m !== null);
+
+  let flyCnt = 0, dlyCnt = 0, cxlCnt = 0;
+  Object.values(arrMap).forEach(r => {
+    const st = r.status || "", ds = r.depStatus || "";
+    if (st.includes("결항") || ds.includes("결항")) cxlCnt++;
+    else if (st.includes("지연") || ds.includes("지연") || (r.arrDelay || 0) >= 15 || (r.depDelay || 0) >= 15) dlyCnt++;
+    if (ds.includes("출발") && !st.includes("도착") && !st.includes("착륙") && !st.includes("결항")) flyCnt++;
+  });
+  document.getElementById("st-fly").textContent = flyCnt;
+  document.getElementById("st-dly").textContent = dlyCnt;
+  document.getElementById("st-cxl").textContent = cxlCnt;
+
+  const oldSends = sends.filter(it => isOldSend(it, future, nowM)).sort((a, b) => (toMin(b.time)||0) - (toMin(a.time)||0));
+  const actSends = sends.filter(it => !isOldSend(it, future, nowM)).sort((a, b) => (toMin(a.time) ?? 9999) - (toMin(b.time) ?? 9999));
+  const oldPicks = picks.filter(it => isOldPick(it, arrMap, future, nowM)).sort((a, b) => (toMin(b.time)||0) - (toMin(a.time)||0));
+  const actPicks = picks.filter(it => !isOldPick(it, arrMap, future, nowM)).sort((a, b) => {
+    const rank = it => {
+      const fln = it.flight.trim();
+      const r = arrMap[fln], f = fr24Data[fln];
+      const st = r ? (r.status || "") : "";
+      const landed = Boolean((r && (st.includes("도착") || st.includes("착륙"))) || (f && (f.onJejuGround || f.gpsOff)));
+      const flying = Boolean((f && f.alt > 0) || (r && (r.depStatus || "").includes("출발")));
+      const em = (f && f.eta ? toMin(f.eta) : null) ?? (r ? toMin(getEstArr(r)) : null) ?? toMin(it.time) ?? 9999;
+      if (landed) return [0, em];
+      if (flying) return [1, em];
+      if (!future && r && st.includes("지연") && em <= nowM + 30) return [2, em];
+      return [2, em];
+    };
+    const [ta, ma] = rank(a), [tb, mb] = rank(b);
+    return ta !== tb ? ta - tb : ma - mb;
+  });
+
+  const visSends = showPast ? [...oldSends, ...actSends] : actSends;
+  const visPicks = showPast ? [...oldPicks, ...actPicks] : actPicks;
+
+  const pastBtn = document.getElementById("t-past");
+  const curPastCnt = mobileTab === "dep" ? oldSends.length : oldPicks.length;
+  if (pastBtn) {
+    pastBtn.textContent = showPast ? "지난편 숨김" : (curPastCnt ? `지난편 ${curPastCnt}` : "지난 편");
+    pastBtn.style.background = showPast ? "var(--amber)" : "#1B212A";
+    pastBtn.style.color = showPast ? "#11151B" : (curPastCnt ? "var(--amber)" : "var(--muted)");
+    pastBtn.style.borderColor = showPast ? "var(--amber)" : "var(--border)";
+  }
+
+  const sendPax = visSends.reduce((s, it) => s + (it.pax || 0), 0);
+  const pickPax = visPicks.reduce((s, it) => s + (it.pax || 0), 0);
+  document.getElementById("c-dep").textContent = `${visSends.length}건 (${sendPax}명)`;
+  document.getElementById("c-arr").textContent = `${visPicks.length}건 (${pickPax}명)`;
+
+  document.getElementById("b-dep").innerHTML = visSends.length ? visSends.map(it => {
+    const dim = showPast && isOldSend(it, future, nowM) ? ` style="opacity:0.55;"` : "";
+    const flns = it.flight.split(",").map(s => s.trim()).filter(Boolean);
+    const flnLines = flns.map(f => {
+      const info = depMap[f];
+      const sub = info ? `${shortCity(info.arr)} ${info.depEst || info.depStd || ""}` : "";
+      return `<div style="margin-bottom:${flns.length > 1 ? 3 : 0}px;"><div class="fln">${airBadge(f)}${f}</div>${sub ? `<div class="rt">${sub}</div>` : ""}</div>`;
+    }).join("");
+    const stLines = flns.map(f => {
+      const info = depMap[f];
+      const st = info ? (info.status || "예정") : "예정";
+      return `<div style="min-height:${flns.length > 1 ? 34 : 0}px;display:flex;align-items:center;justify-content:center;"><span class="st ${badgeClass(st)}">${fidsLabel(st)}</span></div>`;
+    }).join("");
+    return `<tr${dim}>
+      <td>${flnLines}</td>
+      <td><div class="tm">${it.time}</div><div class="num">${it.id}번</div></td>
+      <td style="text-align:center;">${drvPill(it.name)}<div class="pax">${it.pax}명</div></td>
+      <td style="text-align:center;">${stLines}</td>
+    </tr>`;
+  }).join("") : `<tr><td colspan="4" class="empty">남은 호텔출발 없음</td></tr>`;
+
+  document.getElementById("b-arr").innerHTML = visPicks.length ? visPicks.map(it => {
+    const fln = it.flight.trim();
+    const r = arrMap[fln];
+    const st = r ? (r.status || "예정") : "예정";
+    const ds = r ? (r.depStatus || "").trim() : "";
+    const hasDepDelay = r && (ds.includes("지연") || (r.depDelay || 0) >= 15);
+    let dispSt = st;
+    if (r && !st.includes("도착") && !st.includes("착륙") && !st.includes("결항")) {
+      if (ds.includes("결항")) dispSt = "결항";
+      else if (ds.includes("출발")) dispSt = "비행중";
+      else if (hasDepDelay) dispSt = "지연";
+      else if (ds) dispSt = ds;
+    }
+    const est = r ? getEstArr(r) : "";
+    const subParts = [];
+    if (r && r.dep) subParts.push(shortCity(r.dep));
+    if (est) {
+      if (st.includes("도착") || st.includes("착륙")) subParts.push(`도착 ${est}`);
+      else if (dispSt === "비행중") subParts.push(`예측 ${(!r.arrEst || r.arrEst === r.arrStd) ? `~${est}` : est}`);
+      else subParts.push(`예정 ${est}`);
+    }
+    const f = fr24Data[fln];
+    const isLanded = Boolean((r && (st.includes("도착") || st.includes("착륙"))) || (f && (f.onJejuGround || f.gpsOff)));
+    if (isLanded) dispSt = "도착";
+    let extra = "";
+    let gate3Time = "";
+    let gate3RemHtml = "";
+    if (isLanded) {
+      const baseArr = (r && (st.includes("도착") || st.includes("착륙")) && (r.arrEst || r.arrStd))
+        ? (r.arrEst || r.arrStd)
+        : (f && f.eta ? f.eta : est);
+      const ex = addMin(baseArr, 25);
+      if (ex) {
+        gate3Time = ex;
+        const exM = toMin(ex);
+        if (!future && exM !== null) {
+          const left = exM - nowM;
+          if (left > 0) {
+            gate3RemHtml = `<span style="color:#FF6B70;font-weight:800;font-size:11.5px;white-space:nowrap;">(-${left}분)</span>`;
+          } else if (left === 0) {
+            gate3RemHtml = `<span style="color:#FDE047;font-weight:800;font-size:11.5px;white-space:nowrap;">(0분)</span>`;
+          } else {
+            gate3RemHtml = `<span style="color:#60A5FA;font-weight:800;font-size:11.5px;white-space:nowrap;">(+${-left}분)</span>`;
+          }
+        }
+        extra = `<span class="sub-st" style="font-size:11.5px;font-weight:800;color:#E5EDF7;white-space:nowrap;display:block;">G3 ~${ex}</span>${gate3RemHtml}`;
+      }
+    } else if (f && f.eta) {
+      const ex = addMin(f.eta, 25);
+      if (ex) {
+        gate3Time = ex;
+        extra = `<span class="sub-st" style="color:#38BDF8;font-weight:800;font-size:11.5px;white-space:nowrap;display:block;">G3 ~${ex}</span>`;
+      }
+    } else if (r && dispSt === "비행중") {
+      const myM = toMin(est);
+      if (myM !== null && flyingEsts.some(o => o.fln !== fln && Math.abs(o.m - myM) <= 5)) {
+        extra = `<span class="sub-st">순서확인</span>`;
+      }
+    } else if (r && dispSt === "지연" && (r.depDelay || 0) > 0) {
+      extra = `<span class="sub-st">출발 +${r.depDelay}분</span>`;
+    }
+    if (f) {
+      if (f.gpsOff) {
+        const offLbl = f.gpsOffAt ? `GPS OFF ${f.gpsOffAt}` : "GPS OFF·하차";
+        extra = `<span class="sub-st" style="background:#10B981;color:#052218;padding:2px 6px;border-radius:5px;font-weight:800;margin-bottom:2px;display:inline-block;">${offLbl}</span>` + extra;
+      } else if (f.onJejuGround) {
+        extra = `<span class="sub-st" style="color:#67E8F9;font-weight:700;display:block;">지상 ${f.gspeed}kt</span>` + extra;
+      } else if (f.alt > 0) {
+        extra = `<span class="sub-st" style="color:#7DD3FC;display:block;">${f.alt.toLocaleString()}ft · ${f.gspeed}kt</span>` + extra;
+      } else {
+        extra = `<span class="sub-st" style="color:#FDE047;font-weight:700;display:block;">출발지 GPS ON${f.gspeed > 0 ? ` · ${f.gspeed}kt` : ""}</span>` + extra;
+      }
+    }
+    const estStyle = (r && est && r.arrStd && est !== r.arrStd) ? ` style="color:var(--amber);font-weight:700;"` : "";
+    let timeLbl = "";
+    if (est) {
+      if (f && f.gpsOff) timeLbl = `${est} <small style="color:#34D399;font-weight:800;">도착 완료</small>`;
+      else if (f && f.eta && !st.includes("도착") && !st.includes("착륙") && !(f.onJejuGround)) timeLbl = `${est} <small style="color:#38BDF8;font-weight:800;">FR24</small>`;
+      else if (isLanded) timeLbl = `${est} <small style="color:#34D399;font-weight:800;">도착 완료</small>`;
+      else if (dispSt === "비행중") timeLbl = `${(!r.arrEst || r.arrEst === r.arrStd) ? `~${est}` : est} <small style="opacity:0.85;">예측</small>`;
+      else timeLbl = `${est} <small style="opacity:0.85;">예정</small>`;
+    }
+    const rtHtml = r
+      ? `${shortCity(r.dep)}${timeLbl ? ` · <span style="font-size:12px;font-weight:700;color:${(r && est && r.arrStd && est !== r.arrStd) ? 'var(--amber)' : '#F1F5F9'};">${timeLbl}</span>` : ""}`
+      : (it.note || "-");
+    const dim = showPast && isOldPick(it, arrMap, future, nowM) ? ` style="opacity:0.55;"` : "";
+    const pickCellHtml = gate3Time
+      ? `<div class="tm arr" style="font-size:15px;font-weight:800;color:${isLanded ? '#34D399' : '#38BDF8'};letter-spacing:-0.02em;line-height:1.1;">~${gate3Time}</div><div style="font-size:10px;color:var(--muted);line-height:1.25;margin-top:2px;">표 ${it.time} · ${it.id}번</div>`
+      : `<div class="tm arr" style="font-size:12px;font-weight:600;color:var(--muted);">${it.time}</div><div class="num">${it.id}번</div>`;
+    return `<tr${dim}>
+      <td><div class="fln">${airBadge(fln)}${fln}</div><div class="rt">${rtHtml}</div></td>
+      <td>${pickCellHtml}</td>
+      <td style="text-align:center;">${drvPill(it.name)}<div class="pax">${it.pax}명</div></td>
+      <td style="text-align:center;"><span class="st ${badgeClass(dispSt)}">${fidsLabel(dispSt)}</span>${extra}</td>
+    </tr>`;
+  }).join("") : `<tr><td colspan="4" class="empty">남은 공항픽업 없음</td></tr>`;
+}
+
+let fr24Data = {};
+let fr24Configured = false;
+let fr24IsOwner = true;
+
+function updateFr24Btn() {
+  const b = document.getElementById("t-fr24");
+  if (!b) return;
+  if (!apiAvailable) { b.style.setProperty("display", "none", "important"); return; }
+  b.style.removeProperty("display");
+  b.style.display = "none";
+}
+
+let lastFr24At = 0;
+
+function hasUrgentFr24() {
+  const arrMap = {};
+  if (liveData && liveData.flights) liveData.flights.forEach(f => { arrMap[f.fln] = f; });
+  const nowM = nowKstMin();
+  return Object.entries(fr24Data).some(([fln, f]) => {
+    if (!f || f.gpsOff || f.onJejuGround) return false;
+    const em = toMin(f.eta);
+    if (em !== null && em - nowM <= 25 && em - nowM >= -5) return true;
+    return false;
+  });
+}
+
+async function fetchFr24(force = false) {
+  if (!apiAvailable) return;
+  try {
+    const nowTs = Date.now();
+    // 착륙 25분 이내 임박편만 3분, 평소 5분 (GPS OFF 지상 추적 제외 → 크레딧 대폭 절약)
+    const minGap = hasUrgentFr24() ? 180000 : 300000;
+    if (!force && lastFr24At && nowTs - lastFr24At < minGap) return;
+    const arrMap = {};
+    if (liveData && liveData.flights) liveData.flights.forEach(f => { arrMap[f.fln] = f; });
+    const future = DISPATCH_DAY > nowKstDay();
+    if (future) return;
+    const nowM = nowKstMin();
+    const activeFlns = ITEMS
+      .filter(it => {
+        if (it.kind !== "pickup" || isOldPick(it, arrMap, future, nowM)) return false;
+        const fln = it.flight.trim();
+        const prev = fr24Data[fln];
+        if (prev && (prev.gpsOff || prev.onJejuGround)) return false;
+        const r = arrMap[fln];
+        if (r && ((r.status || "").includes("도착") || (r.status || "").includes("착륙"))) return false;
+        const em = r ? toMin(getEstArr(r)) : toMin(it.time);
+        if (em !== null) {
+          const diff = em - nowM;
+          if (diff <= 180 && diff >= -10) return true;
+        }
+        return false;
+      })
+      .map(it => it.flight.trim())
+      .filter(Boolean)
+      .slice(0, 20);
+    if (!activeFlns.length) {
+      const sr = await fetch("api/fr24-status");
+      const sj = await sr.json();
+      fr24Configured = !!sj.configured;
+      fr24IsOwner = !!sj.isOwner;
+      updateFr24Btn();
+      return;
+    }
+    lastFr24At = nowTs;
+    const qs = `flights=${encodeURIComponent(activeFlns.join(","))}${force ? "&force=1" : ""}`;
+    const res = await fetch(`api/fr24-live?${qs}`);
+    const json = await res.json();
+    fr24Configured = !!json.configured;
+    if (typeof json.isOwner === "boolean") fr24IsOwner = json.isOwner;
+    updateFr24Btn();
+    if (json.ok && json.configured && json.data) {
+      Object.assign(fr24Data, json.data);
+      render();
+    }
+  } catch (e) {}
+}
+
+async function fetchLive(force = false) {
+  if (!apiAvailable) return false;
+  let ok = false;
+  try {
+    const qs = `day=${DISPATCH_DAY}${force ? "&force=1" : ""}`;
+    const res = await fetch(`api/live?${qs}`);
+    if (res.status === 404) { dropApiMode(); return false; }
+    const json = await res.json();
+    if (json.ok) {
+      ok = true;
+      liveData = json;
+      liveSource = "api";
+      updateSub();
+      render();
+      fetchFr24(force);
+    }
+  } catch (e) {
+    dropApiMode();
+    return false;
+  }
+  return ok;
+}
+
+let refBusy = false;
+async function manualRefresh() {
+  const refBtn = document.getElementById("t-ref");
+  if (!refBtn || refBusy) return;
+  refBusy = true;
+  try { if (navigator.vibrate) navigator.vibrate(25); } catch (e) {}
+  refBtn.disabled = true;
+  refBtn.style.transform = "scale(0.91)";
+  setTimeout(() => { refBtn.style.transform = "scale(1)"; }, 110);
+  refBtn.textContent = "확인중…";
+  refBtn.style.background = "#FDE047";
+  refBtn.style.color = "#11151B";
+  refBtn.style.borderColor = "#FDE047";
+  let ok = false;
+  try {
+    ok = await fetchDispatch(true);
+    if (apiAvailable) {
+      const l = await fetchLive(true);
+      ok = ok || l;
+    } else {
+      const s = await fetchStatus(true);
+      ok = ok || s;
+    }
+  } finally {
+    refBtn.disabled = false;
+    refBtn.textContent = ok ? "✓ 완료" : "오류";
+    refBtn.style.background = ok ? "#10B981" : "#EF4444";
+    refBtn.style.color = ok ? "#052218" : "#FFFFFF";
+    refBtn.style.borderColor = ok ? "#10B981" : "#EF4444";
+    setTimeout(() => {
+      refBtn.textContent = "새로고침";
+      refBtn.style.background = "";
+      refBtn.style.color = "";
+      refBtn.style.borderColor = "";
+      refBusy = false;
+    }, 1200);
+  }
+}
+
+buildLegend();
+document.getElementById("t-dep").addEventListener("click", () => { mobileTab = "dep"; render(); });
+document.getElementById("t-arr").addEventListener("click", () => { mobileTab = "arr"; render(); });
+document.getElementById("t-past").addEventListener("click", () => { showPast = !showPast; render(); });
+document.getElementById("t-ref").addEventListener("click", () => manualRefresh());
+document.getElementById("t-fr24").addEventListener("click", () => {
+  if (!fr24IsOwner) return;
+  document.getElementById("fr24-msg").textContent = fr24Configured ? "현재 FR24 키 연동됨 (새 키로 덮어쓰기 가능)" : "";
+  document.getElementById("fr24-inp").value = "";
+  document.getElementById("fr24-modal").style.display = "flex";
+});
+document.getElementById("fr24-cancel").addEventListener("click", () => {
+  document.getElementById("fr24-modal").style.display = "none";
+});
+document.getElementById("fr24-save").addEventListener("click", async () => {
+  const key = document.getElementById("fr24-inp").value.trim();
+  const msg = document.getElementById("fr24-msg");
+  if (key.length < 15) { msg.textContent = "FR24 API 키 전체를 붙여 넣어 주세요."; return; }
+  msg.textContent = "저장 중...";
+  try {
+    const res = await fetch("api/fr24-key", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key })
+    });
+    const j = await res.json();
+    if (j.ok) {
+      fr24Configured = true;
+      updateFr24Btn();
+      document.getElementById("fr24-modal").style.display = "none";
+      fetchFr24(true);
+    } else {
+      msg.textContent = "저장 실패: " + (j.error || "오류");
+    }
+  } catch (e) {
+    msg.textContent = "네트워크 오류가 났어요.";
+  }
+});
+window.addEventListener("resize", render);
+(async function boot() {
+  render();
+  setSyncStatus("", "동기화 중…");
+  updateFr24Btn();
+  await fetchDispatch(false);
+  if (apiAvailable) await fetchLive(false);
+  else await fetchStatus(true);
+})();
+setInterval(() => {
+  if (document.hidden) return;
+  fetchDispatch(false);
+  if (apiAvailable) fetchLive(false);
+  else if (statusPresent || Date.now() - lastStatusProbeAt > 300000) fetchStatus();
+}, 60000);
+</script>
+</body>
+</html>
