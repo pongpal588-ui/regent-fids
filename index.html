@@ -586,6 +586,181 @@ thead th { position: sticky; top: 0; z-index: 25; background: #181E27; box-shado
 
 <div class="legend" id="legend"></div>
 
+<style id="app-polish">
+  /* Native App Polish Layer — safe, additive, zero logic risk */
+  :root {
+    --bg: #0A0E16;
+    --top: rgba(17, 23, 34, 0.88);
+    --panel: rgba(20, 26, 38, 0.92);
+    --border: rgba(148, 163, 184, 0.16);
+  }
+  body {
+    background:
+      radial-gradient(900px 260px at 15% -10%, rgba(56, 189, 248, 0.12), transparent 60%),
+      radial-gradient(700px 240px at 90% -10%, rgba(250, 204, 21, 0.10), transparent 60%),
+      #0A0E16 !important;
+  }
+  header {
+    background: rgba(14, 19, 29, 0.84) !important;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14) !important;
+  }
+  .strip {
+    background: rgba(20, 26, 38, 0.82) !important;
+    border: 1px solid rgba(148, 163, 184, 0.14) !important;
+    border-radius: 14px !important;
+    margin: 8px 10px 6px !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  .tabs.mode-only {
+    gap: 6px !important;
+    padding: 0 10px 6px !important;
+  }
+  .tabs.mode-only button {
+    border-radius: 11px !important;
+    font-weight: 800 !important;
+    border: 1px solid rgba(148, 163, 184, 0.16) !important;
+    background: rgba(22, 29, 42, 0.9) !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.22);
+  }
+  .tabs.mode-only button.active {
+    background: linear-gradient(135deg, #FACC15, #F59E0B) !important;
+    color: #161100 !important;
+    border-color: rgba(250, 204, 21, 0.7) !important;
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35) !important;
+  }
+  #t-ref {
+    background: linear-gradient(135deg, rgba(16,185,129,0.22), rgba(5,150,105,0.22)) !important;
+    border-color: rgba(52, 211, 153, 0.45) !important;
+    color: #6EE7B7 !important;
+  }
+  .drv-filter-bar {
+    display: flex;
+    gap: 6px;
+    padding: 0 10px 7px;
+    overflow-x: auto;
+    flex-shrink: 0;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .drv-filter-bar::-webkit-scrollbar { display: none; }
+  .drv-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    background: rgba(22, 29, 42, 0.88);
+    color: #CBD5E1;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform .1s ease, background .15s ease, border-color .15s ease;
+  }
+  .drv-chip:active { transform: scale(0.94); }
+  .drv-chip .dot { width: 8px; height: 8px; border-radius: 999px; }
+  .drv-chip.on {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: rgba(56, 189, 248, 0.72);
+    color: #FFFFFF;
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.28), 0 3px 10px rgba(14, 165, 233, 0.24);
+  }
+  .panel {
+    border-radius: 16px !important;
+    border: 1px solid rgba(148, 163, 184, 0.16) !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
+  }
+  .phdr {
+    background: linear-gradient(90deg, rgba(250, 204, 21, 0.14), rgba(22, 29, 42, 0.96)) !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14) !important;
+  }
+  .phdr.arr {
+    background: linear-gradient(90deg, rgba(56, 189, 248, 0.16), rgba(22, 29, 42, 0.96)) !important;
+  }
+  tbody tr.drv-hidden { display: none !important; }
+  @media (min-width: 900px) {
+    .drv-filter-bar { padding: 0 16px 8px; gap: 8px; }
+    .drv-chip { font-size: 13px; padding: 6px 14px; }
+  }
+</style>
+
+<script id="app-polish-js">
+(function () {
+  const KEY = "fids_drv_filter";
+  let selected = "";
+  try { selected = localStorage.getItem(KEY) || ""; } catch (e) {}
+
+  function ensureBar() {
+    let bar = document.getElementById("drv-filter-bar");
+    if (bar) return bar;
+    const anchor = document.querySelector(".tabs.mode-only");
+    if (!anchor) return null;
+    bar = document.createElement("div");
+    bar.id = "drv-filter-bar";
+    bar.className = "drv-filter-bar";
+    anchor.insertAdjacentElement("afterend", bar);
+    return bar;
+  }
+
+  function applyFilter() {
+    document.querySelectorAll("#b-dep tr, #b-arr tr").forEach(tr => {
+      if (!selected) {
+        tr.classList.remove("drv-hidden");
+        return;
+      }
+      const txt = tr.textContent || "";
+      tr.classList.toggle("drv-hidden", !txt.includes(selected));
+    });
+    const bar = document.getElementById("drv-filter-bar");
+    if (bar) {
+      bar.querySelectorAll(".drv-chip").forEach(btn => {
+        btn.classList.toggle("on", (btn.dataset.drv || "") === selected);
+      });
+    }
+  }
+
+  function buildChips() {
+    const bar = ensureBar();
+    if (!bar || typeof DRV_COLOR === "undefined") return;
+    const names = [""].concat(Object.keys(DRV_COLOR));
+    bar.innerHTML = names.map(name => {
+      const label = name ? name : "전체";
+      const color = name ? (DRV_COLOR[name][0] || "#38BDF8") : "#38BDF8";
+      const on = selected === name ? " on" : "";
+      return `<button type="button" class="drv-chip${on}" data-drv="${name}"><span class="dot" style="background:${color};"></span>${label}</button>`;
+    }).join("");
+    bar.querySelectorAll(".drv-chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selected = btn.dataset.drv || "";
+        try { localStorage.setItem(KEY, selected); } catch (e) {}
+        applyFilter();
+      });
+    });
+  }
+
+  function init() {
+    buildChips();
+    applyFilter();
+    const obs = new MutationObserver(() => applyFilter());
+    ["b-dep", "b-arr"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) obs.observe(el, { childList: true });
+    });
+    const leg = document.getElementById("legend");
+    if (leg) {
+      new MutationObserver(() => { buildChips(); applyFilter(); }).observe(leg, { childList: true });
+    }
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+
 <script>
 let DISPATCH_DAY = "20261229";
 let DISPATCH_LABEL = "26.12.29";
