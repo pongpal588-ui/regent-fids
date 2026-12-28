@@ -1275,11 +1275,12 @@ function render() {
     const rtHtml = r
       ? `${shortCity(r.dep)}${timeLbl ? ` · <span style="font-size:12px;font-weight:700;color:${(r && est && r.arrStd && est !== r.arrStd) ? 'var(--amber)' : '#F1F5F9'};">${timeLbl}</span>` : ""}`
       : (it.note || "-");
-    const dim = showPast && isOldPick(it, arrMap, future, nowM) ? ` style="opacity:0.55;"` : "";
+    const isPastPick = isOldPick(it, arrMap, future, nowM);
+    const dim = showPast && isPastPick ? ` style="opacity:0.55;"` : "";
     const pickCellHtml = gate3Time
       ? `<div class="tm arr" style="font-size:15px;font-weight:800;color:${isLanded ? '#34D399' : '#38BDF8'};letter-spacing:-0.02em;line-height:1.1;">~${gate3Time}</div><div style="font-size:10px;color:var(--muted);line-height:1.25;margin-top:2px;">표 ${it.time} · ${it.id}번</div>`
       : `<div class="tm arr" style="font-size:12px;font-weight:600;color:var(--muted);">${it.time}</div><div class="num">${it.id}번</div>`;
-    const badgeLbl = (dispSt.includes("도착") || dispSt.includes("착륙")) ? "픽업 완료" : fidsLabel(dispSt);
+    const badgeLbl = isPastPick ? "픽업 완료" : fidsLabel(dispSt);
     return `<tr${dim}>
       <td><div class="fln">${airBadge(fln)}${fln}</div><div class="rt">${rtHtml}</div></td>
       <td>${pickCellHtml}</td>
