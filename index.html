@@ -903,8 +903,13 @@ async function fetchStatus(force = false) {
         liveData = null;
         fr24Data = {};
       } else {
-        liveData = j;
-        if (j.fr24 && typeof j.fr24 === "object") fr24Data = j.fr24;
+        // 더 오래된 CDN 캐시가 최신 상태를 덮어쓰지 않도록 보호
+        const nextTs = String(j.generatedAt || j.updatedAt || "");
+        const prevTs = liveData && liveSource === "status" ? String(liveData.generatedAt || liveData.updatedAt || "") : "";
+        if (!prevTs || !nextTs || nextTs >= prevTs) {
+          liveData = j;
+          if (j.fr24 && typeof j.fr24 === "object") fr24Data = j.fr24;
+        }
       }
       liveSource = "status";
       statusPresent = true;
