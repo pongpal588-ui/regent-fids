@@ -604,6 +604,16 @@
       "note": "국제선"
     },
     {
+      "id": "70",
+      "time": "20:20",
+      "kind": "pickup",
+      "flight": "KE1193",
+      "pax": 1,
+      "driver": "",
+      "name": "미정",
+      "note": "추가"
+    },
+    {
       "id": "58",
       "time": "20:25",
       "kind": "pickup",
