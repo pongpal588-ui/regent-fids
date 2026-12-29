@@ -1701,7 +1701,7 @@ function fileToB64(file) {
     r.onload = () => {
       const img = new Image();
       img.onload = () => {
-        const MAX = 1400;
+        const MAX = 1024;
         let w = img.width, h = img.height;
         if (w > MAX || h > MAX) {
           const s = MAX / Math.max(w, h);
@@ -1711,7 +1711,7 @@ function fileToB64(file) {
         c.width = w; c.height = h;
         const ctx = c.getContext("2d");
         ctx.drawImage(img, 0, 0, w, h);
-        const out = c.toDataURL("image/jpeg", 0.82);
+        const out = c.toDataURL("image/jpeg", 0.68);
         res({ mimeType: "image/jpeg", data: out.split(",")[1] || "" });
       };
       img.onerror = () => {
