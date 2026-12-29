@@ -1785,22 +1785,42 @@ async function admPushDispatch(doc, commitMsg) {
         const b = await fileToB64(f);
         parts.push({ inline_data: { mime_type: b.mimeType, data: b.data } });
       }
-      const models = ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-flash-latest", "gemini-2.0-flash"];
+      // 먼저 현재 키로 실제로 사용 가능한 Gemini 비전 모델 목록을 구글에서 직접 조회
+      let models = ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-2.5-pro"];
+      try {
+        const lr = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(gk)}`);
+        if (lr.ok) {
+          const lj = await lr.json();
+          const avail = (lj.models || [])
+            .filter(x => (x.supportedGenerationMethods || []).includes("generateContent"))
+            .map(x => String(x.name || "").replace(/^models\//, ""))
+            .filter(n => /gemini/i.test(n) && !/embedding|imagen|veo|tts|audio|live|aqa/i.test(n) && !/2\.0-flash/i.test(n));
+          // flash-lite → flash → pro 순 정렬
+          avail.sort((a, b) => {
+            const score = s => /2\.5-flash-lite/.test(s) ? 0 : /2\.5-flash$/.test(s) ? 1 : /flash/.test(s) ? 2 : /2\.5-pro/.test(s) ? 3 : 4;
+            return score(a) - score(b);
+          });
+          if (avail.length) models = avail.slice(0, 6);
+        }
+      } catch (e) {}
       let res = null;
       let usedModel = "";
-      let lastErr = "";
+      let errs = [];
       for (const m of models) {
         usedModel = m;
+        admSetMsg(`✨ AI가 읽는 중... (${m})`);
         res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(gk)}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: "application/json", temperature: 0 } })
         });
         if (res.ok) break;
-        try { const ej = await res.json(); lastErr = (ej.error && ej.error.message) || String(res.status); } catch (e) { lastErr = String(res.status); }
-        if (res.status !== 404 && res.status !== 503 && res.status !== 429) break;
+        let em = String(res.status);
+        try { const ej = await res.json(); em = `${res.status}`; } catch (e) {}
+        errs.push(`${m}:${em}`);
+        if (res.status !== 404 && res.status !== 503 && res.status !== 429 && res.status !== 400) break;
       }
-      if (!res || !res.ok) { admSetMsg(`AI 읽기 실패 (${res ? res.status : "ERR"}) · ${lastErr.slice(0, 60)}`); return; }
+      if (!res || !res.ok) { admSetMsg(`AI 읽기 실패 · ${errs.join(" / ").slice(0, 90)}`); return; }
       const data = await res.json();
       const rawTxt = (((data.candidates || [])[0] || {}).content || {}).parts?.[0]?.text || "[]";
       const parsed = JSON.parse(rawTxt);
