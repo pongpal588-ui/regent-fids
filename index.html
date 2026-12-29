@@ -720,19 +720,15 @@ thead th { position: sticky; top: 0; z-index: 25; background: #181E27; box-shado
 
     <input id="adm-day" type="hidden" />
 
-    <label style="display:block;text-align:center;padding:18px 12px;border:2px dashed #38BDF8;border-radius:12px;background:#0C1D2E;cursor:pointer;margin-bottom:8px;">
-      <div style="font-size:24px;margin-bottom:2px;">📷</div>
-      <div style="font-size:14px;font-weight:900;color:#7DD3FC;">배차표 사진 선택 (1~3장)</div>
-      <div id="adm-photo-cnt" style="font-size:11.5px;color:#94A3B8;margin-top:3px;">눌러서 갤러리에서 고르세요</div>
-      <input id="adm-photos" type="file" accept="image/*" multiple style="display:none;" />
-    </label>
+    <input id="adm-photos" type="file" accept="image/*" multiple style="display:none;" />
+    <div id="adm-photo-cnt" style="display:none;"></div>
 
     <div style="display:flex;gap:6px;margin-bottom:8px;align-items:stretch;">
-      <textarea id="adm-note-txt" rows="2" placeholder="또는 카톡 글자/음성 (예: KE1521 3명으로 / KE1193 저녁 8시 20분 1명)" style="flex:1;min-width:0;box-sizing:border-box;padding:9px;border-radius:10px;border:1px solid #3A4659;background:#0E1116;color:#fff;font-size:12.5px;"></textarea>
+      <textarea id="adm-note-txt" rows="3" placeholder="카톡 글자나 말로 입력 (예: KE1521 3명으로 / KE1193 저녁 8시 20분 1명 추가)" style="flex:1;min-width:0;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #3A4659;background:#0E1116;color:#fff;font-size:13px;"></textarea>
       <button id="adm-mic-btn" type="button" style="flex:0 0 76px;border-radius:10px;border:1px solid #475569;background:#1E293B;color:#F8FAFC;font-size:12px;font-weight:900;cursor:pointer;line-height:1.25;">🎤<br/>말로 입력</button>
     </div>
 
-    <button id="adm-read-btn" style="width:100%;padding:13px;border-radius:10px;border:0;background:#0284C7;color:#fff;font-size:15px;font-weight:900;margin-bottom:8px;">📋 배차표 올리기</button>
+    <button id="adm-read-btn" style="width:100%;padding:13px;border-radius:10px;border:0;background:#0284C7;color:#fff;font-size:15px;font-weight:900;margin-bottom:8px;">📋 변경·추가 내용 확인</button>
 
     <div id="adm-prev-box" style="display:none;background:#0E1319;border:1px solid #2A3340;border-radius:10px;padding:12px;margin-bottom:8px;">
       <div id="adm-prev-txt" style="font-size:13px;color:#F8FAFC;line-height:1.5;font-weight:700;"></div>
