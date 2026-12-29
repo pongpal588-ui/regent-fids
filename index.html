@@ -1865,11 +1865,32 @@ async function admPushDispatch(doc, commitMsg) {
       for (const m of models) {
         usedModel = m;
         admSetMsg(`✨ AI가 읽는 중... (${m})`);
-        res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(gk)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: "application/json", temperature: 0 } })
-        });
+        const is25 = m.includes("2.5") || m.includes("flash");
+        const genCfg = { responseMimeType: "application/json", temperature: 0 };
+        if (m.includes("2.5")) genCfg.thinkingConfig = { thinkingBudget: 0 };
+        const ctrl = new AbortController();
+        const tmr = setTimeout(() => ctrl.abort(), 28000);
+        try {
+          res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(gk)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: ctrl.signal,
+            body: JSON.stringify({ contents: [{ parts }], generationConfig: genCfg })
+          });
+        } catch (fe) {
+          clearTimeout(tmr);
+          errs.push(`${m}:시간초과`);
+          continue;
+        }
+        clearTimeout(tmr);
+        if (res.status === 400 && genCfg.thinkingConfig) {
+          delete genCfg.thinkingConfig;
+          res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(gk)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts }], generationConfig: genCfg })
+          });
+        }
         if (res.ok) break;
         let em = String(res.status);
         try { const ej = await res.json(); em = `${res.status}`; } catch (e) {}
