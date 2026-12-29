@@ -1836,10 +1836,34 @@ async function admPushDispatch(doc, commitMsg) {
     try {
       const promptTxt = "첨부된 사진(들) 또는 메모 텍스트는 호텔 리젠트마린 더 블루 수송팀 배차표입니다. 입력이 '하루 전체 배차표(보통 20건 이상 표)'인지 '일부 변경/추가/삭제/인원변경'인지 스스로 판단해 반드시 JSON 객체 하나로만 출력하세요.\n형식: {\"mode\":\"full\" 또는 \"patch\",\"day\":\"YYYYMMDD(사진 맨 위 날짜, 없으면 빈문자열)\",\"items\":[...]}\n- mode가 \"full\"이면 모든 배차 항목을 중복 없이 번호순으로: {\"id\":\"1\",\"time\":\"05:05\",\"kind\":\"send\" 또는 \"pickup\",\"flight\":\"LJ7492\",\"pax\":10,\"driver\":\"\",\"name\":\"김윤희\",\"note\":\"\"}\n- mode가 \"patch\"이면 바뀐/추가/삭제할 항목만: {\"action\":\"update\" 또는 \"add\" 또는 \"delete\",\"time\":\"20:20\",\"kind\":\"send\" 또는 \"pickup\",\"flight\":\"KE1193\",\"pax\":1,\"name\":\"당일 추가\",\"note\":\"\"}\n호텔출발/샌딩/DEP는 send, 공항픽업/ARR은 pickup. 담당 기사 한글 이름은 반드시 \"name\" 칸에 적고, 표 상단 색상표와 행 배경색을 정확히 매칭하세요. 설명 없이 JSON만 출력하세요." + (noteTxt ? `\n\n[메모/음성 텍스트]\n${noteTxt}` : "");
       const parts = [{ text: promptTxt }];
+      const imgList = [];
       for (const f of Array.from(fs || [])) {
         const b = await fileToB64(f);
+        imgList.push(b);
         parts.push({ inline_data: { mime_type: b.mimeType, data: b.data } });
       }
+      let rawTxt = "{}";
+      let usedModel = "";
+      if (gk.startsWith("sk-")) {
+        // OpenAI 초고속 비전 모드 (5~8초)
+        usedModel = "gpt-4.1-mini";
+        admSetMsg(`⚡ 초고속 AI 읽는 중... (${usedModel})`);
+        const oContent = [{ type: "text", text: promptTxt }];
+        imgList.forEach(b => oContent.push({ type: "image_url", image_url: { url: `data:${b.mimeType};base64,${b.data}`, detail: "high" } }));
+        const or = await fetch("https://api.openai.com/v1/chat/completions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${gk}` },
+          body: JSON.stringify({ model: usedModel, temperature: 0, response_format: { type: "json_object" }, messages: [{ role: "user", content: oContent }] })
+        });
+        if (!or.ok) {
+          let oe = String(or.status);
+          try { const ej = await or.json(); oe = (ej.error && ej.error.message) ? `${or.status} ${ej.error.message.slice(0, 60)}` : oe; } catch (e) {}
+          admSetMsg(`AI 읽기 실패 (OpenAI ${oe})`);
+          return;
+        }
+        const od = await or.json();
+        rawTxt = ((((od.choices || [])[0] || {}).message) || {}).content || "{}";
+      } else {
       // 먼저 현재 키로 실제로 사용 가능한 Gemini 비전 모델 목록을 구글에서 직접 조회
       let models = ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-2.5-pro"];
       try {
@@ -1858,7 +1882,6 @@ async function admPushDispatch(doc, commitMsg) {
         }
       } catch (e) {}
       let res = null;
-      let usedModel = "";
       let errs = [];
       for (const m of models) {
         usedModel = m;
@@ -1897,7 +1920,8 @@ async function admPushDispatch(doc, commitMsg) {
       }
       if (!res || !res.ok) { admSetMsg(`AI 읽기 실패 · ${errs.join(" / ").slice(0, 90)}`); return; }
       const data = await res.json();
-      const rawTxt = (((data.candidates || [])[0] || {}).content || {}).parts?.[0]?.text || "{}";
+      rawTxt = (((data.candidates || [])[0] || {}).content || {}).parts?.[0]?.text || "{}";
+      }
       const obj = JSON.parse(rawTxt);
       const parsed = Array.isArray(obj) ? obj : (obj.items || []);
       const effectiveMode = Array.isArray(obj) ? (parsed.length >= 20 ? "full" : "patch") : (obj.mode === "full" || parsed.length >= 20 ? "full" : "patch");
