@@ -1159,8 +1159,8 @@ function render() {
   const arrMap = {};
   const depMap = {};
   if (liveData) {
-    (liveData.flights || []).forEach(x => { if (x.regent) arrMap[x.fln] = x; });
-    (liveData.departures || []).forEach(x => { if (x.regent) depMap[x.fln] = x; });
+    (liveData.flights || []).forEach(x => { arrMap[x.fln] = x; });
+    (liveData.departures || []).forEach(x => { depMap[x.fln] = x; });
   }
 
   const sends = ITEMS.filter(x => x.kind === "send");
