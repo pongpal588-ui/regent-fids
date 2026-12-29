@@ -731,7 +731,10 @@ thead th { position: sticky; top: 0; z-index: 25; background: #181E27; box-shado
       <input id="adm-photos" type="file" accept="image/*" multiple style="display:none;" />
     </label>
 
-    <textarea id="adm-note-txt" rows="2" placeholder="또는 카톡 글자 붙여넣기 (예: KE1521 3명으로 / KE1193 20:20 1명 당일 추가)" style="width:100%;box-sizing:border-box;padding:9px;border-radius:10px;border:1px solid #3A4659;background:#0E1116;color:#fff;font-size:12.5px;margin-bottom:8px;"></textarea>
+    <div style="display:flex;gap:6px;margin-bottom:8px;align-items:stretch;">
+      <textarea id="adm-note-txt" rows="2" placeholder="또는 카톡 글자/음성 (예: KE1521 3명으로 / KE1193 저녁 8시 20분 1명)" style="flex:1;min-width:0;box-sizing:border-box;padding:9px;border-radius:10px;border:1px solid #3A4659;background:#0E1116;color:#fff;font-size:12.5px;"></textarea>
+      <button id="adm-mic-btn" type="button" style="flex:0 0 76px;border-radius:10px;border:1px solid #475569;background:#1E293B;color:#F8FAFC;font-size:12px;font-weight:900;cursor:pointer;line-height:1.25;">🎤<br/>말로 입력</button>
+    </div>
 
     <button id="adm-read-btn" style="width:100%;padding:13px;border-radius:10px;border:0;background:#0284C7;color:#fff;font-size:15px;font-weight:900;margin-bottom:8px;">✨ AI로 자동 읽기</button>
 
@@ -1759,6 +1762,48 @@ async function admPushDispatch(doc, commitMsg) {
     modal.style.display = "flex";
   };
   document.getElementById("adm-close").onclick = () => { modal.style.display = "none"; };
+  const micBtn = document.getElementById("adm-mic-btn");
+  if (micBtn) {
+    let recog = null;
+    let listening = false;
+    micBtn.onclick = () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { admSetMsg("이 브라우저에서는 음성 인식이 제한돼요. 글자 칸 키보드 🎤를 써 주세요."); return; }
+      if (listening && recog) { try { recog.stop(); } catch (e) {} return; }
+      try {
+        recog = new SR();
+        recog.lang = "ko-KR";
+        recog.interimResults = true;
+        recog.continuous = false;
+        const base = ((document.getElementById("adm-note-txt") || {}).value || "").trim();
+        recog.onstart = () => {
+          listening = true;
+          micBtn.style.background = "#DC2626";
+          micBtn.style.borderColor = "#F87171";
+          micBtn.innerHTML = "🔴<br/>듣는 중…";
+          admSetMsg("🎤 편하게 말씀하세요! (예: 1521 저녁 8시 2명 추가)", true);
+        };
+        recog.onresult = ev => {
+          let txt = "";
+          for (let i = 0; i < ev.results.length; i++) txt += ev.results[i][0].transcript;
+          const box = document.getElementById("adm-note-txt");
+          if (box) box.value = (base ? base + " " : "") + txt.trim();
+        };
+        recog.onerror = ev => {
+          admSetMsg("음성 인식 오류: " + (ev.error || "마이크 권한을 허용해 주세요"));
+        };
+        recog.onend = () => {
+          listening = false;
+          micBtn.style.background = "#1E293B";
+          micBtn.style.borderColor = "#475569";
+          micBtn.innerHTML = "🎤<br/>말로 입력";
+        };
+        recog.start();
+      } catch (e) {
+        admSetMsg("마이크를 열지 못했어요. 권한을 확인해 주세요.");
+      }
+    };
+  }
   const setMode = m => {
     admMode = m;
     document.getElementById("adm-mode-full").style.background = m === "full" ? "#0284C7" : "#1B212A";
