@@ -1867,7 +1867,7 @@ async function admPushDispatch(doc, commitMsg) {
         const genCfg = { responseMimeType: "application/json", temperature: 0 };
         if (m.includes("2.5")) genCfg.thinkingConfig = { thinkingBudget: 0 };
         const ctrl = new AbortController();
-        const tmr = setTimeout(() => ctrl.abort(), 28000);
+        const tmr = setTimeout(() => ctrl.abort(), 65000);
         try {
           res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(gk)}`, {
             method: "POST",
