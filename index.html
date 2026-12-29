@@ -1326,13 +1326,13 @@ function render() {
             gate3RemHtml = `<span style="color:#60A5FA;font-weight:900;font-size:14px;white-space:nowrap;display:block;line-height:1.15;margin-top:2px;">(+${-left}분)</span>`;
           }
         }
-        extra = `<span class="sub-st" style="font-size:11.5px;font-weight:800;color:#E5EDF7;white-space:nowrap;display:block;">GATE 3</span>${gate3RemHtml}`;
+        extra = gate3RemHtml;
       }
     } else if (f && f.eta) {
       const ex = addMin(f.eta, 25);
       if (ex) {
         gate3Time = ex;
-        extra = `<span class="sub-st" style="color:#38BDF8;font-weight:800;font-size:11.5px;white-space:nowrap;display:block;">GATE 3</span>`;
+        extra = ``;
       }
     } else if (r && dispSt === "비행중") {
       const myM = toMin(est);
