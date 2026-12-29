@@ -1300,11 +1300,26 @@ function render() {
         if (g.length >= 2) groups.push({ airline: al, total: tot, startM: cands[i].arrM, items: g });
       }
     });
+    const CP_PAL = {
+      KE: [
+        { bg: "#0C2D4A", bar: "#38BDF8", pill: "#0284C7", fg: "#FFFFFF", sub: "#7DD3FC" },
+        { bg: "#26194A", bar: "#A78BFA", pill: "#7C3AED", fg: "#FFFFFF", sub: "#C4B5FD" },
+        { bg: "#0A333C", bar: "#22D3EE", pill: "#0891B2", fg: "#FFFFFF", sub: "#67E8F9" },
+      ],
+      LJ: [
+        { bg: "#0C3325", bar: "#34D399", pill: "#059669", fg: "#FFFFFF", sub: "#6EE7B7" },
+        { bg: "#352908", bar: "#FACC15", pill: "#EAB308", fg: "#111827", sub: "#FDE047" },
+        { bg: "#3A1E0A", bar: "#FB923C", pill: "#EA580C", fg: "#FFFFFF", sub: "#FDBA74" },
+      ],
+    };
+    const alIdx = { KE: 0, LJ: 0 };
     groups.sort((a, b) => a.startM - b.startM);
     groups.forEach((g, gi) => {
       const code = String.fromCharCode(65 + (gi % 26));
+      const palList = CP_PAL[g.airline] || CP_PAL.KE;
+      const pal = palList[alIdx[g.airline]++ % palList.length];
       g.items.forEach(x => {
-        carpoolMap[x.id] = { code, airline: g.airline, total: g.total, count: g.items.length };
+        carpoolMap[x.id] = { code, airline: g.airline, total: g.total, count: g.items.length, pal };
       });
     });
   }
@@ -1394,10 +1409,10 @@ function render() {
       : (it.note || "-");
     const isPastPick = isOldPick(it, arrMap, future, nowM);
     const cp = !isPastPick ? carpoolMap[it.id] : null;
-    const cpTint = cp ? (cp.airline === "KE" ? "background:#111F31;box-shadow:inset 3px 0 0 #38BDF8;" : "background:#10231D;box-shadow:inset 3px 0 0 #34D399;") : "";
+    const cpTint = cp ? `background:${cp.pal.bg};box-shadow:inset 6px 0 0 ${cp.pal.bar},inset 0 1px 0 ${cp.pal.bar}88,inset 0 -1px 0 ${cp.pal.bar}88;` : "";
     const dim = showPast && isPastPick ? ` style="opacity:0.55;"` : (cpTint ? ` style="${cpTint}"` : "");
     const cpBadgeHtml = cp
-      ? `<div style="margin-top:3px;"><span style="background:${cp.airline === "KE" ? "#0284C7" : "#059669"};color:#FFFFFF;font-size:10.5px;font-weight:900;padding:2px 6px;border-radius:5px;white-space:nowrap;display:inline-block;letter-spacing:-0.02em;">합승 제안 ${cp.code}</span><div style="font-size:10px;font-weight:800;color:${cp.airline === "KE" ? "#7DD3FC" : "#6EE7B7"};margin-top:1px;">합 ${cp.total}명</div></div>`
+      ? `<div style="margin-top:4px;"><span style="background:${cp.pal.pill};color:${cp.pal.fg};font-size:11px;font-weight:900;padding:2.5px 7px;border-radius:6px;white-space:nowrap;display:inline-block;letter-spacing:-0.02em;box-shadow:0 0 0 1px ${cp.pal.bar};">합승 제안 ${cp.code}</span><div style="font-size:10.5px;font-weight:900;color:${cp.pal.sub};margin-top:2px;">합 ${cp.total}명</div></div>`
       : "";
     const pickCellHtml = gate3Time
       ? `<div class="tm arr" style="font-size:15px;font-weight:800;color:${isLanded ? '#34D399' : '#38BDF8'};letter-spacing:-0.02em;line-height:1.1;">~${gate3Time}</div><div style="font-size:10px;color:var(--muted);line-height:1.25;margin-top:2px;">표 ${it.time} · ${it.id}번</div>`
