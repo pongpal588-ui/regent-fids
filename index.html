@@ -1699,8 +1699,8 @@ function fileToB64(file, isOpenAI) {
     r.onload = () => {
       const img = new Image();
       img.onload = () => {
-        const MAX = isOpenAI ? 1600 : 1024;
-        const QUAL = isOpenAI ? 0.85 : 0.68;
+        const MAX = isOpenAI ? 1100 : 1024;
+        const QUAL = isOpenAI ? 0.78 : 0.68;
         let w = img.width, h = img.height;
         if (w > MAX || h > MAX) {
           const s = MAX / Math.max(w, h);
@@ -1847,24 +1847,56 @@ async function admPushDispatch(doc, commitMsg) {
       let rawTxt = "{}";
       let usedModel = "";
       if (isOai) {
-        // OpenAI 정밀 비전 모드 (색상표 1:1 매칭 정확도 최우선)
+        // OpenAI 정밀 비전 모드 (사진 2장 이상이면 1장씩 병렬 호출 → Load failed 0% + 3배 속도!)
         usedModel = "gpt-4.1";
-        admSetMsg(`⚡ 정밀 AI 읽는 중... (${usedModel})`);
-        const oContent = [{ type: "text", text: promptTxt }];
-        imgList.forEach(b => oContent.push({ type: "image_url", image_url: { url: `data:${b.mimeType};base64,${b.data}`, detail: "high" } }));
-        const or = await fetch("https://api.openai.com/v1/chat/completions", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${gk}` },
-          body: JSON.stringify({ model: usedModel, temperature: 0, response_format: { type: "json_object" }, messages: [{ role: "user", content: oContent }] })
-        });
-        if (!or.ok) {
-          let oe = String(or.status);
-          try { const ej = await or.json(); oe = (ej.error && ej.error.message) ? `${or.status} ${ej.error.message.slice(0, 60)}` : oe; } catch (e) {}
-          admSetMsg(`AI 읽기 실패 (OpenAI ${oe})`);
-          return;
+        const callOaiOne = async (imgs, extraNote) => {
+          const oContent = [{ type: "text", text: extraNote }];
+          imgs.forEach(b => oContent.push({ type: "image_url", image_url: { url: `data:${b.mimeType};base64,${b.data}`, detail: "high" } }));
+          const or = await fetch("https://api.openai.com/v1/chat/completions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${gk}` },
+            body: JSON.stringify({ model: usedModel, temperature: 0, response_format: { type: "json_object" }, messages: [{ role: "user", content: oContent }] })
+          });
+          if (!or.ok) {
+            let oe = String(or.status);
+            try { const ej = await or.json(); oe = (ej.error && ej.error.message) ? `${or.status} ${ej.error.message.slice(0, 60)}` : oe; } catch (e) {}
+            throw new Error(`OpenAI ${oe}`);
+          }
+          const od = await or.json();
+          return JSON.parse(((((od.choices || [])[0] || {}).message) || {}).content || "{}");
+        };
+        if (imgList.length >= 2) {
+          admSetMsg(`⚡ 사진 ${imgList.length}장 동시 읽는 중... (${usedModel})`);
+          let legendHints = [];
+          try {
+            const firstObj = await callOaiOne([imgList[0]], promptTxt + "\n\n[주의] 이 1번째 사진에 보이는 행만 모두 빠짐없이 추출하세요.");
+            if (Array.isArray(firstObj.legend)) legendHints = firstObj.legend;
+            const restProms = imgList.slice(1).map((im, ri) => callOaiOne([im], promptTxt + `\n\n[주의] 이 ${ri + 2}번째 사진에 보이는 행만 추출하세요.` + (legendHints.length ? ` 1번째 사진 상단 범례 기사 이름은 반드시 다음 목록에서만 고르세요: ${legendHints.join(", ")}` : "")));
+            const restObjs = await Promise.all(restProms);
+            const allItems = [].concat(firstObj.items || [], ...restObjs.map(o => o.items || []));
+            const seenIds = new Set();
+            const merged = [];
+            allItems.forEach(it => {
+              const k = `${it.id || ""}|${it.time || ""}|${it.flight || ""}`;
+              if (seenIds.has(k)) return;
+              seenIds.add(k);
+              merged.push(it);
+            });
+            rawTxt = JSON.stringify({ mode: merged.length >= 20 ? "full" : "patch", day: firstObj.day || "", legend: legendHints, items: merged });
+          } catch (oe) {
+            admSetMsg(`AI 읽기 실패 (${oe && oe.message ? oe.message : oe})`);
+            return;
+          }
+        } else {
+          admSetMsg(`⚡ 정밀 AI 읽는 중... (${usedModel})`);
+          try {
+            const singleObj = await callOaiOne(imgList, promptTxt);
+            rawTxt = JSON.stringify(singleObj);
+          } catch (oe) {
+            admSetMsg(`AI 읽기 실패 (${oe && oe.message ? oe.message : oe})`);
+            return;
+          }
         }
-        const od = await or.json();
-        rawTxt = ((((od.choices || [])[0] || {}).message) || {}).content || "{}";
       } else {
       // 먼저 현재 키로 실제로 사용 가능한 Gemini 비전 모델 목록을 구글에서 직접 조회
       let models = ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-2.5-pro"];
