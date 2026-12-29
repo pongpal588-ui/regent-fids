@@ -958,7 +958,8 @@ async function fetchStatus(force = false) {
         if (!prevTs || !nextTs || nextTs >= prevTs) {
           liveData = j;
           const inc = (j.fr24 && typeof j.fr24 === "object") ? j.fr24 : {};
-          const storeKey = `regent_gps_${DISPATCH_DAY}`;
+          const storeKey = `regent_gps_v2_${DISPATCH_DAY}`;
+          try { localStorage.removeItem(`regent_gps_${DISPATCH_DAY}`); } catch (e) {}
           let stMem = { seen: {}, off: {} };
           try { stMem = JSON.parse(localStorage.getItem(storeKey) || "null") || { seen: {}, off: {} }; } catch (e) {}
           const arrByFln = {};
@@ -973,11 +974,16 @@ async function fetchStatus(force = false) {
             }
           });
           Object.keys(stMem.seen).forEach(k => {
-            if (inc[k] || stMem.off[k]) return;
+            if (inc[k]) {
+              // 신호가 다시 살아나면 잘못 찍힌 GPS OFF 해제
+              if (!inc[k].gpsOff && stMem.off[k]) delete stMem.off[k];
+              return;
+            }
+            if (stMem.off[k]) return;
             const last = stMem.seen[k] || {};
             const kr = arrByFln[k];
             const kst = kr ? String(kr.status || "") : "";
-            const landedLike = Boolean(last.onJejuGround || (typeof last.alt === "number" && last.alt > 0 && last.alt <= 4000) || kst.includes("착륙") || kst.includes("도착"));
+            const landedLike = Boolean(last.onJejuGround || kst.includes("착륙") || kst.includes("도착"));
             if (landedLike) stMem.off[k] = nowHHMM;
           });
           try { localStorage.setItem(storeKey, JSON.stringify(stMem)); } catch (e) {}
