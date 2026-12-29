@@ -957,44 +957,19 @@ async function fetchStatus(force = false) {
         const prevTs = liveData && liveSource === "status" ? String(liveData.generatedAt || liveData.updatedAt || "") : "";
         if (!prevTs || !nextTs || nextTs >= prevTs) {
           liveData = j;
+          // 임시로 GPS OFF 표시 비활성화: 원본 FR24만 반영
+          try {
+            localStorage.removeItem(`regent_gps_${DISPATCH_DAY}`);
+            localStorage.removeItem(`regent_gps_v2_${DISPATCH_DAY}`);
+          } catch (e) {}
           const inc = (j.fr24 && typeof j.fr24 === "object") ? j.fr24 : {};
-          const storeKey = `regent_gps_v2_${DISPATCH_DAY}`;
-          try { localStorage.removeItem(`regent_gps_${DISPATCH_DAY}`); } catch (e) {}
-          let stMem = { seen: {}, off: {} };
-          try { stMem = JSON.parse(localStorage.getItem(storeKey) || "null") || { seen: {}, off: {} }; } catch (e) {}
-          const arrByFln = {};
-          (j.flights || []).forEach(x => { if (x && x.fln) arrByFln[x.fln] = x; });
-          const nowHHMM = String(j.updatedAt || kstHHMM(Date.now())).slice(0, 5);
+          const cleaned = {};
           Object.keys(inc).forEach(k => {
             const f = inc[k];
             if (!f || typeof f !== "object") return;
-            stMem.seen[k] = Object.assign({}, stMem.seen[k] || {}, f);
-            if (f.gpsOff) {
-              stMem.off[k] = f.gpsOffAt || stMem.off[k] || nowHHMM;
-            }
+            cleaned[k] = Object.assign({}, f, { gpsOff: false, gpsOffAt: "" });
           });
-          Object.keys(stMem.seen).forEach(k => {
-            if (inc[k]) {
-              // 신호가 다시 살아나면 잘못 찍힌 GPS OFF 해제
-              if (!inc[k].gpsOff && stMem.off[k]) delete stMem.off[k];
-              return;
-            }
-            if (stMem.off[k]) return;
-            const last = stMem.seen[k] || {};
-            const kr = arrByFln[k];
-            const kst = kr ? String(kr.status || "") : "";
-            const landedLike = Boolean(last.onJejuGround || kst.includes("착륙") || kst.includes("도착"));
-            if (landedLike) stMem.off[k] = nowHHMM;
-          });
-          try { localStorage.setItem(storeKey, JSON.stringify(stMem)); } catch (e) {}
-          const merged = Object.assign({}, inc);
-          Object.keys(stMem.off).forEach(k => {
-            const base = Object.assign({}, stMem.seen[k] || {}, inc[k] || {});
-            base.gpsOff = true;
-            base.gpsOffAt = stMem.off[k];
-            merged[k] = base;
-          });
-          fr24Data = merged;
+          fr24Data = cleaned;
         }
       }
       liveSource = "status";
