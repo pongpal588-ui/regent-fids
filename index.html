@@ -1783,7 +1783,7 @@ async function admPushDispatch(doc, commitMsg) {
         const b = await fileToB64(f);
         parts.push({ inline_data: { mime_type: b.mimeType, data: b.data } });
       }
-      const models = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-flash-latest", "gemini-2.0-flash"];
+      const models = ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-flash-latest", "gemini-2.0-flash"];
       let res = null;
       let usedModel = "";
       let lastErr = "";
@@ -1796,7 +1796,7 @@ async function admPushDispatch(doc, commitMsg) {
         });
         if (res.ok) break;
         try { const ej = await res.json(); lastErr = (ej.error && ej.error.message) || String(res.status); } catch (e) { lastErr = String(res.status); }
-        if (res.status !== 404) break;
+        if (res.status !== 404 && res.status !== 503 && res.status !== 429) break;
       }
       if (!res || !res.ok) { admSetMsg(`AI 읽기 실패 (${res ? res.status : "ERR"}) · ${lastErr.slice(0, 60)}`); return; }
       const data = await res.json();
