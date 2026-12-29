@@ -1855,7 +1855,7 @@ async function admPushDispatch(doc, commitMsg) {
           const or = await fetch("https://api.openai.com/v1/chat/completions", {
             method: "POST",
             headers: { "Content-Type": "application/json", "Authorization": `Bearer ${gk}` },
-            body: JSON.stringify({ model: usedModel, temperature: 0, response_format: { type: "json_object" }, messages: [{ role: "user", content: oContent }] })
+            body: JSON.stringify({ model: usedModel, temperature: 0, max_tokens: 4096, response_format: { type: "json_object" }, messages: [{ role: "user", content: oContent }] })
           });
           if (!or.ok) {
             let oe = String(or.status);
@@ -1869,19 +1869,20 @@ async function admPushDispatch(doc, commitMsg) {
           admSetMsg(`⚡ 사진 ${imgList.length}장 동시 읽는 중... (${usedModel})`);
           let legendHints = [];
           try {
-            const firstObj = await callOaiOne([imgList[0]], promptTxt + "\n\n[주의] 이 1번째 사진에 보이는 행만 모두 빠짐없이 추출하세요.");
+            const firstObj = await callOaiOne([imgList[0]], promptTxt + "\n\n[주의] 이 1번째 사진에 보이는 모든 행을 맨 위부터 맨 아래 마지막 줄까지 단 한 줄도 빼먹지 말고 전부 추출하세요. \"id\"는 표에 적힌 실제 번호 그대로 쓰세요.");
             if (Array.isArray(firstObj.legend)) legendHints = firstObj.legend;
-            const restProms = imgList.slice(1).map((im, ri) => callOaiOne([im], promptTxt + `\n\n[주의] 이 ${ri + 2}번째 사진에 보이는 행만 추출하세요.` + (legendHints.length ? ` 1번째 사진 상단 범례 기사 이름은 반드시 다음 목록에서만 고르세요: ${legendHints.join(", ")}` : "")));
+            const restProms = imgList.slice(1).map((im, ri) => callOaiOne([im], promptTxt + `\n\n[주의] 이 ${ri + 2}번째 사진에 보이는 모든 행을 맨 위부터 맨 아래 마지막 줄까지 단 한 줄도 빼먹지 말고 전부 추출하세요. \"id\"는 표에 적힌 실제 번호 그대로 쓰세요.` + (legendHints.length ? ` 1번째 사진 상단 범례 기사 이름은 반드시 다음 목록에서만 고르세요: ${legendHints.join(", ")}` : "")));
             const restObjs = await Promise.all(restProms);
             const allItems = [].concat(firstObj.items || [], ...restObjs.map(o => o.items || []));
             const seenIds = new Set();
             const merged = [];
             allItems.forEach(it => {
-              const k = `${it.id || ""}|${it.time || ""}|${it.flight || ""}`;
+              const k = `${it.time || ""}|${String(it.flight || "").trim().toUpperCase()}|${it.kind || ""}`;
               if (seenIds.has(k)) return;
               seenIds.add(k);
               merged.push(it);
             });
+            merged.sort((a, b) => (parseInt(a.id, 10) || 999) - (parseInt(b.id, 10) || 999));
             rawTxt = JSON.stringify({ mode: merged.length >= 20 ? "full" : "patch", day: firstObj.day || "", legend: legendHints, items: merged });
           } catch (oe) {
             admSetMsg(`AI 읽기 실패 (${oe && oe.message ? oe.message : oe})`);
