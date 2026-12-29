@@ -1268,7 +1268,7 @@ function render() {
     const groups = [];
     ["KE", "LJ"].forEach(al => {
       const cands = [];
-      actPicks.forEach(it => {
+      picks.forEach(it => {
         const fln = it.flight.trim();
         if (!fln.startsWith(al)) return;
         const r = arrMap[fln];
@@ -1406,9 +1406,9 @@ function render() {
       ? `${resolveDep(r, fln, f)}${timeLbl ? ` · <span style="font-size:12px;font-weight:700;color:${(r && est && r.arrStd && est !== r.arrStd) ? 'var(--amber)' : '#F1F5F9'};">${timeLbl}</span>` : ""}`
       : (it.note || "-");
     const isPastPick = isOldPick(it, arrMap, future, nowM);
-    const cp = !isPastPick ? carpoolMap[it.id] : null;
+    const cp = carpoolMap[it.id] || null;
     const cpTint = cp ? `background:${cp.pal.bg};box-shadow:inset 6px 0 0 ${cp.pal.bar},inset 0 1px 0 ${cp.pal.bar}88,inset 0 -1px 0 ${cp.pal.bar}88;` : "";
-    const dim = showPast && isPastPick ? ` style="opacity:0.55;"` : (cpTint ? ` style="${cpTint}"` : "");
+    const dim = showPast && isPastPick ? ` style="${cpTint}opacity:0.72;"` : (cpTint ? ` style="${cpTint}"` : "");
     const cpBadgeHtml = cp
       ? `<div style="margin-top:4px;"><span style="background:${cp.pal.pill};color:${cp.pal.fg};font-size:11px;font-weight:900;padding:2.5px 7px;border-radius:6px;white-space:nowrap;display:inline-block;letter-spacing:-0.02em;box-shadow:0 0 0 1px ${cp.pal.bar};">합승 제안 ${cp.code}</span><div style="font-size:10.5px;font-weight:900;color:${cp.pal.sub};margin-top:2px;">합 ${cp.total}명</div></div>`
       : "";
