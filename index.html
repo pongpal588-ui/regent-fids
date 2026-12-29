@@ -938,7 +938,7 @@ function updateSub() {
   if (staleBar) staleBar.style.display = "none";
   if (liveSource === "status" && liveData) {
     const shortT = String(liveData.updatedAt || "").slice(0, 5);
-    el.textContent = `${dLbl} · 상태 ${shortT}`.trim();
+    el.textContent = `${dLbl} · 갱신 ${shortT}`.trim();
     return;
   }
   el.textContent = dispatchSource ? `${dLbl} · 자동 동기화` : `${dLbl} · 내장 배차표`;
