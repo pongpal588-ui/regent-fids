@@ -722,12 +722,14 @@ thead th { position: sticky; top: 0; z-index: 25; background: #181E27; box-shado
       <input id="adm-day" type="date" style="flex:1;padding:9px;border-radius:9px;border:1px solid #3A4659;background:#0E1116;color:#fff;font-size:13.5px;font-weight:700;" />
     </div>
 
-    <label style="display:block;text-align:center;padding:22px 12px;border:2px dashed #38BDF8;border-radius:12px;background:#0C1D2E;cursor:pointer;margin-bottom:10px;">
-      <div style="font-size:26px;margin-bottom:4px;">📷</div>
-      <div style="font-size:14.5px;font-weight:900;color:#7DD3FC;">배차표 사진 선택 (1~3장)</div>
-      <div id="adm-photo-cnt" style="font-size:12px;color:#94A3B8;margin-top:4px;">눌러서 갤러리에서 고르세요</div>
+    <label style="display:block;text-align:center;padding:18px 12px;border:2px dashed #38BDF8;border-radius:12px;background:#0C1D2E;cursor:pointer;margin-bottom:8px;">
+      <div style="font-size:24px;margin-bottom:2px;">📷</div>
+      <div style="font-size:14px;font-weight:900;color:#7DD3FC;">배차표 사진 선택 (1~3장)</div>
+      <div id="adm-photo-cnt" style="font-size:11.5px;color:#94A3B8;margin-top:3px;">눌러서 갤러리에서 고르세요</div>
       <input id="adm-photos" type="file" accept="image/*" multiple style="display:none;" />
     </label>
+
+    <textarea id="adm-note-txt" rows="2" placeholder="또는 카톡 글자 붙여넣기 (예: KE1521 3명으로 / KE1193 20:20 1명 당일 추가)" style="width:100%;box-sizing:border-box;padding:9px;border-radius:10px;border:1px solid #3A4659;background:#0E1116;color:#fff;font-size:12.5px;margin-bottom:8px;"></textarea>
 
     <button id="adm-read-btn" style="width:100%;padding:13px;border-radius:10px;border:0;background:#0284C7;color:#fff;font-size:15px;font-weight:900;margin-bottom:8px;">✨ AI로 자동 읽기</button>
 
@@ -1766,16 +1768,18 @@ async function admPushDispatch(doc, commitMsg) {
     const gk = admGet(ADM_GKEY_KEY);
     if (!gk) { document.getElementById("adm-set-details").open = true; admSetMsg("아래 '최초 1회 설정'에 Gemini AI 키를 먼저 넣어 주세요!"); return; }
     const fs = document.getElementById("adm-photos").files;
-    if (!fs || !fs.length) { admSetMsg("먼저 배차표 사진을 골라 주세요!"); return; }
+    const noteTxt = ((document.getElementById("adm-note-txt") || {}).value || "").trim();
+    if ((!fs || !fs.length) && !noteTxt) { admSetMsg("사진을 고르거나 글자(예: KE1521 3명)를 넣어 주세요!"); return; }
     const dStr = (document.getElementById("adm-day").value || "").replace(/-/g, "");
     if (dStr.length !== 8) { admSetMsg("날짜를 확인해 주세요!"); return; }
-    admSetMsg("✨ AI가 배차표 사진 읽는 중... (5~10초)");
+    admSetMsg("✨ AI가 읽는 중... (3~10초)");
     try {
-      const promptTxt = admMode === "patch"
-        ? "첨부된 사진은 호텔 리젠트마린 더 블루 수송팀 배차표의 변경/추가/손글씨 메모 사진입니다. 변경·추가·삭제가 필요한 편만 JSON 배열로 출력하세요. 각 항목은 {\"action\":\"update\" 또는 \"add\" 또는 \"delete\",\"time\":\"20:20\",\"kind\":\"send\" 또는 \"pickup\",\"flight\":\"KE1193\",\"pax\":1,\"name\":\"당일 추가\",\"note\":\"\"} 형식. 설명 없이 JSON만 출력하세요."
-        : "첨부된 호텔 리젠트마린 더 블루 수송팀 배차표 사진(들)을 모두 읽어 중복 없이 번호순 JSON 배열로만 출력하세요. 각 항목은 {\"id\":\"1\",\"time\":\"05:05\",\"kind\":\"send\" 또는 \"pickup\",\"flight\":\"LJ7492\",\"pax\":10,\"driver\":\"\",\"name\":\"김윤희\",\"note\":\"\"} 형식. 호텔출발/샌딩/DEP는 send, 공항픽업/ARR은 pickup. 담당 기사 이름은 표 상단 색상표와 행 배경색을 정확히 매칭하세요. 설명 텍스트 없이 JSON만 출력하세요.";
+      const effectiveMode = (!fs || !fs.length) && noteTxt ? "patch" : admMode;
+      const promptTxt = effectiveMode === "patch"
+        ? "첨부된 사진 또는 메모 텍스트는 호텔 리젠트마린 더 블루 수송팀 배차표의 변경/추가/인원 변경 내용입니다. 변경·추가·삭제가 필요한 편만 JSON 배열로 출력하세요. 각 항목은 {\"action\":\"update\" 또는 \"add\" 또는 \"delete\",\"time\":\"20:20\",\"kind\":\"send\" 또는 \"pickup\",\"flight\":\"KE1193\",\"pax\":1,\"name\":\"당일 추가\",\"note\":\"\"} 형식. 설명 없이 JSON만 출력하세요." + (noteTxt ? `\n\n[메모 텍스트]\n${noteTxt}` : "")
+        : "첨부된 호텔 리젠트마린 더 블루 수송팀 배차표 사진(들)을 모두 읽어 중복 없이 번호순 JSON 배열로만 출력하세요. 각 항목은 {\"id\":\"1\",\"time\":\"05:05\",\"kind\":\"send\" 또는 \"pickup\",\"flight\":\"LJ7492\",\"pax\":10,\"driver\":\"\",\"name\":\"김윤희\",\"note\":\"\"} 형식. 호텔출발/샌딩/DEP는 send, 공항픽업/ARR은 pickup. 담당 기사 이름은 표 상단 색상표와 행 배경색을 정확히 매칭하세요. 설명 텍스트 없이 JSON만 출력하세요." + (noteTxt ? `\n\n[추가 메모]\n${noteTxt}` : "");
       const parts = [{ text: promptTxt }];
-      for (const f of Array.from(fs)) {
+      for (const f of Array.from(fs || [])) {
         const b = await fileToB64(f);
         parts.push({ inline_data: { mime_type: b.mimeType, data: b.data } });
       }
@@ -1799,7 +1803,7 @@ async function admPushDispatch(doc, commitMsg) {
       const rawTxt = (((data.candidates || [])[0] || {}).content || {}).parts?.[0]?.text || "[]";
       const parsed = JSON.parse(rawTxt);
       if (!Array.isArray(parsed) || !parsed.length) { admSetMsg("인식된 배차 항목이 없어요. 더 선명한 사진으로 시도해 주세요."); return; }
-      if (admMode === "patch") {
+      if (effectiveMode === "patch") {
         let nextItems = ITEMS.map(x => Object.assign({}, x));
         let summary = [];
         parsed.forEach(p => {
