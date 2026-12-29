@@ -1322,44 +1322,56 @@ function render() {
     </tr>`;
   }).join("") : `<tr><td colspan="4" class="empty">남은 호텔출발 없음</td></tr>`;
 
-  // 합승 제안 묶음 계산 (도착 10분 전부터 · 대한항공/진에어 분리 · 7분 간격 이내 · 합계 14명 이하)
+  // 합승 제안 묶음 계산 (도착 10분 전부터 · 대한항공/진에어 분리 · 연속 진입 · 7분 간격 이내 · 합계 14명 이하)
   const carpoolMap = {};
   if (!future) {
     const groups = [];
-    ["KE", "LJ"].forEach(al => {
-      const cands = [];
-      picks.forEach(it => {
-        const fln = it.flight.trim();
-        if (!fln.startsWith(al)) return;
-        const r = arrMap[fln];
-        const f = fr24Data[fln];
-        const st = r ? (r.status || "") : "";
-        const isLanded = Boolean((r && (st.includes("도착") || st.includes("착륙"))) || (f && (f.onJejuGround || f.gpsOff)));
-        const arrM = (f && f.eta ? toMin(f.eta) : null) ?? (r ? toMin(getEstArr(r)) : null) ?? toMin(it.time);
-        if (arrM === null) return;
-        // 도착 10분 전 이내 또는 이미 착륙(지난 편 이동 전)
-        if (!isLanded && (arrM - nowM) > 10) return;
-        cands.push({ id: it.id, fln, arrM, pax: parseInt(it.pax, 10) || 0, airline: al });
-      });
-      cands.sort((a, b) => a.arrM - b.arrM);
-      const used = new Set();
-      for (let i = 0; i < cands.length; i++) {
-        if (used.has(cands[i].id)) continue;
-        const g = [cands[i]];
-        let tot = cands[i].pax;
-        used.add(cands[i].id);
-        for (let j = i + 1; j < cands.length; j++) {
-          const b = cands[j];
-          if (used.has(b.id)) continue;
-          if ((b.arrM - cands[i].arrM) > 7) continue;
-          if (tot + b.pax > 14) continue;
-          g.push(b);
-          tot += b.pax;
-          used.add(b.id);
-        }
-        if (g.length >= 2) groups.push({ airline: al, total: tot, startM: cands[i].arrM, items: g });
-      }
+    const angDiff = (a, b) => {
+      const d = Math.abs(a - b) % 360;
+      return d > 180 ? 360 - d : d;
+    };
+    const allCands = [];
+    picks.forEach(it => {
+      const fln = it.flight.trim();
+      const al = fln.startsWith("KE") ? "KE" : (fln.startsWith("LJ") ? "LJ" : "");
+      if (!al) return;
+      const r = arrMap[fln];
+      const f = fr24Data[fln];
+      const st = r ? (r.status || "") : "";
+      const isLanded = Boolean((r && (st.includes("도착") || st.includes("착륙"))) || (f && (f.onJejuGround || f.gpsOff)));
+      const arrM = (f && f.eta ? toMin(f.eta) : null) ?? (r ? toMin(getEstArr(r)) : null) ?? toMin(it.time);
+      if (arrM === null) return;
+      // 도착 10분 전 이내 또는 이미 착륙(지난 편 이동 전)
+      if (!isLanded && (arrM - nowM) > 10) return;
+      const track = (!isLanded && f && typeof f.track === "number") ? f.track : null;
+      allCands.push({ id: it.id, fln, arrM, pax: parseInt(it.pax, 10) || 0, airline: al, isLanded, track });
     });
+    allCands.sort((a, b) => a.arrM - b.arrM);
+    let i = 0;
+    while (i < allCands.length) {
+      const head = allCands[i];
+      const g = [head];
+      let tot = head.pax;
+      let j = i + 1;
+      while (j < allCands.length) {
+        const b = allCands[j];
+        // 중간에 다른 항공사가 끼면 연속 진입이 아니므로 즉시 끊음
+        if (b.airline !== head.airline) break;
+        if ((b.arrM - head.arrM) > 7) break;
+        if (tot + b.pax > 14) break;
+        // 두 편 다 비행 중이고 방향(track)이 있으면 나란히 진입(±45°) 확인
+        if (head.track !== null && b.track !== null && angDiff(head.track, b.track) > 45) break;
+        g.push(b);
+        tot += b.pax;
+        j++;
+      }
+      if (g.length >= 2) {
+        groups.push({ airline: head.airline, total: tot, startM: head.arrM, items: g });
+        i = j;
+      } else {
+        i++;
+      }
+    }
     const CP_PAL = {
       KE: [
         { bg: "#0C3559", bar: "#38BDF8", pill: "#0284C7", fg: "#FFFFFF", sub: "#7DD3FC" },
