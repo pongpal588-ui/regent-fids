@@ -766,12 +766,14 @@ let ROUTE_FLIGHT_MIN = {
   "김포": 55, "원주": 55
 };
 let DRV_COLOR = {
-  "신명호": ["#C00000", "#FFFFFF"],
-  "박상민": ["#FAD4B4", "#1A120A"],
-  "양두홍": ["#00B050", "#061B0E"],
-  "김정길": ["#7030A0", "#FFFFFF"],
-  "임민수": ["#00B0F0", "#071824"],
+  "김윤희": ["#C00000", "#FFFFFF"],
+  "양두홍": ["#00B0F0", "#071824"],
+  "이동인": ["#B1A0C7", "#1F142B"],
   "김남성": ["#843C0C", "#FFFFFF"],
+  "임민수": ["#00B050", "#061B0E"],
+  "신명호": ["#FAD4B4", "#1A120A"],
+  "김정길": ["#7030A0", "#FFFFFF"],
+  "박상민": ["#FAD4B4", "#1A120A"],
   "택시": ["#FFE048", "#1A1400"],
 };
 let ITEMS = [
@@ -906,7 +908,8 @@ function applyDispatch(j) {
   DISPATCH_DAY = day;
   DISPATCH_LABEL = String(j.DISPATCH_LABEL || j.label || `${day.slice(2, 4)}.${day.slice(4, 6)}.${day.slice(6, 8)}`);
   if (j.ROUTE_FLIGHT_MIN && typeof j.ROUTE_FLIGHT_MIN === "object") ROUTE_FLIGHT_MIN = j.ROUTE_FLIGHT_MIN;
-  if (j.DRV_COLOR && typeof j.DRV_COLOR === "object") DRV_COLOR = j.DRV_COLOR;
+  const dc = (j.DRV_COLOR && typeof j.DRV_COLOR === "object") ? j.DRV_COLOR : (j.drvColor && typeof j.drvColor === "object") ? j.drvColor : null;
+  if (dc) DRV_COLOR = Object.assign({}, DRV_COLOR, dc);
   ITEMS = items.map(normalizeDispatchItem);
   dispatchUpdatedAt = String(j.updatedAt || j.updated_at || "");
   buildLegend();
