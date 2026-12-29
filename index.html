@@ -1267,7 +1267,7 @@ function render() {
     </tr>`;
   }).join("") : `<tr><td colspan="4" class="empty">남은 호텔출발 없음</td></tr>`;
 
-  // 합승 제안 묶음 계산 (도착 10분 전부터 · 대한항공/진에어 분리 · 10분 간격 이내 · 합계 14명 이하)
+  // 합승 제안 묶음 계산 (도착 10분 전부터 · 대한항공/진에어 분리 · 7분 간격 이내 · 합계 14명 이하)
   const carpoolMap = {};
   if (!future) {
     const groups = [];
@@ -1296,7 +1296,7 @@ function render() {
         for (let j = i + 1; j < cands.length; j++) {
           const b = cands[j];
           if (used.has(b.id)) continue;
-          if ((b.arrM - cands[i].arrM) > 10) continue;
+          if ((b.arrM - cands[i].arrM) > 7) continue;
           if (tot + b.pax > 14) continue;
           g.push(b);
           tot += b.pax;
