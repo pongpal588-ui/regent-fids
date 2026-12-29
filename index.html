@@ -958,19 +958,12 @@ async function fetchStatus(force = false) {
         const prevTs = liveData && liveSource === "status" ? String(liveData.generatedAt || liveData.updatedAt || "") : "";
         if (!prevTs || !nextTs || nextTs >= prevTs) {
           liveData = j;
-          // 임시로 GPS OFF 표시 비활성화: 원본 FR24만 반영
+          // V8.1: 서버(status.json)에서 보내는 진짜 GPS OFF / gpsOffAt 값만 그대로 표시 (임시 localStorage 캐시는 계속 비움)
           try {
             localStorage.removeItem(`regent_gps_${DISPATCH_DAY}`);
             localStorage.removeItem(`regent_gps_v2_${DISPATCH_DAY}`);
           } catch (e) {}
-          const inc = (j.fr24 && typeof j.fr24 === "object") ? j.fr24 : {};
-          const cleaned = {};
-          Object.keys(inc).forEach(k => {
-            const f = inc[k];
-            if (!f || typeof f !== "object") return;
-            cleaned[k] = Object.assign({}, f, { gpsOff: false, gpsOffAt: "" });
-          });
-          fr24Data = cleaned;
+          fr24Data = (j.fr24 && typeof j.fr24 === "object") ? j.fr24 : {};
         }
       }
       liveSource = "status";
