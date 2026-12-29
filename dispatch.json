@@ -1,15 +1,15 @@
 {
   "day": "20261230",
   "label": "26.12.30",
-  "updatedAt": "2026-12-29T17:15:32.632Z",
+  "updatedAt": "2026-12-29T21:40:00+09:00",
   "drvColor": {
     "김윤희": [
       "#C00000",
       "#FFFFFF"
     ],
     "양두홍": [
-      "#00B050",
-      "#061B0E"
+      "#00B0F0",
+      "#071824"
     ],
     "이동인": [
       "#B1A0C7",
@@ -20,28 +20,20 @@
       "#FFFFFF"
     ],
     "임민수": [
-      "#00B0F0",
-      "#071824"
+      "#00B050",
+      "#061B0E"
     ],
     "신명호": [
-      "#C00000",
-      "#FFFFFF"
+      "#FAD4B4",
+      "#1A120A"
     ],
     "김정길": [
       "#7030A0",
       "#FFFFFF"
     ],
-    "박상민": [
-      "#FAD4B4",
-      "#1A120A"
-    ],
     "택시": [
       "#FFE048",
       "#1A1400"
-    ],
-    "당일 추가": [
-      "#334155",
-      "#FFFFFF"
     ]
   },
   "items": [
@@ -51,7 +43,7 @@
       "kind": "send",
       "flight": "LJ7492",
       "pax": 10,
-      "driver": "",
+      "driver": "kyh",
       "name": "김윤희",
       "note": ""
     },
@@ -61,8 +53,8 @@
       "kind": "send",
       "flight": "KE1104, KE1110",
       "pax": 11,
-      "driver": "",
-      "name": "김윤희",
+      "driver": "smh",
+      "name": "신명호",
       "note": ""
     },
     {
@@ -71,7 +63,7 @@
       "kind": "send",
       "flight": "KE1122",
       "pax": 6,
-      "driver": "",
+      "driver": "kyh",
       "name": "김윤희",
       "note": ""
     },
@@ -81,8 +73,8 @@
       "kind": "send",
       "flight": "LJ7572",
       "pax": 6,
-      "driver": "",
-      "name": "양두홍",
+      "driver": "smh",
+      "name": "신명호",
       "note": ""
     },
     {
@@ -91,8 +83,8 @@
       "kind": "send",
       "flight": "KE1130",
       "pax": 6,
-      "driver": "",
-      "name": "이동인",
+      "driver": "ydh",
+      "name": "양두홍",
       "note": ""
     },
     {
@@ -101,8 +93,8 @@
       "kind": "send",
       "flight": "KE1566, KE1702",
       "pax": 11,
-      "driver": "",
-      "name": "이동인",
+      "driver": "kyh",
+      "name": "김윤희",
       "note": ""
     },
     {
@@ -111,7 +103,7 @@
       "kind": "pickup",
       "flight": "LJ942",
       "pax": 4,
-      "driver": "",
+      "driver": "kyh",
       "name": "김윤희",
       "note": ""
     },
@@ -121,8 +113,8 @@
       "kind": "send",
       "flight": "KE1604",
       "pax": 6,
-      "driver": "",
-      "name": "임민수",
+      "driver": "smh",
+      "name": "신명호",
       "note": ""
     },
     {
@@ -131,8 +123,8 @@
       "kind": "send",
       "flight": "LJ7824",
       "pax": 6,
-      "driver": "",
-      "name": "신명호",
+      "driver": "ydh",
+      "name": "양두홍",
       "note": ""
     },
     {
@@ -141,418 +133,418 @@
       "kind": "pickup",
       "flight": "KE2068",
       "pax": 9,
-      "driver": "",
+      "driver": "smh",
       "name": "신명호",
       "note": ""
     },
     {
-      "id": "12",
+      "id": "11",
       "time": "09:25",
       "kind": "send",
       "flight": "KE1632, KE2125",
       "pax": 12,
-      "driver": "",
+      "driver": "kyh",
       "name": "김윤희",
       "note": ""
     },
     {
-      "id": "13",
+      "id": "12",
       "time": "09:50",
       "kind": "send",
       "flight": "KE1716",
       "pax": 4,
-      "driver": "",
+      "driver": "ldi",
+      "name": "이동인",
+      "note": ""
+    },
+    {
+      "id": "13",
+      "time": "10:15",
+      "kind": "send",
+      "flight": "KE1720",
+      "pax": 5,
+      "driver": "kyh",
       "name": "김윤희",
       "note": ""
     },
     {
       "id": "14",
-      "time": "10:15",
-      "kind": "send",
-      "flight": "KE1720",
-      "pax": 5,
-      "driver": "",
-      "name": "김윤희",
-      "note": ""
-    },
-    {
-      "id": "15",
       "time": "10:20",
       "kind": "pickup",
       "flight": "KE1061",
       "pax": 2,
-      "driver": "",
-      "name": "양두홍",
+      "driver": "ldi",
+      "name": "이동인",
       "note": ""
     },
     {
-      "id": "16",
+      "id": "15",
       "time": "10:35",
       "kind": "pickup",
       "flight": "KE1053",
       "pax": 6,
-      "driver": "",
+      "driver": "kyh",
       "name": "김윤희",
+      "note": ""
+    },
+    {
+      "id": "16",
+      "time": "11:10",
+      "kind": "send",
+      "flight": "KE1202, KE1586",
+      "pax": 4,
+      "driver": "ldi",
+      "name": "이동인",
       "note": ""
     },
     {
       "id": "17",
       "time": "11:10",
       "kind": "send",
-      "flight": "KE1202, KE1586",
-      "pax": 4,
-      "driver": "",
-      "name": "김남성",
+      "flight": "LJ6318, LJ7826",
+      "pax": 10,
+      "driver": "kyh",
+      "name": "김윤희",
       "note": ""
     },
     {
       "id": "18",
-      "time": "11:10",
-      "kind": "send",
-      "flight": "LJ6318, UJ7826",
-      "pax": 11,
-      "driver": "",
-      "name": "임민수",
-      "note": ""
-    },
-    {
-      "id": "19",
       "time": "11:30",
       "kind": "pickup",
       "flight": "KE1703",
       "pax": 5,
-      "driver": "",
+      "driver": "ldi",
       "name": "이동인",
       "note": ""
     },
     {
-      "id": "20",
+      "id": "19",
       "time": "11:40",
       "kind": "send",
       "flight": "LJ7604",
       "pax": 5,
-      "driver": "",
-      "name": "신명호",
+      "driver": "ydh",
+      "name": "양두홍",
       "note": ""
     },
     {
-      "id": "21",
+      "id": "20",
       "time": "11:50",
       "kind": "pickup",
       "flight": "KE1605",
       "pax": 2,
-      "driver": "",
+      "driver": "kyh",
       "name": "김윤희",
+      "note": ""
+    },
+    {
+      "id": "21",
+      "time": "12:00",
+      "kind": "send",
+      "flight": "KE1206, KE1530",
+      "pax": 8,
+      "driver": "kns",
+      "name": "김남성",
       "note": ""
     },
     {
       "id": "22",
       "time": "12:00",
-      "kind": "send",
-      "flight": "KE1206, KE1530",
-      "pax": 8,
-      "driver": "",
-      "name": "김남성",
-      "note": ""
-    },
-    {
-      "id": "23",
-      "time": "12:00",
       "kind": "pickup",
       "flight": "KE1067",
       "pax": 2,
-      "driver": "",
+      "driver": "ydh",
       "name": "양두홍",
       "note": ""
     },
     {
-      "id": "24",
+      "id": "23",
       "time": "12:10",
       "kind": "pickup",
       "flight": "LJ7483",
       "pax": 4,
-      "driver": "",
+      "driver": "ldi",
       "name": "이동인",
       "note": ""
     },
     {
-      "id": "25",
+      "id": "24",
       "time": "12:20",
       "kind": "send",
       "flight": "LJ6354",
       "pax": 4,
-      "driver": "",
+      "driver": "kyh",
       "name": "김윤희",
+      "note": ""
+    },
+    {
+      "id": "25",
+      "time": "12:30",
+      "kind": "send",
+      "flight": "KE1596",
+      "pax": 5,
+      "driver": "ydh",
+      "name": "양두홍",
       "note": ""
     },
     {
       "id": "26",
       "time": "12:30",
-      "kind": "send",
-      "flight": "KE1596",
-      "pax": 5,
-      "driver": "",
-      "name": "신명호",
+      "kind": "pickup",
+      "flight": "KE1521",
+      "pax": 2,
+      "driver": "kns",
+      "name": "김남성",
       "note": ""
     },
     {
       "id": "27",
       "time": "12:30",
       "kind": "pickup",
-      "flight": "KE1521",
-      "pax": 2,
-      "driver": "",
-      "name": "김남성",
-      "note": ""
-    },
-    {
-      "id": "28",
-      "time": "12:30",
-      "kind": "pickup",
       "flight": "LJ7365",
       "pax": 6,
-      "driver": "",
+      "driver": "kyh",
       "name": "김윤희",
       "note": ""
     },
     {
-      "id": "29",
+      "id": "28",
       "time": "12:50",
       "kind": "send",
       "flight": "LJ7368, LJ7486",
       "pax": 9,
-      "driver": "",
+      "driver": "ldi",
       "name": "이동인",
       "note": ""
     },
     {
-      "id": "30",
+      "id": "29",
       "time": "13:00",
       "kind": "send",
       "flight": "KE1208, KE1574",
       "pax": 4,
-      "driver": "",
-      "name": "임민수",
+      "driver": "kns",
+      "name": "김남성",
+      "note": ""
+    },
+    {
+      "id": "30",
+      "time": "13:15",
+      "kind": "pickup",
+      "flight": "KE1567",
+      "pax": 2,
+      "driver": "ldi",
+      "name": "이동인",
       "note": ""
     },
     {
       "id": "31",
       "time": "13:15",
       "kind": "pickup",
-      "flight": "KE1567",
-      "pax": 2,
-      "driver": "",
-      "name": "김윤희",
-      "note": ""
-    },
-    {
-      "id": "32",
-      "time": "13:15",
-      "kind": "pickup",
       "flight": "KE1607",
       "pax": 3,
-      "driver": "",
+      "driver": "kns",
       "name": "김남성",
       "note": ""
     },
     {
-      "id": "33",
+      "id": "32",
       "time": "13:20",
       "kind": "pickup",
       "flight": "KE1087",
       "pax": 2,
-      "driver": "",
-      "name": "신명호",
+      "driver": "ydh",
+      "name": "양두홍",
       "note": ""
     },
     {
-      "id": "34",
+      "id": "33",
       "time": "13:25",
       "kind": "pickup",
       "flight": "LJ7485",
       "pax": 6,
-      "driver": "",
+      "driver": "kyh",
       "name": "김윤희",
       "note": ""
     },
     {
-      "id": "35",
+      "id": "34",
       "time": "13:30",
       "kind": "pickup",
       "flight": "LJ6417",
       "pax": 4,
-      "driver": "",
+      "driver": "ldi",
       "name": "이동인",
       "note": ""
     },
     {
-      "id": "36",
+      "id": "35",
       "time": "13:35",
       "kind": "send",
       "flight": "KE1224, KE1622, KE2065",
       "pax": 12,
-      "driver": "",
+      "driver": "kns",
+      "name": "김남성",
+      "note": ""
+    },
+    {
+      "id": "36",
+      "time": "13:50",
+      "kind": "pickup",
+      "flight": "KE1631",
+      "pax": 2,
+      "driver": "kns",
       "name": "김남성",
       "note": ""
     },
     {
       "id": "37",
-      "time": "13:50",
-      "kind": "pickup",
-      "flight": "KE1631",
-      "pax": 2,
-      "driver": "",
-      "name": "김남성",
-      "note": ""
-    },
-    {
-      "id": "38",
       "time": "14:00",
       "kind": "pickup",
       "flight": "LJ7585",
       "pax": 6,
-      "driver": "",
+      "driver": "lms",
       "name": "임민수",
       "note": ""
     },
     {
-      "id": "39",
+      "id": "38",
       "time": "14:05",
       "kind": "send",
       "flight": "KE1576, KE1640",
       "pax": 8,
-      "driver": "",
-      "name": "김남성",
+      "driver": "smh",
+      "name": "신명호",
       "note": ""
     },
     {
-      "id": "40",
+      "id": "39",
       "time": "14:10",
       "kind": "pickup",
       "flight": "KE1609",
       "pax": 2,
-      "driver": "",
+      "driver": "ydh",
+      "name": "양두홍",
+      "note": ""
+    },
+    {
+      "id": "40",
+      "time": "14:15",
+      "kind": "pickup",
+      "flight": "KE1103",
+      "pax": 3,
+      "driver": "smh",
       "name": "신명호",
       "note": ""
     },
     {
       "id": "41",
-      "time": "14:15",
+      "time": "14:35",
       "kind": "pickup",
-      "flight": "KE1103",
-      "pax": 3,
-      "driver": "",
+      "flight": "KE2066",
+      "pax": 2,
+      "driver": "lms",
       "name": "임민수",
       "note": ""
     },
     {
       "id": "42",
-      "time": "14:35",
+      "time": "14:45",
       "kind": "pickup",
-      "flight": "KE2066",
+      "flight": "KE1709",
       "pax": 2,
-      "driver": "",
+      "driver": "kns",
       "name": "김남성",
       "note": ""
     },
     {
       "id": "43",
-      "time": "14:45",
-      "kind": "pickup",
-      "flight": "KE1709",
-      "pax": 2,
-      "driver": "",
-      "name": "임민수",
-      "note": ""
-    },
-    {
-      "id": "44",
       "time": "15:05",
       "kind": "send",
       "flight": "KE1244",
       "pax": 2,
-      "driver": "",
-      "name": "김남성",
+      "driver": "smh",
+      "name": "신명호",
       "note": ""
     },
     {
-      "id": "45",
+      "id": "44",
       "time": "15:40",
       "kind": "send",
       "flight": "KE1624",
       "pax": 6,
-      "driver": "",
+      "driver": "lms",
       "name": "임민수",
+      "note": ""
+    },
+    {
+      "id": "45",
+      "time": "15:45",
+      "kind": "pickup",
+      "flight": "KE1585",
+      "pax": 4,
+      "driver": "smh",
+      "name": "신명호",
       "note": ""
     },
     {
       "id": "46",
       "time": "15:45",
       "kind": "pickup",
-      "flight": "KE1585",
+      "flight": "LJ7605",
       "pax": 4,
-      "driver": "",
-      "name": "김남성",
+      "driver": "lms",
+      "name": "임민수",
       "note": ""
     },
     {
       "id": "47",
-      "time": "15:45",
-      "kind": "pickup",
-      "flight": "LJ7605",
-      "pax": 4,
-      "driver": "",
-      "name": "신명호",
-      "note": ""
-    },
-    {
-      "id": "48",
       "time": "16:15",
       "kind": "pickup",
       "flight": "KE1635",
       "pax": 2,
-      "driver": "",
+      "driver": "kns",
       "name": "김남성",
       "note": ""
     },
     {
-      "id": "49",
+      "id": "48",
       "time": "16:50",
       "kind": "pickup",
       "flight": "KE1617",
       "pax": 6,
-      "driver": "",
-      "name": "김남성",
+      "driver": "smh",
+      "name": "신명호",
       "note": ""
     },
     {
-      "id": "50",
+      "id": "49",
       "time": "17:35",
       "kind": "pickup",
       "flight": "KE1569",
       "pax": 3,
-      "driver": "",
+      "driver": "lms",
+      "name": "임민수",
+      "note": ""
+    },
+    {
+      "id": "50",
+      "time": "17:50",
+      "kind": "send",
+      "flight": "KE1314",
+      "pax": 4,
+      "driver": "smh",
       "name": "신명호",
       "note": ""
     },
     {
       "id": "51",
-      "time": "17:50",
-      "kind": "send",
-      "flight": "KE1314",
-      "pax": 4,
-      "driver": "",
-      "name": "임민수",
-      "note": ""
-    },
-    {
-      "id": "52",
       "time": "17:55",
       "kind": "pickup",
       "flight": "LJ7369",
-      "pax": 5,
-      "driver": "",
-      "name": "이동인",
+      "pax": 3,
+      "driver": "kns",
+      "name": "김남성",
       "note": ""
     },
     {
@@ -561,7 +553,7 @@
       "kind": "pickup",
       "flight": "KE1621",
       "pax": 3,
-      "driver": "",
+      "driver": "lms",
       "name": "임민수",
       "note": ""
     },
@@ -571,7 +563,7 @@
       "kind": "pickup",
       "flight": "KE1639",
       "pax": 4,
-      "driver": "",
+      "driver": "smh",
       "name": "신명호",
       "note": ""
     },
@@ -581,7 +573,7 @@
       "kind": "send",
       "flight": "LJ6452",
       "pax": 4,
-      "driver": "",
+      "driver": "kns",
       "name": "김남성",
       "note": ""
     },
@@ -591,7 +583,7 @@
       "kind": "pickup",
       "flight": "KE1551",
       "pax": 2,
-      "driver": "",
+      "driver": "lms",
       "name": "임민수",
       "note": ""
     },
@@ -601,7 +593,7 @@
       "kind": "pickup",
       "flight": "LJ7587",
       "pax": 4,
-      "driver": "",
+      "driver": "kns",
       "name": "김남성",
       "note": ""
     },
@@ -611,7 +603,7 @@
       "kind": "pickup",
       "flight": "KE1185",
       "pax": 3,
-      "driver": "",
+      "driver": "smh",
       "name": "신명호",
       "note": ""
     },
@@ -621,7 +613,7 @@
       "kind": "send",
       "flight": "LJ941, LJ953",
       "pax": 10,
-      "driver": "",
+      "driver": "lms",
       "name": "임민수",
       "note": ""
     },
@@ -631,7 +623,7 @@
       "kind": "pickup",
       "flight": "LJ7589",
       "pax": 6,
-      "driver": "",
+      "driver": "kns",
       "name": "김남성",
       "note": ""
     },
@@ -641,7 +633,7 @@
       "kind": "pickup",
       "flight": "KE1727",
       "pax": 5,
-      "driver": "",
+      "driver": "lms",
       "name": "임민수",
       "note": ""
     },
@@ -651,8 +643,8 @@
       "kind": "pickup",
       "flight": "KE1197",
       "pax": 5,
-      "driver": "",
-      "name": "임민수",
+      "driver": "smh",
+      "name": "신명호",
       "note": ""
     },
     {
@@ -661,7 +653,7 @@
       "kind": "pickup",
       "flight": "LJ7603",
       "pax": 4,
-      "driver": "",
+      "driver": "kns",
       "name": "김남성",
       "note": ""
     },
@@ -671,7 +663,7 @@
       "kind": "pickup",
       "flight": "KE1629",
       "pax": 5,
-      "driver": "",
+      "driver": "ydh",
       "name": "양두홍",
       "note": ""
     },
@@ -681,7 +673,7 @@
       "kind": "pickup",
       "flight": "KE1217",
       "pax": 6,
-      "driver": "",
+      "driver": "smh",
       "name": "신명호",
       "note": ""
     },
@@ -691,17 +683,17 @@
       "kind": "pickup",
       "flight": "KE1223",
       "pax": 6,
-      "driver": "",
+      "driver": "lms",
       "name": "임민수",
       "note": ""
     },
     {
       "id": "66",
-      "time": "22:10",
-      "kind": "send",
+      "time": "22:15",
+      "kind": "pickup",
       "flight": "LJ7489",
       "pax": 10,
-      "driver": "",
+      "driver": "ydh",
       "name": "양두홍",
       "note": ""
     },
@@ -711,7 +703,7 @@
       "kind": "pickup",
       "flight": "KE1729",
       "pax": 6,
-      "driver": "",
+      "driver": "smh",
       "name": "신명호",
       "note": ""
     },
@@ -721,7 +713,7 @@
       "kind": "pickup",
       "flight": "KE1235",
       "pax": 9,
-      "driver": "",
+      "driver": "lms",
       "name": "임민수",
       "note": ""
     }
