@@ -934,15 +934,15 @@ async function fetchStatus(force = false) {
   try {
     const t = Date.now();
     let res = null;
-    if (force) {
-      try {
-        const apiRes = await fetch(`https://api.github.com/repos/pongpal588-ui/regent-fids/contents/status.json?ref=main&_=${t}`, {
-          cache: "no-store",
-          headers: { "Accept": "application/vnd.github.raw+json" }
-        });
-        if (apiRes.ok) res = apiRes;
-      } catch (e) { /* raw fallback */ }
-    }
+    // 자동 조회도 api.github.com(60초 캐시) 우선으로 사용해 raw 5분 캐시 지연 제거
+    // 같은 Wi-Fi IP 한도(시간당 60회) 초과 시 자동으로 raw fallback
+    try {
+      const apiRes = await fetch(`https://api.github.com/repos/pongpal588-ui/regent-fids/contents/status.json?ref=main&_=${t}`, {
+        cache: "no-store",
+        headers: { "Accept": "application/vnd.github.raw+json" }
+      });
+      if (apiRes.ok) res = apiRes;
+    } catch (e) { /* raw fallback */ }
     if (!res) {
       res = await fetch(`https://raw.githubusercontent.com/pongpal588-ui/regent-fids/main/status.json?t=${t}`, { cache: "no-store" });
     }
@@ -1612,12 +1612,19 @@ window.addEventListener("resize", render);
   if (apiAvailable) await fetchLive(false);
   else await fetchStatus(true);
 })();
+let lastVisFetchAt = 0;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden || apiAvailable) return;
+  if (Date.now() - lastVisFetchAt < 15000) return;
+  lastVisFetchAt = Date.now();
+  fetchStatus(true);
+});
 setInterval(() => {
   if (document.hidden) return;
   fetchDispatch(false);
   if (apiAvailable) fetchLive(false);
-  else if (statusPresent || Date.now() - lastStatusProbeAt > 300000) fetchStatus();
-}, 60000);
+  else if (statusPresent || Date.now() - lastStatusProbeAt > 300000) fetchStatus(true);
+}, 70000);
 </script>
 </body>
 </html>
