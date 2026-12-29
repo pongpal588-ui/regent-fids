@@ -1036,6 +1036,17 @@ function isOldPick(it, arrMap, future, nowM) {
 function shortCity(s) {
   return (s || "").split("/")[0].replace(/\([^)]*\)/g, "").trim();
 }
+const IATA_CITY = {GMP:"김포",ICN:"인천",PUS:"부산",TAE:"대구",CJJ:"청주",KWJ:"광주",RSU:"여수",USN:"울산",WJU:"원주",MWX:"무안",KUV:"군산",YNY:"양양",TPE:"타이페이",HKG:"홍콩",PVG:"상하이",PEK:"베이징",CGO:"정저우",NRT:"도쿄",KIX:"오사카",FUK:"후쿠오카",BKK:"방콕",DAD:"다낭"};
+const KNOWN_DEP = {"LJ942": "타이페이", "LJ954": "홍콩", "LJ6301": "김포", "KE1003": "김포", "KE1505": "부산", "KE1013": "김포", "LJ3741": "부산", "LJ3743": "부산", "LJ6325": "김포", "KE1009": "김포", "LJ2673": "부산", "KE1751": "청주", "LJ2675": "부산", "LJ6403": "김포", "LJ3745": "부산", "KE1511": "부산", "LJ7917": "여수", "LJ3767": "부산", "KE1017": "김포", "KE1025": "김포", "LJ7491": "청주", "KE1041": "김포", "KE1039": "김포", "LJ7573": "대구", "KE1565": "대구", "KE1053": "김포", "KE1059": "김포", "KE1603": "광주", "LJ7825": "군산", "KE1701": "청주", "KE1703": "청주", "LJ2759": "부산", "KE1605": "광주", "KE1067": "김포", "LJ7483": "청주", "LJ7047": "포항", "KE1521": "부산", "LJ7365": "원주", "LJ3751": "부산", "LJ3801": "울산", "KE1075": "김포", "KE1567": "대구", "KE1607": "광주", "KE1087": "김포", "LJ7485": "청주", "LJ6417": "김포", "KE1089": "김포", "KE1631": "여수", "LJ7585": "대구", "KE1097": "김포", "KE1609": "광주", "KE1103": "김포", "LJ3753": "부산", "KE1107": "김포", "LJ2785": "부산", "KE1709": "청주", "LJ6701": "김포", "KE1711": "청주", "LJ3755": "부산", "KE1109": "김포", "LJ6327": "김포", "KE1115": "김포", "LJ7827": "군산", "KE1127": "김포", "LJ7605": "광주", "KE1133": "김포", "LJ3757": "부산", "KE1141": "김포", "LJ6421": "김포", "KE1635": "여수", "KE1539": "부산", "KE1617": "광주", "KE1359": "김포", "KE1595": "울산", "LJ6435": "김포", "LJ7487": "청주", "KE1143": "김포", "KE1569": "대구", "LJ3759": "부산", "KE1149": "김포", "LJ7369": "원주", "KE1157": "김포", "KE1719": "청주", "KE1621": "광주", "KE1161": "김포", "LJ2891": "부산", "KE1639": "여수", "KE1579": "대구", "LJ3761": "부산", "LJ7049": "포항", "KE1551": "부산", "LJ3805": "울산", "LJ7587": "대구", "KE1723": "청주", "KE1625": "광주", "KE1169": "김포", "KE1177": "김포", "KE1185": "김포", "KE1193": "김포", "KE1563": "부산", "LJ7589": "대구", "KE1629": "광주", "KE1727": "청주", "KE1197": "김포", "LJ7603": "광주", "KE1209": "김포", "KE1217": "김포", "KE1223": "김포", "LJ7489": "청주", "KE1729": "청주", "KE1235": "김포"};
+const lastGoodDep = {};
+function resolveDep(r, fln, f) {
+  const raw = r ? shortCity(r.dep) : "";
+  if (raw && !raw.includes("제주")) { lastGoodDep[fln] = raw; return raw; }
+  if (lastGoodDep[fln]) return lastGoodDep[fln];
+  if (f && f.orig && IATA_CITY[f.orig]) return IATA_CITY[f.orig];
+  if (KNOWN_DEP[fln]) return KNOWN_DEP[fln];
+  return raw;
+}
 function drvPill(name) {
   const c = DRV_COLOR[name] || ["#334155", "#FFFFFF"];
   return `<span class="drv" style="background:${c[0]};color:${c[1]};">${name}</span>`;
@@ -1219,7 +1230,7 @@ function render() {
     }
     const est = r ? getEstArr(r) : "";
     const subParts = [];
-    if (r && r.dep) subParts.push(shortCity(r.dep));
+    const _depCity = resolveDep(r, fln, fr24Data[fln]); if (_depCity) subParts.push(_depCity);
     if (est) {
       if (st.includes("도착") || st.includes("착륙")) subParts.push(`도착 ${est}`);
       else subParts.push(`예정 ${est}`);
@@ -1285,7 +1296,7 @@ function render() {
     else if (isLanded) timeLbl = `${(f && f.eta) || est} <small style="color:#34D399;font-weight:800;">도착 완료</small>`;
     else if (est) timeLbl = `${est} <small style="opacity:0.85;">예정</small>`;
     const rtHtml = r
-      ? `${shortCity(r.dep)}${timeLbl ? ` · <span style="font-size:12px;font-weight:700;color:${(r && est && r.arrStd && est !== r.arrStd) ? 'var(--amber)' : '#F1F5F9'};">${timeLbl}</span>` : ""}`
+      ? `${resolveDep(r, fln, f)}${timeLbl ? ` · <span style="font-size:12px;font-weight:700;color:${(r && est && r.arrStd && est !== r.arrStd) ? 'var(--amber)' : '#F1F5F9'};">${timeLbl}</span>` : ""}`
       : (it.note || "-");
     const isPastPick = isOldPick(it, arrMap, future, nowM);
     const dim = showPast && isPastPick ? ` style="opacity:0.55;"` : "";
