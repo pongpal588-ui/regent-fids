@@ -1020,7 +1020,13 @@ function isOldSend(it, future, nowM) {
 }
 function isOldPick(it, arrMap, future, nowM) {
   if (future) return false;
-  const r = arrMap[it.flight.trim()];
+  const fln = it.flight.trim();
+  const r = arrMap[fln];
+  const f = (typeof fr24Data !== "undefined" && fr24Data) ? fr24Data[fln] : null;
+  if (f && f.gpsOff && f.gpsOffAt) {
+    const gm = toMin(f.gpsOffAt);
+    return gm !== null && (nowM - gm) >= 30;
+  }
   if (!r) return false;
   const st = r.status || "";
   if (!st.includes("도착") && !st.includes("착륙")) return false;
@@ -1146,12 +1152,14 @@ function render() {
       const landed = Boolean((r && (st.includes("도착") || st.includes("착륙"))) || (f && (f.onJejuGround || f.gpsOff)));
       const flying = Boolean((f && f.alt > 0) || (r && (r.depStatus || "").includes("출발")));
       const gpsOn = Boolean(f);
+      const gpsOffM = (f && f.gpsOff && f.gpsOffAt) ? toMin(f.gpsOffAt) : null;
       const em = (f && f.eta ? toMin(f.eta) : null) ?? (r ? toMin(getEstArr(r)) : null) ?? toMin(it.time) ?? 9999;
-      if (landed) return [0, em];
-      if (flying) return [1, em];
-      if (gpsOn) return [2, em];
-      if (!future && r && st.includes("지연") && em <= nowM + 30) return [3, em];
-      return [3, em];
+      if (f && f.gpsOff) return [0, gpsOffM ?? em];
+      if (landed) return [1, em];
+      if (flying) return [2, em];
+      if (gpsOn) return [3, em];
+      if (!future && r && st.includes("지연") && em <= nowM + 30) return [4, em];
+      return [4, em];
     };
     const [ta, ma] = rank(a), [tb, mb] = rank(b);
     return ta !== tb ? ta - tb : ma - mb;
@@ -1223,9 +1231,11 @@ function render() {
     let gate3Time = "";
     let gate3RemHtml = "";
     if (isLanded) {
-      const baseArr = (r && (st.includes("도착") || st.includes("착륙")) && (r.arrEst || r.arrStd))
-        ? (r.arrEst || r.arrStd)
-        : (f && f.eta ? f.eta : est);
+      const baseArr = (f && f.gpsOff && f.gpsOffAt)
+        ? f.gpsOffAt
+        : ((r && (st.includes("도착") || st.includes("착륙")) && (r.arrEst || r.arrStd))
+          ? (r.arrEst || r.arrStd)
+          : (f && f.eta ? f.eta : est));
       const ex = addMin(baseArr, 25);
       if (ex) {
         gate3Time = ex;
