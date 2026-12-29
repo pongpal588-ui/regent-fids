@@ -1229,7 +1229,14 @@ function render() {
   }).filter(x => x && x.m !== null);
 
   let flyCnt = 0, dlyCnt = 0, cxlCnt = 0;
-  Object.values(arrMap).forEach(r => {
+  // 우리 배차표(공항픽업)에 있는 편만 집계
+  const countedFln = new Set();
+  picks.forEach(it => {
+    const fln = (it.flight || "").trim();
+    if (!fln || countedFln.has(fln)) return;
+    countedFln.add(fln);
+    const r = arrMap[fln];
+    if (!r) return;
     const st = r.status || "", ds = r.depStatus || "";
     if (st.includes("결항") || ds.includes("결항")) cxlCnt++;
     else if (st.includes("지연") || ds.includes("지연") || (r.arrDelay || 0) >= 15 || (r.depDelay || 0) >= 15) dlyCnt++;
