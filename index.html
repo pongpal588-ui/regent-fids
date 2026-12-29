@@ -344,10 +344,11 @@ tbody td { padding: 10px 6px; border-bottom: 1px solid #1E2633; }
   white-space: nowrap;
 }
 .pax {
-  font-size: 14px;
-  font-weight: 800;
-  color: #E2E8F0;
+  font-size: 16px;
+  font-weight: 900;
+  color: #F8FAFC;
   margin-top: 3px;
+  letter-spacing: -0.2px;
 }
 .st {
   display: inline-block;
@@ -363,11 +364,14 @@ tbody td { padding: 10px 6px; border-bottom: 1px solid #1E2633; }
 .st-green { background: transparent; color: var(--green); }
 .st-orange { background: transparent; color: var(--amber); }
 .st-red { background: rgba(255,90,95,0.2); color: #FF787C; }
+@keyframes soonPulse { 0%, 100% { box-shadow: inset 4px 0 0 #F59E0B; background: rgba(245,158,11,0.08); } 50% { box-shadow: inset 4px 0 0 #FBBF24; background: rgba(245,158,11,0.16); } }
+tr.soon-arr td { animation: soonPulse 2.4s ease-in-out infinite; }
+tr.soon-arr td:first-child { border-left: 4px solid #F59E0B; }
 .sub-st {
   display: block;
-  font-size: 9px;
-  font-weight: 700;
-  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 800;
+  margin-top: 3px;
   color: var(--orange);
 }
 .sub-st.exit { color: var(--green); }
@@ -483,9 +487,9 @@ thead th { position: sticky; top: 0; z-index: 25; background: #181E27; box-shado
   .tm { font-size: 25px; }
   .num { font-size: 13.5px; margin-top: 2px; }
   .drv { font-size: 16px; padding: 5px 11px; }
-  .pax { font-size: 19.5px; margin-top: 4px; }
+  .pax { font-size: 22px; margin-top: 4px; }
   .st { font-size: 16px; padding: 5px 11px; }
-  .sub-st { font-size: 14px; margin-top: 3px; }
+  .sub-st { font-size: 16px; margin-top: 3px; }
   .legend { flex-shrink: 0; font-size: 13px; gap: 8px 14px; padding: 6px 14px 8px; }
   .sw { width: 11px; height: 11px; }
 }
@@ -1443,7 +1447,8 @@ function render() {
       } else if (f.onJejuGround) {
         extra = `<span class="sub-st" style="color:#67E8F9;font-weight:700;display:block;">지상 ${f.gspeed}kt</span>` + extra;
       } else if (f.alt > 0) {
-        extra = `<span class="sub-st" style="color:#7DD3FC;display:block;">${f.alt.toLocaleString()}ft · ${f.gspeed}kt</span>` + extra;
+        const distStr = (typeof f.distKm === "number" && f.distKm > 0) ? ` · <b style="color:#FDE047;">${f.distKm < 10 ? f.distKm.toFixed(1) : Math.round(f.distKm)}km</b>` : "";
+        extra = `<span class="sub-st" style="color:#7DD3FC;display:block;">${f.alt.toLocaleString()}ft · ${f.gspeed}kt${distStr}</span>` + extra;
       } else {
         extra = `<span class="sub-st" style="color:#FDE047;font-weight:700;display:block;">출발지 GPS ON${f.gspeed > 0 ? ` · ${f.gspeed}kt` : ""}</span>` + extra;
       }
@@ -1469,7 +1474,15 @@ function render() {
       ? `<div class="tm arr" style="font-size:15px;font-weight:800;color:${isLanded ? '#34D399' : '#38BDF8'};letter-spacing:-0.02em;line-height:1.1;">~${gate3Time}</div><div style="font-size:10px;color:var(--muted);line-height:1.25;margin-top:2px;">표 ${it.time} · ${it.id}번</div>`
       : `<div class="tm arr" style="font-size:12px;font-weight:600;color:var(--muted);">${it.time}</div><div class="num">${it.id}번</div>`;
     const badgeLbl = isPastPick ? "픽업 완료" : fidsLabel(dispSt);
-    return `<tr${dim}>
+    let soonCls = "";
+    if (!isPastPick && !cp && dispSt !== "결항" && dispSt !== "지연" && dispSt !== "도착" && dispSt !== "착륙") {
+      const emSoon = toMin((f && f.eta) || (r && (r.arrEst || r.arrStd)) || "");
+      if (emSoon !== null) {
+        const diffSoon = emSoon - nowKstMin();
+        if (diffSoon >= -1 && diffSoon <= 10) soonCls = ` class="soon-arr"`;
+      }
+    }
+    return `<tr${cp ? dim : soonCls}>
       <td><div class="fln"><span class="seq">${pickSeqMap[it.id] || (idx + 1)}</span>${airBadge(fln)}${fln}</div><div class="rt rt-seq">${rtHtml}</div></td>
       <td>${pickCellHtml}</td>
       <td style="text-align:center;">${drvPill(it.name)}<div class="pax">${it.pax}명</div></td>
