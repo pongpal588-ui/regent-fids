@@ -1064,13 +1064,13 @@ function isOldPick(it, arrMap, future, nowM) {
   const f = (typeof fr24Data !== "undefined" && fr24Data) ? fr24Data[fln] : null;
   if (f && f.gpsOff && f.gpsOffAt) {
     const gm = toMin(f.gpsOffAt);
-    return gm !== null && (nowM - gm) >= 30;
+    return gm !== null && (nowM - gm) >= 35;
   }
   if (!r) return false;
   const st = r.status || "";
   if (!st.includes("도착") && !st.includes("착륙")) return false;
   const m = toMin(r.arrEst || r.arrStd);
-  return m !== null && (nowM - m) >= 30;
+  return m !== null && (nowM - m) >= 35;
 }
 function shortCity(s) {
   return (s || "").split("/")[0].replace(/\([^)]*\)/g, "").trim();
