@@ -1261,6 +1261,53 @@ function render() {
     </tr>`;
   }).join("") : `<tr><td colspan="4" class="empty">남은 호텔출발 없음</td></tr>`;
 
+  // 합승 제안 묶음 계산 (도착 10분 전부터 · 대한항공/진에어 분리 · 10분 간격 이내 · 합계 14명 이하)
+  const carpoolMap = {};
+  if (!future) {
+    const groups = [];
+    ["KE", "LJ"].forEach(al => {
+      const cands = [];
+      actPicks.forEach(it => {
+        const fln = it.flight.trim();
+        if (!fln.startsWith(al)) return;
+        const r = arrMap[fln];
+        const f = fr24Data[fln];
+        const st = r ? (r.status || "") : "";
+        const isLanded = Boolean((r && (st.includes("도착") || st.includes("착륙"))) || (f && (f.onJejuGround || f.gpsOff)));
+        const arrM = (f && f.eta ? toMin(f.eta) : null) ?? (r ? toMin(getEstArr(r)) : null) ?? toMin(it.time);
+        if (arrM === null) return;
+        // 도착 10분 전 이내 또는 이미 착륙(지난 편 이동 전)
+        if (!isLanded && (arrM - nowM) > 10) return;
+        cands.push({ id: it.id, fln, arrM, pax: parseInt(it.pax, 10) || 0, airline: al });
+      });
+      cands.sort((a, b) => a.arrM - b.arrM);
+      const used = new Set();
+      for (let i = 0; i < cands.length; i++) {
+        if (used.has(cands[i].id)) continue;
+        const g = [cands[i]];
+        let tot = cands[i].pax;
+        used.add(cands[i].id);
+        for (let j = i + 1; j < cands.length; j++) {
+          const b = cands[j];
+          if (used.has(b.id)) continue;
+          if ((b.arrM - cands[i].arrM) > 10) continue;
+          if (tot + b.pax > 14) continue;
+          g.push(b);
+          tot += b.pax;
+          used.add(b.id);
+        }
+        if (g.length >= 2) groups.push({ airline: al, total: tot, startM: cands[i].arrM, items: g });
+      }
+    });
+    groups.sort((a, b) => a.startM - b.startM);
+    groups.forEach((g, gi) => {
+      const code = String.fromCharCode(65 + (gi % 26));
+      g.items.forEach(x => {
+        carpoolMap[x.id] = { code, airline: g.airline, total: g.total, count: g.items.length };
+      });
+    });
+  }
+
   document.getElementById("b-arr").innerHTML = visPicks.length ? visPicks.map((it, idx) => {
     const fln = it.flight.trim();
     const r = arrMap[fln];
@@ -1345,7 +1392,12 @@ function render() {
       ? `${resolveDep(r, fln, f)}${timeLbl ? ` · <span style="font-size:12px;font-weight:700;color:${(r && est && r.arrStd && est !== r.arrStd) ? 'var(--amber)' : '#F1F5F9'};">${timeLbl}</span>` : ""}`
       : (it.note || "-");
     const isPastPick = isOldPick(it, arrMap, future, nowM);
-    const dim = showPast && isPastPick ? ` style="opacity:0.55;"` : "";
+    const cp = !isPastPick ? carpoolMap[it.id] : null;
+    const cpTint = cp ? (cp.airline === "KE" ? "background:#111F31;box-shadow:inset 3px 0 0 #38BDF8;" : "background:#10231D;box-shadow:inset 3px 0 0 #34D399;") : "";
+    const dim = showPast && isPastPick ? ` style="opacity:0.55;"` : (cpTint ? ` style="${cpTint}"` : "");
+    const cpBadgeHtml = cp
+      ? `<div style="margin-top:3px;"><span style="background:${cp.airline === "KE" ? "#0284C7" : "#059669"};color:#FFFFFF;font-size:10.5px;font-weight:900;padding:2px 6px;border-radius:5px;white-space:nowrap;display:inline-block;letter-spacing:-0.02em;">합승 제안 ${cp.code}</span><div style="font-size:10px;font-weight:800;color:${cp.airline === "KE" ? "#7DD3FC" : "#6EE7B7"};margin-top:1px;">합 ${cp.total}명</div></div>`
+      : "";
     const pickCellHtml = gate3Time
       ? `<div class="tm arr" style="font-size:15px;font-weight:800;color:${isLanded ? '#34D399' : '#38BDF8'};letter-spacing:-0.02em;line-height:1.1;">~${gate3Time}</div><div style="font-size:10px;color:var(--muted);line-height:1.25;margin-top:2px;">표 ${it.time} · ${it.id}번</div>`
       : `<div class="tm arr" style="font-size:12px;font-weight:600;color:var(--muted);">${it.time}</div><div class="num">${it.id}번</div>`;
@@ -1354,7 +1406,7 @@ function render() {
       <td><div class="fln"><span class="seq">${pickSeqMap[it.id] || (idx + 1)}</span>${airBadge(fln)}${fln}</div><div class="rt rt-seq">${rtHtml}</div></td>
       <td>${pickCellHtml}</td>
       <td style="text-align:center;">${drvPill(it.name)}<div class="pax">${it.pax}명</div></td>
-      <td style="text-align:center;"><span class="st ${badgeClass(dispSt)}">${badgeLbl}</span>${extra}</td>
+      <td style="text-align:center;"><span class="st ${badgeClass(dispSt)}">${badgeLbl}</span>${cpBadgeHtml}${extra}</td>
     </tr>`;
   }).join("") : `<tr><td colspan="4" class="empty">남은 공항픽업 없음</td></tr>`;
 }
