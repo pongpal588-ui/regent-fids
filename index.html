@@ -1196,9 +1196,9 @@ function render() {
     const r = arrMap[fln], f = fr24Data[fln];
     return (f && f.eta ? toMin(f.eta) : null) ?? (r ? toMin(getEstArr(r)) : null) ?? toMin(it.time) ?? 9999;
   };
-  const oldSends = sends.filter(it => isOldSend(it, future, nowM)).sort((a, b) => (toMin(a.time) ?? 9999) - (toMin(b.time) ?? 9999));
+  const oldSends = sends.filter(it => isOldSend(it, future, nowM)).sort((a, b) => (toMin(b.time)||0) - (toMin(a.time)||0));
   const actSends = sends.filter(it => !isOldSend(it, future, nowM)).sort((a, b) => (toMin(a.time) ?? 9999) - (toMin(b.time) ?? 9999));
-  const oldPicks = picks.filter(it => isOldPick(it, arrMap, future, nowM)).sort((a, b) => pickArrMin(a) - pickArrMin(b));
+  const oldPicks = picks.filter(it => isOldPick(it, arrMap, future, nowM)).sort((a, b) => pickArrMin(b) - pickArrMin(a));
   const actPicks = picks.filter(it => !isOldPick(it, arrMap, future, nowM)).sort((a, b) => {
     const rank = it => {
       const fln = it.flight.trim();
@@ -1221,10 +1221,10 @@ function render() {
   });
 
   const sendSeqMap = {};
-  oldSends.forEach((it, i) => { sendSeqMap[it.id] = i + 1; });
+  [...oldSends].reverse().forEach((it, i) => { sendSeqMap[it.id] = i + 1; });
   actSends.forEach((it, i) => { sendSeqMap[it.id] = oldSends.length + i + 1; });
   const pickSeqMap = {};
-  oldPicks.forEach((it, i) => { pickSeqMap[it.id] = i + 1; });
+  [...oldPicks].reverse().forEach((it, i) => { pickSeqMap[it.id] = i + 1; });
   actPicks.forEach((it, i) => { pickSeqMap[it.id] = oldPicks.length + i + 1; });
 
   const visSends = showPast ? [...oldSends, ...actSends] : actSends;
