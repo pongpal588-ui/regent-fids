@@ -1693,13 +1693,14 @@ function admUpdateTokSt() {
   const el = document.getElementById("adm-tok-st");
   if (el) el.textContent = (g && t) ? "✓ AI 키 · GitHub 토큰 모두 저장됨 (사용 가능!)" : `AI 키: ${g ? "✓" : "미입력"} · GitHub 토큰: ${t ? "✓" : "미입력"}`;
 }
-function fileToB64(file) {
+function fileToB64(file, isOpenAI) {
   return new Promise((res, rej) => {
     const r = new FileReader();
     r.onload = () => {
       const img = new Image();
       img.onload = () => {
-        const MAX = 1024;
+        const MAX = isOpenAI ? 1600 : 1024;
+        const QUAL = isOpenAI ? 0.85 : 0.68;
         let w = img.width, h = img.height;
         if (w > MAX || h > MAX) {
           const s = MAX / Math.max(w, h);
@@ -1709,7 +1710,7 @@ function fileToB64(file) {
         c.width = w; c.height = h;
         const ctx = c.getContext("2d");
         ctx.drawImage(img, 0, 0, w, h);
-        const out = c.toDataURL("image/jpeg", 0.68);
+        const out = c.toDataURL("image/jpeg", QUAL);
         res({ mimeType: "image/jpeg", data: out.split(",")[1] || "" });
       };
       img.onerror = () => {
@@ -1834,20 +1835,21 @@ async function admPushDispatch(doc, commitMsg) {
     if (dStr.length !== 8) { admSetMsg("날짜를 확인해 주세요!"); return; }
     admSetMsg("✨ AI가 읽는 중... (3~10초)");
     try {
-      const promptTxt = "첨부된 사진(들) 또는 메모 텍스트는 호텔 리젠트마린 더 블루 수송팀 배차표입니다. 입력이 '하루 전체 배차표(보통 20건 이상 표)'인지 '일부 변경/추가/삭제/인원변경'인지 스스로 판단해 반드시 JSON 객체 하나로만 출력하세요.\n형식: {\"mode\":\"full\" 또는 \"patch\",\"day\":\"YYYYMMDD(사진 맨 위 날짜, 없으면 빈문자열)\",\"items\":[...]}\n- mode가 \"full\"이면 모든 배차 항목을 중복 없이 번호순으로: {\"id\":\"1\",\"time\":\"05:05\",\"kind\":\"send\" 또는 \"pickup\",\"flight\":\"LJ7492\",\"pax\":10,\"driver\":\"\",\"name\":\"김윤희\",\"note\":\"\"}\n- mode가 \"patch\"이면 바뀐/추가/삭제할 항목만: {\"action\":\"update\" 또는 \"add\" 또는 \"delete\",\"time\":\"20:20\",\"kind\":\"send\" 또는 \"pickup\",\"flight\":\"KE1193\",\"pax\":1,\"name\":\"당일 추가\",\"note\":\"\"}\n호텔출발/샌딩/DEP는 send, 공항픽업/ARR은 pickup. 담당 기사 한글 이름은 반드시 \"name\" 칸에 적고, 표 상단 색상표와 행 배경색을 정확히 매칭하세요. 설명 없이 JSON만 출력하세요." + (noteTxt ? `\n\n[메모/음성 텍스트]\n${noteTxt}` : "");
+      const promptTxt = "첨부된 사진(들) 또는 메모 텍스트는 호텔 리젠트마린 더 블루 수송팀 배차표입니다. 입력이 '하루 전체 배차표(보통 20건 이상 표)'인지 '일부 변경/추가/삭제/인원변경'인지 스스로 판단해 반드시 JSON 객체 하나로만 출력하세요.\n\n[가장 중요한 규칙 — 색상표 1:1 매칭]\n1. 표 맨 위(또는 제목 아래)에 있는 색상 범례(배경색 → 기사 이름)를 먼저 읽어 \"legend\" 배열(예: [\"신명호\",\"박상민\",\"양두홍\",\"김정길\",\"임민수\",\"김남성\"])로 만드세요.\n2. 각 배차 행의 실제 배경색(셀 채우기 색)을 맨 위 범례 색과 정확히 1:1 대조해서 \"name\"에 적으세요.\n3. 반드시 이번 표의 범례(\"legend\")에 적혀 있는 기사 이름만 사용하세요. 범례에 없는 다른 이름(예: 다른 날짜의 기사명)은 절대 지어내거나 섞지 마세요.\n4. 호텔출발/샌딩/DEP는 \"send\", 공항픽업/ARR은 \"pickup\"으로 정확히 구분하세요.\n\n형식: {\"mode\":\"full\" 또는 \"patch\",\"day\":\"YYYYMMDD(사진 맨 위 날짜, 없으면 빈문자열)\",\"legend\":[\"기사1\",\"기사2\"],\"items\":[...]}\n- mode가 \"full\"이면 모든 배차 항목을 중복 없이 번호순으로: {\"id\":\"1\",\"time\":\"05:05\",\"kind\":\"send\" 또는 \"pickup\",\"flight\":\"LJ7492\",\"pax\":10,\"driver\":\"\",\"name\":\"범례의기사명\",\"note\":\"\"}\n- mode가 \"patch\"이면 바뀐/추가/삭제할 항목만: {\"action\":\"update\" 또는 \"add\" 또는 \"delete\",\"time\":\"20:20\",\"kind\":\"send\" 또는 \"pickup\",\"flight\":\"KE1193\",\"pax\":1,\"name\":\"당일 추가\",\"note\":\"\"}\n설명 없이 JSON만 출력하세요." + (noteTxt ? `\n\n[메모/음성 텍스트]\n${noteTxt}` : "");
+      const isOai = gk.startsWith("sk-");
       const parts = [{ text: promptTxt }];
       const imgList = [];
       for (const f of Array.from(fs || [])) {
-        const b = await fileToB64(f);
+        const b = await fileToB64(f, isOai);
         imgList.push(b);
         parts.push({ inline_data: { mime_type: b.mimeType, data: b.data } });
       }
       let rawTxt = "{}";
       let usedModel = "";
-      if (gk.startsWith("sk-")) {
-        // OpenAI 초고속 비전 모드 (5~8초)
-        usedModel = "gpt-4.1-mini";
-        admSetMsg(`⚡ 초고속 AI 읽는 중... (${usedModel})`);
+      if (isOai) {
+        // OpenAI 정밀 비전 모드 (색상표 1:1 매칭 정확도 최우선)
+        usedModel = "gpt-4.1";
+        admSetMsg(`⚡ 정밀 AI 읽는 중... (${usedModel})`);
         const oContent = [{ type: "text", text: promptTxt }];
         imgList.forEach(b => oContent.push({ type: "image_url", image_url: { url: `data:${b.mimeType};base64,${b.data}`, detail: "high" } }));
         const or = await fetch("https://api.openai.com/v1/chat/completions", {
