@@ -1688,8 +1688,26 @@ function fileToB64(file) {
   return new Promise((res, rej) => {
     const r = new FileReader();
     r.onload = () => {
-      const s = String(r.result || "");
-      res({ mimeType: file.type || "image/jpeg", data: s.split(",")[1] || "" });
+      const img = new Image();
+      img.onload = () => {
+        const MAX = 1400;
+        let w = img.width, h = img.height;
+        if (w > MAX || h > MAX) {
+          const s = MAX / Math.max(w, h);
+          w = Math.round(w * s); h = Math.round(h * s);
+        }
+        const c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        const ctx = c.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        const out = c.toDataURL("image/jpeg", 0.82);
+        res({ mimeType: "image/jpeg", data: out.split(",")[1] || "" });
+      };
+      img.onerror = () => {
+        const s = String(r.result || "");
+        res({ mimeType: file.type || "image/jpeg", data: s.split(",")[1] || "" });
+      };
+      img.src = String(r.result || "");
     };
     r.onerror = rej;
     r.readAsDataURL(file);
