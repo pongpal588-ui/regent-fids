@@ -1291,7 +1291,8 @@ function render() {
     const liveArrDelay = (arrStdM !== null && liveArrM !== null) ? (liveArrM - arrStdM) : (r.arrDelay || 0);
     if (st.includes("결항") || ds.includes("결항")) cxlCnt++;
     else if (st.includes("지연") || liveArrDelay >= 15) dlyCnt++;
-    if (ds.includes("출발") && !st.includes("도착") && !st.includes("착륙") && !st.includes("결항")) flyCnt++;
+    const isAirborne = Boolean(f && f.alt > 0 && !f.onJejuGround && !f.gpsOff);
+    if ((ds.includes("출발") || isAirborne) && !st.includes("도착") && !st.includes("착륙") && !st.includes("결항") && !(f && (f.onJejuGround || f.gpsOff))) flyCnt++;
   });
   document.getElementById("st-fly").textContent = flyCnt;
   document.getElementById("st-dly").textContent = dlyCnt;
@@ -1470,6 +1471,7 @@ function render() {
     const f = fr24Data[fln];
     const isLanded = Boolean((r && (st.includes("도착") || st.includes("착륙"))) || (f && (f.onJejuGround || f.gpsOff)));
     if (isLanded) dispSt = "도착";
+    else if (dispSt !== "결항" && dispSt !== "지연" && f && f.alt > 0) dispSt = "비행중";
     let extra = "";
     let gate3Time = "";
     let gate3RemHtml = "";
