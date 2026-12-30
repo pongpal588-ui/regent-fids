@@ -1930,9 +1930,10 @@ async function admPushDispatch(doc, commitMsg) {
 
   const renderDrivers = () => {
     const cur = getMyName();
-    bellBtn.textContent = cur ? `🔔 ${cur.slice(-2)}` : "🔔 알림";
+    bellBtn.textContent = "🔔";
     bellBtn.style.borderColor = cur ? "#FBBF24" : "#334155";
     bellBtn.style.color = cur ? "#FDE68A" : "#CBD5E1";
+    bellBtn.style.padding = "2px 6px";
     grid.innerHTML = "";
     NAMES.forEach(nm => {
       const b = document.createElement("button");
