@@ -977,11 +977,6 @@ async function maybeAutoPromoteTomorrow(force = false) {
       }).length;
       const remP = picks.filter(it => {
         const fln = String(it.flight || "").trim();
-        const f = (typeof fr24Data !== "undefined" && fr24Data) ? fr24Data[fln] : null;
-        if (f && f.gpsOff && f.gpsOffAt) {
-          const gm = toEff(f.gpsOffAt);
-          return gm === null || (effNow - gm) < 30;
-        }
         const r = arrMap[fln];
         if (r) {
           const st = r.status || "";
@@ -1317,16 +1312,11 @@ function isOldPick(it, arrMap, future, nowM) {
   if (future) return false;
   const fln = it.flight.trim();
   const r = arrMap[fln];
-  const f = (typeof fr24Data !== "undefined" && fr24Data) ? fr24Data[fln] : null;
-  if (f && f.gpsOff && f.gpsOffAt) {
-    const gm = toMin(f.gpsOffAt);
-    return gm !== null && (nowM - gm) >= 35;
-  }
   if (!r) return false;
   const st = r.status || "";
   if (!st.includes("도착") && !st.includes("착륙")) return false;
   const m = toMin(r.arrEst || r.arrStd);
-  return m !== null && (nowM - m) >= 35;
+  return m !== null && (nowM - m) >= 30;
 }
 function shortCity(s) {
   return (s || "").split("/")[0].replace(/\([^)]*\)/g, "").trim();
@@ -1486,13 +1476,10 @@ function render() {
       const st = r ? (r.status || "") : "";
       const landed = Boolean((r && (st.includes("도착") || st.includes("착륙"))) || (f && (f.onJejuGround || f.gpsOff)));
       const flying = Boolean((f && f.alt > 0) || (r && (r.depStatus || "").includes("출발")));
-      const gpsOn = Boolean(f);
-      const gpsOffM = (f && f.gpsOff && f.gpsOffAt) ? toMin(f.gpsOffAt) : null;
       const em = (f && f.eta ? toMin(f.eta) : null) ?? (r ? toMin(getEstArr(r)) : null) ?? toMin(it.time) ?? 9999;
-      if (f && f.gpsOff) return [0, gpsOffM ?? em];
-      if (landed) return [1, em];
-      if (flying) return [2, em];
-      return [3, em];
+      if (landed) return [0, em];
+      if (flying) return [1, em];
+      return [2, em];
     };
     const [ta, ma] = rank(a), [tb, mb] = rank(b);
     return ta !== tb ? ta - tb : ma - mb;
