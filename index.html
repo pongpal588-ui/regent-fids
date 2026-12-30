@@ -536,6 +536,8 @@ thead th { position: sticky; top: 0; z-index: 25; background: #181E27; box-shado
 .pick-main { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
 .pick-sub { font-size: 10px; color: var(--muted); line-height: 1.25; margin-top: 2px; }
 .pick-plain { font-size: 12px; font-weight: 600; color: var(--muted); }
+.gps-off-pill { background:#10B981; color:#052218; padding:1.5px 5px; border-radius:4px; font-size:10px; line-height:1.15; font-weight:800; white-space:nowrap; margin:2px 0; display:inline-block; letter-spacing:-0.02em; }
+.st-top { display:inline-flex; flex-direction:column; align-items:center; gap:2px; }
 @media (min-width: 900px) {
   .vbadge { font-size: 13px; padding: 1px 7px; }
   .sync { font-size: 12px; margin-top: 1px; gap: 5px; }
@@ -543,6 +545,8 @@ thead th { position: sticky; top: 0; z-index: 25; background: #181E27; box-shado
   .pick-main { font-size: 22px; }
   .pick-sub { font-size: 13px; }
   .pick-plain { font-size: 18px; }
+  .st-top { flex-direction: row; justify-content: center; gap: 6px; }
+  .gps-off-pill { font-size: 13px; padding: 2.5px 8px; border-radius: 5px; margin: 0; }
 }
 </style>
 </head>
@@ -1517,10 +1521,11 @@ function render() {
     } else if (r && dispSt === "지연" && (r.depDelay || 0) > 0) {
       extra = `<span class="sub-st">출발 +${r.depDelay}분</span>`;
     }
+    let gpsOffHtml = "";
     if (f) {
       if (f.gpsOff) {
         const offLbl = f.gpsOffAt ? `GPS OFF ${f.gpsOffAt}` : "GPS OFF·하차";
-        extra = `<span class="sub-st" style="background:#10B981;color:#052218;padding:1.5px 5px;border-radius:4px;font-size:10px;line-height:1.15;font-weight:800;white-space:nowrap;margin:2px 0;display:inline-block;letter-spacing:-0.02em;">${offLbl}</span>` + extra;
+        gpsOffHtml = `<span class="gps-off-pill">${offLbl}</span>`;
       } else if (f.onJejuGround) {
         extra = `<span class="sub-st" style="color:#67E8F9;font-weight:700;display:block;">지상 ${f.gspeed}kt</span>` + extra;
       } else if (f.alt > 0) {
@@ -1563,7 +1568,7 @@ function render() {
       <td><div class="fln"><span class="seq">${pickSeqMap[it.id] || (idx + 1)}</span>${airBadge(fln)}${fln}</div><div class="rt rt-seq">${rtHtml}</div></td>
       <td>${pickCellHtml}</td>
       <td style="text-align:center;">${drvPill(it.name)}<div class="pax">${it.pax}명</div></td>
-      <td style="text-align:center;"><span class="st ${badgeClass(dispSt)}">${badgeLbl}</span>${cpBadgeHtml}${extra}</td>
+      <td style="text-align:center;"><div class="st-top"><span class="st ${badgeClass(dispSt)}">${badgeLbl}</span>${gpsOffHtml}</div>${cpBadgeHtml}${extra}</td>
     </tr>`;
   }).join("") : `<tr><td colspan="4" class="empty">남은 공항픽업 없음</td></tr>`;
 }
