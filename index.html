@@ -570,6 +570,7 @@ thead th { position: sticky; top: 0; z-index: 25; background: #181E27; box-shado
     <div class="sub" id="sub" style="white-space:nowrap;margin:0;font-size:10.5px;">배차표 불러오는 중…</div>
     <div style="display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-shrink:0;">
       <button id="t-admin" aria-label="배차 변경" title="배차 변경" style="display:none !important;padding:2px 6px;border-radius:5px;border:1px solid #4B3E12;background:#1F1A09;color:#FFE048;font-size:9.5px;font-weight:800;white-space:nowrap;cursor:pointer;line-height:1.25;">배차 변경</button>
+      <button id="t-bell" aria-label="내 알림" title="호텔 출발 10분 전 알림" style="padding:2px 6px;border-radius:5px;border:1px solid #334155;background:#161C24;color:#CBD5E1;font-size:10px;font-weight:800;white-space:nowrap;cursor:pointer;line-height:1.25;">🔔 알림</button>
       <div class="sync" id="sync" title="자동 동기화 상태" style="margin:0;"><span class="sync-dot"></span><span id="sync-txt">대기</span></div>
     </div>
   </div>
@@ -727,6 +728,30 @@ thead th { position: sticky; top: 0; z-index: 25; background: #181E27; box-shado
   }
 </style>
 
+
+<div id="dep-alert-toast" style="display:none;position:fixed;top:12px;left:12px;right:12px;max-width:460px;margin:0 auto;z-index:200;background:#1A1506;border:2px solid #FBBF24;border-radius:14px;padding:13px 15px;box-shadow:0 12px 32px rgba(0,0,0,0.65);color:#F8FAFC;">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+    <div>
+      <div id="dep-alert-title" style="font-size:14px;font-weight:900;color:#FBBF24;">🔔 호텔 출발 10분 전</div>
+      <div id="dep-alert-body" style="font-size:13.5px;font-weight:700;margin-top:4px;line-height:1.4;"></div>
+    </div>
+    <button id="dep-alert-close" type="button" style="flex-shrink:0;padding:5px 10px;border-radius:8px;border:1px solid #4B3E12;background:#2C240B;color:#FFE048;font-size:12px;font-weight:800;cursor:pointer;">확인</button>
+  </div>
+</div>
+
+<div id="bell-modal" style="display:none;position:fixed;inset:0;background:rgba(5,12,35,0.86);z-index:110;align-items:center;justify-content:center;padding:14px;">
+  <div style="background:#161C24;border:1px solid #303A4A;border-radius:16px;padding:16px;max-width:390px;width:100%;color:#F5F8FF;box-sizing:border-box;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+      <div style="font-size:15.5px;font-weight:900;">🔔 호텔 출발 10분 전 알림</div>
+      <button id="bell-close" type="button" style="background:#1F2733;border:1px solid #3A4659;color:#CBD5E1;border-radius:8px;padding:5px 11px;font-size:12px;font-weight:700;">닫기</button>
+    </div>
+    <div style="font-size:12px;color:#94A3B8;margin-bottom:8px;line-height:1.45;">내 이름을 한 번만 골라 두면, <b style="color:#FDE68A;">내 담당 호텔 출발 10분 전</b>에만 알림 배너와 차임벨이 울려요.</div>
+    <div id="bell-drivers" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px;"></div>
+    <button id="bell-test-btn" type="button" style="width:100%;padding:12px;border-radius:10px;border:0;background:#FBBF24;color:#1A1400;font-size:14.5px;font-weight:900;cursor:pointer;margin-bottom:8px;">🧪 지금 바로 테스트 울리기</button>
+    <button id="bell-perm-btn" type="button" style="width:100%;padding:10px;border-radius:10px;border:1px solid #334155;background:#1E293B;color:#E2E8F0;font-size:13px;font-weight:800;cursor:pointer;">폰 알림 권한 허용하기</button>
+    <div id="bell-msg" style="font-size:12px;color:#34D399;text-align:center;font-weight:700;margin-top:8px;min-height:16px;"></div>
+  </div>
+</div>
 
 <div id="admin-modal" style="display:none;position:fixed;inset:0;background:rgba(5,12,35,0.88);z-index:100;align-items:center;justify-content:center;padding:12px;">
   <div style="background:#161C24;border:1px solid #303A4A;border-radius:16px;padding:16px;max-width:420px;width:100%;max-height:92vh;overflow:auto;color:#F5F8FF;box-sizing:border-box;">
@@ -1848,6 +1873,128 @@ async function admPushDispatch(doc, commitMsg) {
     return false;
   }
 }
+(function initDepAlert() {
+  const KEY_NAME = "rf_my_driver";
+  const KEY_FIRED = "rf_dep_alert_fired";
+  const NAMES = ["김정길", "신명호", "김남성", "임민수", "김윤희", "양두홍", "이동인", "김태균"];
+  const bellBtn = document.getElementById("t-bell");
+  const modal = document.getElementById("bell-modal");
+  const grid = document.getElementById("bell-drivers");
+  const msgEl = document.getElementById("bell-msg");
+  const toast = document.getElementById("dep-alert-toast");
+  const toastTitle = document.getElementById("dep-alert-title");
+  const toastBody = document.getElementById("dep-alert-body");
+  if (!bellBtn || !modal || !grid) return;
+
+  const getMyName = () => { try { return localStorage.getItem(KEY_NAME) || ""; } catch (e) { return ""; } };
+  const setMyName = nm => { try { localStorage.setItem(KEY_NAME, nm); } catch (e) {} };
+  const getFired = () => { try { return JSON.parse(localStorage.getItem(KEY_FIRED) || "{}"); } catch (e) { return {}; } };
+  const markFired = k => { try { const f = getFired(); f[k] = 1; localStorage.setItem(KEY_FIRED, JSON.stringify(f)); } catch (e) {} };
+
+  const playChime = () => {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const beep = (freq, start, dur) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine"; o.frequency.value = freq;
+        g.gain.setValueAtTime(0.001, ctx.currentTime + start);
+        g.gain.exponentialRampToValueAtTime(0.22, ctx.currentTime + start + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + start + dur);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(ctx.currentTime + start); o.stop(ctx.currentTime + start + dur + 0.02);
+      };
+      beep(659.25, 0, 0.28);
+      beep(880.00, 0.22, 0.42);
+    } catch (e) {}
+  };
+
+  let toastTimer = null;
+  const fireAlert = (title, body) => {
+    playChime();
+    try { if (navigator.vibrate) navigator.vibrate([180, 80, 180]); } catch (e) {}
+    if (toast && toastTitle && toastBody) {
+      toastTitle.textContent = title;
+      toastBody.textContent = body;
+      toast.style.display = "block";
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.style.display = "none"; }, 18000);
+    }
+    try {
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification(title, { body, tag: "regent-dep-alert", renotify: true });
+      }
+    } catch (e) {}
+  };
+
+  const renderDrivers = () => {
+    const cur = getMyName();
+    bellBtn.textContent = cur ? `🔔 ${cur.slice(-2)}` : "🔔 알림";
+    bellBtn.style.borderColor = cur ? "#FBBF24" : "#334155";
+    bellBtn.style.color = cur ? "#FDE68A" : "#CBD5E1";
+    grid.innerHTML = "";
+    NAMES.forEach(nm => {
+      const b = document.createElement("button");
+      b.type = "button";
+      const on = cur === nm;
+      b.textContent = nm;
+      b.style.cssText = `padding:9px 4px;border-radius:8px;font-size:12.5px;font-weight:800;cursor:pointer;border:1px solid ${on ? "#FBBF24" : "#334155"};background:${on ? "#2C240B" : "#0E1319"};color:${on ? "#FFE048" : "#CBD5E1"};`;
+      b.onclick = () => {
+        setMyName(on ? "" : nm);
+        renderDrivers();
+        msgEl.textContent = on ? "알림 해제됨" : `✓ '${nm}' 담당 출발 10분 전 알림 ON!`;
+      };
+      grid.appendChild(b);
+    });
+  };
+
+  bellBtn.onclick = () => {
+    renderDrivers();
+    msgEl.textContent = getMyName() ? `현재 설정: ${getMyName()} (출발 10분 전)` : "내 이름을 눌러 주세요";
+    modal.style.display = "flex";
+  };
+  document.getElementById("bell-close").onclick = () => { modal.style.display = "none"; };
+  document.getElementById("dep-alert-close").onclick = () => { toast.style.display = "none"; };
+  document.getElementById("bell-perm-btn").onclick = async () => {
+    if (!("Notification" in window)) { msgEl.textContent = "아이폰은 홈 화면 추가 앱에서만 시스템 알림이 떠요 (앱 내 배너는 작동!)"; return; }
+    try {
+      const p = await Notification.requestPermission();
+      msgEl.textContent = p === "granted" ? "✓ 폰 시스템 알림 허용 완료!" : "알림 권한이 거부되었어요 (앱 내 배너는 작동!)";
+    } catch (e) { msgEl.textContent = "권한 요청 실패"; }
+  };
+  document.getElementById("bell-test-btn").onclick = () => {
+    const nm = getMyName() || "김정길";
+    const nextSend = (ITEMS || []).find(x => x.kind === "send" && x.name === nm) || (ITEMS || []).find(x => x.kind === "send");
+    const sample = nextSend
+      ? `${nextSend.time} 호텔 출발 · ${nextSend.flight} · ${nextSend.pax}명 (${nm})`
+      : `18:30 호텔 출발 · KE1202 · 4명 (${nm})`;
+    modal.style.display = "none";
+    fireAlert("🔔 [테스트] 호텔 출발 10분 전", sample);
+  };
+
+  const checkDepAlerts = () => {
+    const nm = getMyName();
+    if (!nm || !Array.isArray(ITEMS)) return;
+    const nowM = nowKstMin();
+    const fired = getFired();
+    for (const it of ITEMS) {
+      if (it.kind !== "send" || it.name !== nm) continue;
+      const tm = toMin(it.time);
+      if (tm === null) continue;
+      const diff = tm - nowM;
+      const fk = `${DISPATCH_DAY}_${it.id}`;
+      if (diff >= 9 && diff <= 10 && !fired[fk]) {
+        markFired(fk);
+        fireAlert("🔔 호텔 출발 10분 전", `${it.time} 출발 · ${it.flight} · ${it.pax}명`);
+      }
+    }
+  };
+
+  renderDrivers();
+  setInterval(checkDepAlerts, 20000);
+})();
+
 (function initAdmin() {
   const btn = document.getElementById("t-admin");
   const modal = document.getElementById("admin-modal");
