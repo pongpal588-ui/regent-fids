@@ -553,7 +553,7 @@ thead th { position: sticky; top: 0; z-index: 25; background: #181E27; box-shado
     <div class="sub" id="sub" style="white-space:nowrap;margin:0;font-size:10.5px;">배차표 불러오는 중…</div>
     <div style="display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-shrink:0;">
       <button id="t-admin" aria-label="배차 변경" title="배차 변경" style="display:none !important;padding:2px 6px;border-radius:5px;border:1px solid #4B3E12;background:#1F1A09;color:#FFE048;font-size:9.5px;font-weight:800;white-space:nowrap;cursor:pointer;line-height:1.25;">배차 변경</button>
-      <div class="sync" id="sync" title="dispatch.json 동기화 상태" style="margin:0;"><span class="sync-dot"></span><span id="sync-txt">동기화 대기</span></div>
+      <div class="sync" id="sync" title="dispatch.json 배차 동기화 상태" style="margin:0;"><span class="sync-dot"></span><span id="sync-txt">배차 대기</span></div>
     </div>
   </div>
 </header>
@@ -937,7 +937,7 @@ function updateSub() {
   if (staleBar) staleBar.style.display = "none";
   if (liveSource === "status" && liveData) {
     const shortT = String(liveData.updatedAt || "").slice(0, 5);
-    el.textContent = `${dLbl} · 갱신 ${shortT}`.trim();
+    el.textContent = `${dLbl} · 운항 ${shortT}`.trim();
     return;
   }
   el.textContent = dispatchSource ? `${dLbl} · 자동 동기화` : `${dLbl} · 내장 배차표`;
@@ -966,16 +966,16 @@ async function fetchDispatch(force = false) {
         const syncEl = document.getElementById("sync");
         if (syncEl) syncEl.title = `dispatch.json${dispatchUpdatedAt ? " · 수정 " + dispatchUpdatedAt : ""} · ${ITEMS.length}건`;
         if (j._stale) {
-          if (j._fetchedAt) setSyncStatus("warn", `동기화 ${String(j._fetchedAt).slice(0, 5)} 캐시`);
+          if (j._fetchedAt) setSyncStatus("warn", `배차 ${String(j._fetchedAt).slice(0, 5)} 캐시`);
           else setSyncStatus("warn", "오프라인 · 내장 배차표");
         } else {
-          setSyncStatus("ok", `동기화 ${kstHHMM(t)}`);
+          setSyncStatus("ok", `배차 ${kstHHMM(t)}`);
         }
         updateSub();
         return true;
       } catch (e) { /* 다음 경로 시도 */ }
     }
-    setSyncStatus("err", `동기화 실패 ${kstHHMM(t)}`);
+    setSyncStatus("err", `배차 실패 ${kstHHMM(t)}`);
     updateSub();
     return false;
   } finally {
@@ -2050,7 +2050,7 @@ async function admPushDispatch(doc, commitMsg) {
 window.addEventListener("resize", render);
 (async function boot() {
   render();
-  setSyncStatus("", "동기화 중…");
+  setSyncStatus("", "배차 확인 중…");
   updateFr24Btn();
   await fetchDispatch(false);
   if (apiAvailable) await fetchLive(false);
