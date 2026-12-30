@@ -1535,11 +1535,18 @@ function render() {
     let gate3Time = "";
     let gate3RemHtml = "";
     if (isLanded) {
-      const baseArr = (f && f.gpsOff && f.gpsOffAt)
-        ? f.gpsOffAt
-        : ((r && (st.includes("도착") || st.includes("착륙")) && (r.arrEst || r.arrStd))
-          ? (r.arrEst || r.arrStd)
-          : (f && f.eta ? f.eta : est));
+      const rawBase = (r && (st.includes("도착") || st.includes("착륙")) && (r.arrEst || r.arrStd))
+        ? (r.arrEst || r.arrStd)
+        : (f && f.eta ? f.eta : est);
+      let baseArr = rawBase;
+      if (f && f.gpsOff && f.gpsOffAt) {
+        baseArr = f.gpsOffAt;
+      } else if (f && f.onJejuGround && !f.gpsOff) {
+        const rm = toMin(rawBase), nm = nowKstMin();
+        if (rm !== null && nm > rm) {
+          baseArr = String(Math.floor((nm % 1440) / 60)).padStart(2, "0") + ":" + String(nm % 60).padStart(2, "0");
+        }
+      }
       const ex = addMin(baseArr, 25);
       if (ex) {
         gate3Time = ex;
