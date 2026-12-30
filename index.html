@@ -1514,7 +1514,7 @@ function render() {
     if (f) {
       if (f.gpsOff) {
         const offLbl = f.gpsOffAt ? `GPS OFF ${f.gpsOffAt}` : "GPS OFF·하차";
-        extra = `<span class="sub-st" style="background:#10B981;color:#052218;padding:2px 6px;border-radius:5px;font-weight:800;margin-bottom:2px;display:inline-block;">${offLbl}</span>` + extra;
+        extra = `<span class="sub-st" style="background:#10B981;color:#052218;padding:1.5px 5px;border-radius:4px;font-size:10px;line-height:1.15;font-weight:800;white-space:nowrap;margin:2px 0;display:inline-block;letter-spacing:-0.02em;">${offLbl}</span>` + extra;
       } else if (f.onJejuGround) {
         extra = `<span class="sub-st" style="color:#67E8F9;font-weight:700;display:block;">지상 ${f.gspeed}kt</span>` + extra;
       } else if (f.alt > 0) {
