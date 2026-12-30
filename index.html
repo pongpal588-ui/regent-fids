@@ -3138,7 +3138,8 @@ setInterval(() => {
     h += `<td style="padding:9px 10px;text-align:right;color:#FFE048;">${totPax}명</td></tr></tfoot></table>`;
     drvSumBody.innerHTML = h;
     drvSumBody.querySelectorAll("tr[data-dsname]").forEach(tr => {
-      tr.addEventListener("click", () => {
+      tr.addEventListener("click", (ev) => {
+        ev.stopPropagation();
         drvSumPerson = tr.getAttribute("data-dsname") || "";
         renderDrvSum();
       });
@@ -3161,7 +3162,10 @@ setInterval(() => {
     });
   });
   if (drvSumClose) drvSumClose.addEventListener("click", () => { drvSumModal.style.display = "none"; });
-  if (drvSumModal) drvSumModal.addEventListener("click", (e) => { if (e.target === drvSumModal) drvSumModal.style.display = "none"; });
+  if (drvSumModal) drvSumModal.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (e.target === drvSumModal) drvSumModal.style.display = "none";
+  });
 
   const SCHED_2027_01 = {
     year: 2027,
