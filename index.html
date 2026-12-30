@@ -736,9 +736,13 @@ thead th { position: sticky; top: 0; z-index: 25; background: #181E27; box-shado
     </div>
 
     <input id="adm-day" type="hidden" />
-
+    <input id="adm-xlsx" type="file" accept=".xlsx,.xlsm" style="display:none;" />
     <input id="adm-photos" type="file" accept="image/*" multiple style="display:none;" />
-    <div id="adm-photo-cnt" style="display:none;"></div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+      <button id="adm-xlsx-btn" type="button" style="padding:13px 8px;border-radius:10px;border:1px solid #166534;background:#0F291E;color:#34D399;font-size:13.5px;font-weight:900;cursor:pointer;">📊 엑셀(.xlsx)<br/><span style="font-size:11px;font-weight:700;color:#86EFAC;">전체 배차표 1초 컷</span></button>
+      <button id="adm-photo-btn" type="button" style="padding:13px 8px;border-radius:10px;border:1px solid #3A4659;background:#1A222E;color:#E2E8F0;font-size:13.5px;font-weight:900;cursor:pointer;">📷 사진 고르기<br/><span id="adm-photo-cnt" style="font-size:11px;font-weight:700;color:#94A3B8;">당일 변경·표 캡처</span></button>
+    </div>
 
     <div style="display:flex;gap:6px;margin-bottom:8px;align-items:stretch;">
       <textarea id="adm-note-txt" rows="3" placeholder="카톡 글자나 말로 입력 (예: KE1521 3명으로 / KE1193 저녁 8시 20분 1명 추가)" style="flex:1;min-width:0;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #3A4659;background:#0E1116;color:#fff;font-size:13px;"></textarea>
@@ -1848,7 +1852,7 @@ async function admPushDispatch(doc, commitMsg) {
   const btn = document.getElementById("t-admin");
   const modal = document.getElementById("admin-modal");
   if (!btn || !modal) return;
-  btn.onclick = () => {
+  const openModal = () => {
     admUpdateTokSt();
     const dEl = document.getElementById("adm-day");
     if (dEl && !dEl.value) {
@@ -1860,6 +1864,182 @@ async function admPushDispatch(doc, commitMsg) {
     admSetMsg("");
     modal.style.display = "flex";
   };
+  btn.onclick = openModal;
+  // ?admin=1 이거나 상단 시계를 3번 연속 탭하면 관리자 모달 열림 (일반 동료 화면엔 버튼 숨김 유지)
+  if (new URLSearchParams(location.search).get("admin") === "1" || admGet("rf_adm_show") === "1") {
+    btn.style.setProperty("display", "inline-block", "important");
+  }
+  const clkEl = document.getElementById("clk");
+  if (clkEl) {
+    let taps = 0, tapTimer = null;
+    clkEl.style.cursor = "pointer";
+    clkEl.addEventListener("click", () => {
+      taps++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => { taps = 0; }, 1200);
+      if (taps >= 3) { taps = 0; btn.style.setProperty("display", "inline-block", "important"); admSet("rf_adm_show", "1"); openModal(); }
+    });
+  }
+  const pBtn = document.getElementById("adm-photo-btn");
+  if (pBtn) pBtn.onclick = () => document.getElementById("adm-photos").click();
+  const xBtn = document.getElementById("adm-xlsx-btn");
+  const xInp = document.getElementById("adm-xlsx");
+  if (xBtn && xInp) {
+    xBtn.onclick = () => { xInp.value = ""; xInp.click(); };
+    xInp.onchange = async e => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      admSetMsg("📊 엑셀(.xlsx) 읽는 중...");
+      document.getElementById("adm-prev-box").style.display = "none";
+      admPendingDoc = null;
+      try {
+        if (!window.JSZip) {
+          await new Promise((res, rej) => {
+            const s = document.createElement("script");
+            s.src = "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js";
+            s.onload = res; s.onerror = () => rej(new Error("JSZip 로드 실패"));
+            document.head.appendChild(s);
+          });
+        }
+        const zip = await window.JSZip.loadAsync(await f.arrayBuffer());
+        const parser = new DOMParser();
+        const getXml = async path => {
+          const zf = zip.file(path);
+          if (!zf) return null;
+          return parser.parseFromString(await zf.async("string"), "application/xml");
+        };
+        const ssXml = await getXml("xl/sharedStrings.xml");
+        const stXml = await getXml("xl/styles.xml");
+        const shared = [];
+        const legendMap = {};
+        const colorKeyFromEl = col => {
+          if (!col) return "none";
+          const rgb = col.getAttribute("rgb");
+          const th = col.getAttribute("theme");
+          const tint = parseFloat(col.getAttribute("tint") || "0");
+          const tr = Math.round(tint * 10) / 10;
+          if (rgb) return `rgb:${rgb.toUpperCase()}`;
+          if (th !== null) return `theme:${th}:${tr}`;
+          return "none";
+        };
+        if (ssXml) {
+          Array.from(ssXml.getElementsByTagName("si")).forEach(si => {
+            const ts = Array.from(si.getElementsByTagName("t"));
+            const full = ts.map(t => t.textContent || "").join("");
+            shared.push(full);
+            if (full.includes("김윤희") || full.includes("양두홍") || full.includes("신명호")) {
+              Array.from(si.getElementsByTagName("r")).forEach(r => {
+                const rt = Array.from(r.getElementsByTagName("t")).map(t => t.textContent || "").join("").trim();
+                const col = r.getElementsByTagName("color")[0];
+                if (rt && col) {
+                  const ck = colorKeyFromEl(col);
+                  if (ck !== "none" && ck !== "rgb:FFC00000") legendMap[ck] = rt;
+                }
+              });
+            }
+          });
+        }
+        const fills = [];
+        if (stXml) {
+          const fRoot = stXml.getElementsByTagName("fills")[0];
+          if (fRoot) {
+            Array.from(fRoot.getElementsByTagName("fill")).forEach(fl => {
+              const fg = fl.getElementsByTagName("fgColor")[0];
+              fills.push(colorKeyFromEl(fg));
+            });
+          }
+        }
+        const xfs = [];
+        if (stXml) {
+          const xRoot = stXml.getElementsByTagName("cellXfs")[0];
+          if (xRoot) {
+            Array.from(xRoot.getElementsByTagName("xf")).forEach(xf => {
+              xfs.push(parseInt(xf.getAttribute("fillId") || "0", 10) || 0);
+            });
+          }
+        }
+        const defMap = {
+          "rgb:FFC00000": "김윤희", "rgb:FF00B0F0": "양두홍", "rgb:FF7030A0": "이동인",
+          "theme:9:0.6": "김남성", "rgb:FF00B050": "임민수", "theme:9:-0.5": "신명호",
+          "rgb:FFFFFF00": "김태균"
+        };
+        const drvLookup = Object.assign({}, defMap, legendMap);
+        const sheetPaths = Object.keys(zip.files).filter(k => /^xl\/worksheets\/sheet\d+\.xml$/.test(k))
+          .sort((a, b) => parseInt(a.match(/\d+/)[0], 10) - parseInt(b.match(/\d+/)[0], 10));
+        let foundDay = "";
+        const items = [];
+        for (const sp of sheetPaths) {
+          const sXml = await getXml(sp);
+          if (!sXml) continue;
+          const cellVal = c => {
+            const vEl = c.getElementsByTagName("v")[0];
+            if (!vEl) return "";
+            const raw = vEl.textContent || "";
+            return c.getAttribute("t") === "s" ? (shared[parseInt(raw, 10)] || "") : raw;
+          };
+          for (const row of Array.from(sXml.getElementsByTagName("row"))) {
+            const rNum = parseInt(row.getAttribute("r") || "0", 10);
+            const cols = {};
+            Array.from(row.getElementsByTagName("c")).forEach(c => {
+              const ref = c.getAttribute("r") || "";
+              const colLet = ref.replace(/\d+/g, "");
+              cols[colLet] = c;
+            });
+            if (rNum === 1 && !foundDay && cols["A"]) {
+              const dtTxt = cellVal(cols["A"]);
+              const dm = dtTxt.match(/(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
+              if (dm) foundDay = `${dm[1]}${dm[2].padStart(2,"0")}${dm[3].padStart(2,"0")}`;
+              continue;
+            }
+            if (rNum < 3 || !cols["A"]) continue;
+            const idTxt = cellVal(cols["A"]).trim();
+            if (!/^\d+$/.test(idTxt)) continue;
+            const noteTxt = cols["D"] ? cellVal(cols["D"]).trim() : "";
+            for (const [colLet, kind] of [["B", "send"], ["C", "pickup"]]) {
+              const cell = cols[colLet];
+              if (!cell) continue;
+              const txt = cellVal(cell).trim();
+              if (!txt) continue;
+              const m = txt.match(/^(.+?)\s+(\d{1,2}:\d{2})\s+(\d+)$/);
+              if (!m) continue;
+              const xfIdx = parseInt(cell.getAttribute("s") || "0", 10) || 0;
+              const fillIdx = xfs[xfIdx] || 0;
+              const ck = fills[fillIdx] || "none";
+              const drvName = drvLookup[ck] || noteTxt || "미정";
+              items.push({
+                id: idTxt,
+                time: m[2].padStart(5, "0"),
+                kind,
+                flight: m[1].replace(/\s+/g, " ").trim().toUpperCase(),
+                pax: parseInt(m[3], 10) || 1,
+                driver: "",
+                name: drvName,
+                note: noteTxt === drvName ? "" : noteTxt
+              });
+            }
+          }
+        }
+        if (!items.length) { admSetMsg("엑셀에서 배차 항목을 못 찾았어요. 양식을 확인해 주세요."); return; }
+        const useDay = foundDay.length === 8 ? foundDay : ((document.getElementById("adm-day").value || "").replace(/-/g, "") || DISPATCH_DAY);
+        const label = `${useDay.slice(2,4)}.${useDay.slice(4,6)}.${useDay.slice(6,8)}`;
+        const sendC = items.filter(x => x.kind === "send").length;
+        const pickC = items.filter(x => x.kind === "pickup").length;
+        const paxC = items.reduce((s, x) => s + x.pax, 0);
+        const xColors = {
+          "김윤희": ["#C00000", "#FFFFFF"], "양두홍": ["#00B0F0", "#071824"],
+          "이동인": ["#7030A0", "#FFFFFF"], "김남성": ["#F4B084", "#1A120A"],
+          "임민수": ["#00B050", "#061B0E"], "신명호": ["#843C0C", "#FFFFFF"],
+          "김태균": ["#FFE048", "#1A1400"], "김정길": ["#7030A0", "#FFFFFF"], "택시": ["#FFE048", "#1A1400"]
+        };
+        admPendingDoc = { day: useDay, label, updatedAt: new Date().toISOString(), drvColor: Object.assign({}, ADM_DEF_COLORS, DRV_COLOR, xColors), items };
+        document.getElementById("adm-prev-txt").innerHTML = `📊 <b>엑셀 판독 완료 · ${label}</b><br/>총 <b>${items.length}건</b> (출발 ${sendC} · 픽업 ${pickC} · 총 <b>${paxC}명</b>)<br/><span style="font-size:11.5px;color:#94A3B8;">첫 편: ${items[0].time} ${items[0].flight} (${items[0].name}) · 막 편: ${items[items.length-1].time} ${items[items.length-1].flight} (${items[items.length-1].name})</span>`;
+        document.getElementById("adm-prev-box").style.display = "block";
+        admSetMsg("✓ 엑셀 100% 해독 완료! 아래 초록 버튼만 누르세요.", true);
+      } catch (err) {
+        admSetMsg("엑셀 읽기 오류: " + (err && err.message ? err.message : err));
+      }
+    };
+  }
   document.getElementById("adm-close").onclick = () => { modal.style.display = "none"; };
   const micBtn = document.getElementById("adm-mic-btn");
   if (micBtn) {
