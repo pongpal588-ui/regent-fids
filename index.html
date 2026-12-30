@@ -776,7 +776,7 @@ thead th { position: sticky; top: 0; z-index: 25; background: #181E27; box-shado
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-shrink:0;">
       <div id="sched-title" style="font-size:15.5px;font-weight:900;">📅 1월 근무표</div>
       <div style="display:flex;align-items:center;gap:6px;">
-        <a id="sched-raw" href="schedule-latest.jpg" target="_blank" style="background:#1E293B;border:1px solid #334155;color:#E2E8F0;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:800;text-decoration:none;white-space:nowrap;">크게 보기</a>
+        <button id="sched-zoom" type="button" style="background:#1E293B;border:1px solid #334155;color:#E2E8F0;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">크게 보기</button>
         <button id="sched-close" type="button" style="background:#1F2733;border:1px solid #3A4659;color:#CBD5E1;border-radius:8px;padding:5px 11px;font-size:12px;font-weight:800;cursor:pointer;">닫기</button>
       </div>
     </div>
@@ -3013,15 +3013,26 @@ setInterval(() => {
   const schedBtn = document.getElementById("t-sched");
   const schedModal = document.getElementById("sched-modal");
   const schedClose = document.getElementById("sched-close");
+  const schedZoom = document.getElementById("sched-zoom");
+  let schedZoomed = false;
+  const setSchedZoom = (on) => {
+    schedZoomed = on;
+    const img = document.getElementById("sched-img");
+    if (img) {
+      img.style.width = on ? "220%" : "100%";
+      img.style.maxWidth = "none";
+    }
+    if (schedZoom) schedZoom.textContent = on ? "원래 크기" : "크게 보기";
+  };
   if (schedBtn && schedModal) {
     schedBtn.addEventListener("click", () => {
       const ts = Date.now();
       const img = document.getElementById("sched-img");
-      const raw = document.getElementById("sched-raw");
       if (img) img.src = "schedule-latest.jpg?t=" + ts;
-      if (raw) raw.href = "schedule-latest.jpg?t=" + ts;
+      setSchedZoom(false);
       schedModal.style.display = "flex";
     });
+    if (schedZoom) schedZoom.addEventListener("click", () => setSchedZoom(!schedZoomed));
     if (schedClose) schedClose.addEventListener("click", () => { schedModal.style.display = "none"; });
     schedModal.addEventListener("click", (e) => { if (e.target === schedModal) schedModal.style.display = "none"; });
   }
