@@ -537,7 +537,7 @@ thead th { position: sticky; top: 0; z-index: 25; background: #181E27; box-shado
 .pick-sub { font-size: 10px; color: var(--muted); line-height: 1.25; margin-top: 2px; }
 .pick-plain { font-size: 12px; font-weight: 600; color: var(--muted); }
 .gps-off-pill { background:#10B981; color:#052218; padding:1.5px 4px; border-radius:4px; font-size:9.5px; line-height:1.15; font-weight:800; white-space:nowrap; margin:0; display:inline-block; letter-spacing:-0.03em; }
-.st-top { display:inline-flex; flex-direction:column; align-items:center; gap:0; max-width:100%; }
+.st-top { display:inline-flex; flex-direction:column; align-items:center; gap:2px; max-width:100%; margin-bottom:2px; }
 #p-arr thead th:nth-child(1) { width: 39% !important; }
 #p-arr thead th:nth-child(4) { width: 25% !important; }
 #p-arr td:nth-child(4) { padding-left: 3px; padding-right: 5px; }
@@ -1400,9 +1400,7 @@ function render() {
       if (f && f.gpsOff) return [0, gpsOffM ?? em];
       if (landed) return [1, em];
       if (flying) return [2, em];
-      if (gpsOn) return [3, em];
-      if (!future && r && st.includes("지연") && em <= nowM + 30) return [4, em];
-      return [4, em];
+      return [3, em];
     };
     const [ta, ma] = rank(a), [tb, mb] = rank(b);
     return ta !== tb ? ta - tb : ma - mb;
