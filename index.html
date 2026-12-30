@@ -2198,7 +2198,8 @@ async function admPushDispatch(doc, commitMsg) {
       now.setDate(now.getDate() + (now.getHours() >= 18 ? 1 : 0));
       dEl.value = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
     }
-    if (!admGet(ADM_GKEY_KEY) || !admGet(ADM_TOK_KEY)) document.getElementById("adm-set-details").open = true;
+    if (!admGet(ADM_TOK_KEY)) document.getElementById("adm-set-details").open = true;
+    else document.getElementById("adm-set-details").open = false;
     admSetMsg("");
     modal.style.display = "flex";
   };
