@@ -1957,13 +1957,44 @@ async function admPushDispatch(doc, commitMsg) {
   document.getElementById("bell-close").onclick = () => { modal.style.display = "none"; };
   document.getElementById("dep-alert-close").onclick = () => { toast.style.display = "none"; };
   document.getElementById("bell-perm-btn").onclick = async () => {
-    if (!("Notification" in window)) { msgEl.textContent = "아이폰은 홈 화면 추가 앱에서만 시스템 알림이 떠요 (앱 내 배너는 작동!)"; return; }
+    const nm = getMyName();
+    if (!nm) { msgEl.textContent = "먼저 위에서 내 이름을 눌러 주세요!"; return; }
+    if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+      msgEl.textContent = "아이폰은 '홈 화면에 추가' 아이콘으로 열어야 화면 꺼져도 알림이 옵니다!";
+      return;
+    }
     try {
       const p = await Notification.requestPermission();
-      msgEl.textContent = p === "granted" ? "✓ 폰 시스템 알림 허용 완료!" : "알림 권한이 거부되었어요 (앱 내 배너는 작동!)";
-    } catch (e) { msgEl.textContent = "권한 요청 실패"; }
+      if (p !== "granted") {
+        msgEl.textContent = "알림 권한이 거부되었어요 (설정 > 리젠트 수송팀 > 알림 허용)";
+        return;
+      }
+      msgEl.textContent = "백그라운드 푸시 연결 중...";
+      const reg = await navigator.serviceWorker.register("./sw.js");
+      await navigator.serviceWorker.ready;
+      const vapidPub = "BIGifRNPMAwmLC1dg2zrE485pjVVwNiubiCcoIZ7lNSNeyKna2Ok2XShD3EmWFZ0rd5wBjBmNRBVv5qKKjNjcqQ";
+      const pad = "=".repeat((4 - vapidPub.length % 4) % 4);
+      const raw = atob((vapidPub + pad).replace(/-/g, "+").replace(/_/g, "/"));
+      const appKey = new Uint8Array([...raw].map(c => c.charCodeAt(0)));
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: appKey });
+      const ep = sub.endpoint || "";
+      let hash = 0;
+      for (let i = 0; i < ep.length; i++) hash = ((hash << 5) - hash + ep.charCodeAt(i)) | 0;
+      const subId = `sub_${Math.abs(hash).toString(36)}`;
+      localStorage.setItem("rf_push_id", subId);
+      const res = await fetch(`https://regent-fids-default-rtdb.asia-southeast1.firebasedatabase.app/push_subs/${subId}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ driver: nm, sub: sub.toJSON(), updatedAt: new Date().toISOString() })
+      });
+      if (!res.ok) throw new Error("save_failed");
+      msgEl.textContent = `✓ '${nm}' 화면 꺼져도 오는 진짜 푸시 ON!`;
+    } catch (e) {
+      msgEl.textContent = "연결 실패: 홈 화면 아이콘으로 열어 다시 눌러 주세요";
+    }
   };
-  document.getElementById("bell-test-btn").onclick = () => {
+  document.getElementById("bell-test-btn").onclick = async () => {
     const nm = getMyName() || "김정길";
     const nextSend = (ITEMS || []).find(x => x.kind === "send" && x.name === nm) || (ITEMS || []).find(x => x.kind === "send");
     const sample = nextSend
@@ -1971,7 +2002,18 @@ async function admPushDispatch(doc, commitMsg) {
       : `18:30 호텔 출발 · KE1202 · 4명 (${nm})`;
     modal.style.display = "none";
     fireAlert("🔔 [테스트] 호텔 출발 10분 전", sample);
+    try {
+      const tid = "t_" + Date.now();
+      await fetch(`https://regent-fids-default-rtdb.asia-southeast1.firebasedatabase.app/push_test/${tid}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ driver: nm, title: "🔔 [백그라운드 테스트] 출발 10분 전", body: sample, ts: Date.now() })
+      });
+    } catch (e) {}
   };
+  try {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+  } catch (e) {}
 
   const checkDepAlerts = () => {
     const nm = getMyName();
