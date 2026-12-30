@@ -596,7 +596,7 @@ thead th { position: sticky; top: 0; z-index: 25; background: #181E27; box-shado
 <div class="strip">
   <div class="pill" id="pill-all" title="누르면 전체 담당자별 현황" style="cursor:pointer;"><div class="v" id="st-all">71</div><div class="l">배차</div></div>
   <div class="pill" id="pill-dep" title="누르면 호텔출발 담당자별 현황" style="cursor:pointer;"><div class="v" style="color:var(--amber);" id="st-dep">26</div><div class="l">호텔출발</div></div>
-  <div class="pill" id="pill-arr" title="누르면 공항픽업 담당자별 현황" style="cursor:pointer;"><div class="v" style="color:var(--blue);" id="st-arr">45</div><div class="l">공항픽업</div></div>
+  <div class="pill"><div class="v" style="color:var(--blue);" id="st-arr">45</div><div class="l">공항픽업</div></div>
   <div class="pill"><div class="v" style="color:var(--blue);" id="st-fly">0</div><div class="l">비행중</div></div>
   <div class="pill"><div class="v" style="color:var(--orange);" id="st-dly">0</div><div class="l">지연</div></div>
   <div class="pill"><div class="v" style="color:var(--red);" id="st-cxl">0</div><div class="l">결항</div></div>
@@ -3152,10 +3152,8 @@ setInterval(() => {
   };
   const pAll = document.getElementById("pill-all");
   const pDep = document.getElementById("pill-dep");
-  const pArr = document.getElementById("pill-arr");
   if (pAll) pAll.addEventListener("click", () => openDrvSum("all"));
   if (pDep) pDep.addEventListener("click", () => openDrvSum("send"));
-  if (pArr) pArr.addEventListener("click", () => openDrvSum("pickup"));
   document.querySelectorAll("#drvsum-tabs button[data-dsk]").forEach(b => {
     b.addEventListener("click", () => {
       drvSumKind = b.getAttribute("data-dsk") || "all";
