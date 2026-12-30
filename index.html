@@ -2599,6 +2599,7 @@ async function admPushDispatch(doc, commitMsg) {
 })();
 
 (function initRowQuickEdit() {
+  return; // 임시 비활성화 (정길 님 요청 2026-12-30: 필요 시 이 1줄만 지우면 즉시 복구)
   const NAMES = ["김정길", "김용환", "김윤희", "임민수", "신명호", "김남성", "박상민", "양두홍", "이동인", "김태균"];
   const DRV_CODE = { "김윤희":"kyh", "임민수":"lms", "양두홍":"ydh", "김남성":"kns", "신명호":"smh", "이동인":"ldi", "김태균":"ktg", "김정길":"kjk", "김용환":"kyh2", "박상민":"psm" };
   const modal = document.getElementById("row-edit-modal");
