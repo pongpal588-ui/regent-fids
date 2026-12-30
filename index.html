@@ -1496,7 +1496,7 @@ function render() {
   const visPicks = showPast ? [...oldPicks, ...actPicks] : actPicks;
 
   const pastBtn = document.getElementById("t-past");
-  const curPastCnt = mobileTab === "dep" ? oldSends.length : oldPicks.length;
+  const curPastCnt = isWide ? (oldSends.length + oldPicks.length) : (mobileTab === "dep" ? oldSends.length : oldPicks.length);
   if (pastBtn) {
     pastBtn.textContent = showPast ? "지난편 숨김" : (curPastCnt ? `지난편 ${curPastCnt}` : "지난 편");
     pastBtn.classList.toggle("past-on", showPast);
@@ -1675,7 +1675,7 @@ function render() {
     const isPastPick = isOldPick(it, arrMap, future, nowM);
     const cp = carpoolMap[it.id] || null;
     const cpTint = cp ? `background:${cp.pal.bg};box-shadow:inset 6px 0 0 ${cp.pal.bar},inset 0 1px 0 ${cp.pal.bar}88,inset 0 -1px 0 ${cp.pal.bar}88;` : "";
-    const dim = showPast && isPastPick ? ` style="${cpTint}opacity:0.72;"` : (cpTint ? ` style="${cpTint}"` : "");
+    const dim = showPast && isPastPick ? ` style="${cpTint}opacity:0.55;"` : (cpTint ? ` style="${cpTint}"` : "");
     const cpBadgeHtml = (cp && cp.pairs && cp.pairs.length)
       ? `<div style="margin-top:3px;display:flex;flex-direction:column;gap:1.5px;align-items:center;"><span style="font-size:8.5px;font-weight:900;color:${cp.pal.sub};letter-spacing:0.2px;line-height:1;">합승 제안</span>` +
         cp.pairs.map(pr => `<span style="background:${cp.pal.pill};color:${cp.pal.fg};font-size:9.5px;font-weight:900;padding:1.5px 5px;border-radius:5px;white-space:nowrap;display:inline-block;letter-spacing:-0.02em;box-shadow:0 0 0 1px ${cp.pal.bar};">${pr.dir}${pr.partner}·${pr.total}명</span>`).join("") +
@@ -1693,7 +1693,7 @@ function render() {
         if (diffSoon >= -1 && diffSoon <= 5) soonCls = ` class="soon-arr"`;
       }
     }
-    return `<tr data-item-id="${it.id}" data-item-kind="${it.kind}"${cp ? dim : soonCls}>
+    return `<tr data-item-id="${it.id}" data-item-kind="${it.kind}"${soonCls}${dim}>
       <td><div class="fln"><span class="seq">${pickSeqMap[it.id] || (idx + 1)}</span>${airBadge(fln)}${fln}</div><div class="rt rt-seq">${rtHtml}</div></td>
       <td>${pickCellHtml}</td>
       <td style="text-align:center;">${drvPill(it.name)}<div class="pax">${it.pax}명</div></td>
