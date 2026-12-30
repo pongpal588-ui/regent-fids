@@ -2891,11 +2891,13 @@ setInterval(() => {
     pulling = false;
     if (!ready) { hide(); return; }
     ready = false;
+    try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {}
     show(18, "↻ 최신 현황 받아오는 중…", "#FBBF24");
     try {
       await fetchDispatch(false);
       if (apiAvailable) await fetchLive(false);
       else await fetchStatus(true);
+      try { if (navigator.vibrate) navigator.vibrate([12, 35, 18]); } catch (e) {}
       show(18, "✓ 최신 반영 완료!", "#10B981");
     } catch (e) {
       show(18, "갱신 실패 — 다시 시도", "#F87171");
