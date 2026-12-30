@@ -983,7 +983,9 @@ async function fetchDispatch(force = false) {
   }
 }
 // GitHub Pages 같은 정적 환경에서 나중에 추가될 수 있는 status.json을 조용히 확인
+const FIREBASE_STATUS_URL = "https://regent-fids-default-rtdb.asia-southeast1.firebasedatabase.app/status.json";
 let ghApiCooldownUntil = 0;
+let lastGhFallbackAt = 0;
 async function fetchStatus(force = false) {
   if (apiAvailable || !IS_HTTP || statusBusy) return false;
   statusBusy = true;
@@ -991,34 +993,44 @@ async function fetchStatus(force = false) {
     const t = Date.now();
     let bestJ = null;
     let bestTs = "";
+    let fbOk = false;
     const takeBest = (j) => {
-      if (!j || j.ok === false || !Array.isArray(j.flights)) return;
+      if (!j || j.ok === false || !Array.isArray(j.flights)) return false;
       const ts = String(j.generatedAt || j.updatedAt || "");
       if (!bestJ || (ts && ts > bestTs)) { bestJ = j; bestTs = ts; }
+      return true;
     };
-    const jobs = [];
-    // 1) api.github.com (60초 캐시, 403/429 한도 시 5분간 자동 스킵)
-    if (t >= ghApiCooldownUntil) {
-      jobs.push(
-        fetch(`https://api.github.com/repos/pongpal588-ui/regent-fids/contents/status.json?ref=main&_=${t}`, {
-          cache: "no-store",
-          headers: { "Accept": "application/vnd.github.raw+json" }
-        }).then(async r => {
-          if (r.status === 403 || r.status === 429) { ghApiCooldownUntil = Date.now() + 300000; return; }
-          if (r.ok) takeBest(await r.json());
-        }).catch(() => {})
-      );
+    // 1) Firebase Realtime DB (캐시 0초·한도 걱정 없음·~0.1초 수신!)
+    try {
+      const fbRes = await fetch(`${FIREBASE_STATUS_URL}?t=${t}`, { cache: "no-store" });
+      if (fbRes.ok) fbOk = takeBest(await fbRes.json());
+    } catch (e) {}
+    // 2) Firebase 가 아직 비어있거나(PC 교체 전), 오래됐으면 GitHub api + Pages 병렬 조회
+    //    (강제 새로고침이거나 60초마다 확인해 교체 전에도 실시간성 유지)
+    if (!fbOk || force || (t - lastGhFallbackAt >= 60000)) {
+      lastGhFallbackAt = t;
+      const jobs = [];
+      if (t >= ghApiCooldownUntil) {
+        jobs.push(
+          fetch(`https://api.github.com/repos/pongpal588-ui/regent-fids/contents/status.json?ref=main&_=${t}`, {
+            cache: "no-store",
+            headers: { "Accept": "application/vnd.github.raw+json" }
+          }).then(async r => {
+            if (r.status === 403 || r.status === 429) { ghApiCooldownUntil = Date.now() + 300000; return; }
+            if (r.ok) takeBest(await r.json());
+          }).catch(() => {})
+        );
+      }
+      if (!IS_LOCAL_HOST) {
+        jobs.push(
+          fetch(`status.json?t=${t}`, { cache: "no-store" })
+            .then(async r => { if (r.ok) takeBest(await r.json()); })
+            .catch(() => {})
+        );
+      }
+      await Promise.all(jobs);
     }
-    // 2) GitHub Pages 동일 출처 status.json?t= (호출 한도 없음)
-    if (!IS_LOCAL_HOST) {
-      jobs.push(
-        fetch(`status.json?t=${t}`, { cache: "no-store" })
-          .then(async r => { if (r.ok) takeBest(await r.json()); })
-          .catch(() => {})
-      );
-    }
-    await Promise.all(jobs);
-    // 3) 둘 다 실패했을 때만 raw fallback
+    // 3) 모두 실패했을 때만 raw fallback
     if (!bestJ) {
       try {
         const rawRes = await fetch(`https://raw.githubusercontent.com/pongpal588-ui/regent-fids/main/status.json?t=${t}`, { cache: "no-store" });
@@ -2108,8 +2120,8 @@ setInterval(() => {
   if (document.hidden) return;
   fetchDispatch(false);
   if (apiAvailable) fetchLive(false);
-  else if (statusPresent || Date.now() - lastStatusProbeAt > 300000) fetchStatus(true);
-}, 60000);
+  else if (statusPresent || Date.now() - lastStatusProbeAt > 300000) fetchStatus(false);
+}, 20000);
 </script>
 </body>
 </html>
