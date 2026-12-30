@@ -570,6 +570,7 @@ thead th { position: sticky; top: 0; z-index: 25; background: #181E27; box-shado
     <div class="sub" id="sub" style="white-space:nowrap;margin:0;font-size:10.5px;">배차표 불러오는 중…</div>
     <div style="display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-shrink:0;">
       <button id="t-admin" aria-label="배차 변경" title="배차 변경" style="display:none !important;padding:2px 6px;border-radius:5px;border:1px solid #4B3E12;background:#1F1A09;color:#FFE048;font-size:9.5px;font-weight:800;white-space:nowrap;cursor:pointer;line-height:1.25;">배차 관리</button>
+      <a id="t-fr24map" href="https://www.flightradar24.com/33.51,126.49/10" target="_blank" rel="noopener" aria-label="FR24 제주 지도" title="FR24 제주공항 하늘 지도" style="padding:2px 5px;border-radius:5px;border:1px solid #334155;background:#161C24;color:#CBD5E1;font-size:10px;font-weight:800;white-space:nowrap;text-decoration:none;line-height:1.25;">🗺️</a>
       <button id="t-bell" aria-label="내 알림" title="호텔 출발 10분 전 알림" style="padding:2px 6px;border-radius:5px;border:1px solid #334155;background:#161C24;color:#CBD5E1;font-size:10px;font-weight:800;white-space:nowrap;cursor:pointer;line-height:1.25;">🔔 알림</button>
       <div class="sync" id="sync" title="자동 동기화 상태" style="margin:0;"><span class="sync-dot"></span><span id="sync-txt">대기</span></div>
     </div>
@@ -2852,6 +2853,30 @@ setInterval(() => {
     }
     setTimeout(hide, 700);
   }, { passive: true });
+})();
+(function initFr24Links() {
+  function openFr24For(fln) {
+    const k = String(fln || "").trim().toUpperCase();
+    if (!k) return;
+    const f = (typeof fr24Data !== "undefined" && fr24Data) ? fr24Data[k] : null;
+    let url = `https://www.flightradar24.com/data/flights/${k.toLowerCase()}`;
+    if (f && f.fr24Id) {
+      const cs = String(f.callsign || k).toUpperCase();
+      url = `https://www.flightradar24.com/${encodeURIComponent(cs)}/${encodeURIComponent(String(f.fr24Id))}`;
+    } else if (f && typeof f.lat === "number" && typeof f.lon === "number" && !f.gpsOff) {
+      url = `https://www.flightradar24.com/${f.lat.toFixed(2)},${f.lon.toFixed(2)}/10`;
+    }
+    window.open(url, "_blank", "noopener");
+  }
+  document.addEventListener("click", (ev) => {
+    if (ev.target && ev.target.closest && ev.target.closest("a, button, input, select, textarea, #adm-modal, #dep-alert-modal, #row-edit-modal")) return;
+    const flEl = ev.target && ev.target.closest ? ev.target.closest(".fln, .flt-no") : null;
+    if (!flEl) return;
+    const m = (flEl.textContent || "").toUpperCase().match(/(KE|LJ)\s*(\d{3,4})/);
+    if (!m) return;
+    ev.stopPropagation();
+    openFr24For(m[1] + m[2]);
+  });
 })();
 </script>
 </body>
