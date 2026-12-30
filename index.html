@@ -952,37 +952,49 @@ function kstYmdOffset(dayOffset = 0) {
 async function maybeAutoPromoteTomorrow(force = false) {
   try {
     const nowM = nowKstMin();
-    if (nowM < 22 * 60) return false;
+    // 22:00~23:59 또는 자정 넘어 지연 운행 마무리 중(00:00~03:30)
+    const isLateNight = nowM >= 22 * 60 || nowM < 210;
+    if (!isLateNight) return false;
     if (!liveData) return false;
     const today = kstYmdOffset(0);
-    const tmr = kstYmdOffset(1);
-    if (DISPATCH_DAY !== today.ymd && autoPromotedTomorrowDay !== tmr.ymd) return false;
+    const tmr = nowM < 210 ? today : kstYmdOffset(1);
+    const curYmd = DISPATCH_DAY;
+    if (curYmd >= tmr.ymd && autoPromotedTomorrowDay !== tmr.ymd) return false;
     const arrMap = {};
     (liveData.flights || liveData.arrivals || liveData.arr || []).forEach(x => { if (x && x.flight) arrMap[String(x.flight).trim()] = x; });
     const sends = ITEMS.filter(x => x.kind === "send");
     const picks = ITEMS.filter(x => x.kind === "pickup");
-    if (DISPATCH_DAY === today.ymd) {
-      const remS = sends.filter(it => !isOldSend(it, false, nowM)).length;
+    if (curYmd < tmr.ymd) {
+      const effNow = nowM < 210 ? (nowM + 1440) : nowM;
+      const toEff = (tstr) => {
+        const m = toMin(tstr);
+        if (m === null) return null;
+        return (nowM < 210 && m < 210) ? (m + 1440) : m;
+      };
+      const remS = sends.filter(it => {
+        const m = toEff(it.time);
+        return m !== null && (m + 5 > effNow);
+      }).length;
       const remP = picks.filter(it => {
         const fln = String(it.flight || "").trim();
         const f = (typeof fr24Data !== "undefined" && fr24Data) ? fr24Data[fln] : null;
         if (f && f.gpsOff && f.gpsOffAt) {
-          const gm = toMin(f.gpsOffAt);
-          return gm === null || (nowM - gm) < 35;
+          const gm = toEff(f.gpsOffAt);
+          return gm === null || (effNow - gm) < 30;
         }
         const r = arrMap[fln];
         if (r) {
           const st = r.status || "";
           if (st.includes("도착") || st.includes("착륙")) {
-            const m = toMin(r.arrEst || r.arrStd);
-            return m === null || (nowM - m) < 35;
+            const m = toEff(r.arrEst || r.arrStd);
+            return m === null || (effNow - m) < 30;
           }
           if (st.includes("결항")) return false;
           return true;
         }
         // 이미 KAC 최근 목록에서 사라진 오전·오후 옛 편은 배차 시각 + 2시간 지나면 완료로 간주
-        const tm = toMin(it.time);
-        return tm !== null && (tm + 120 > nowM);
+        const tm = toEff(it.time);
+        return tm !== null && (tm + 120 > effNow);
       }).length;
       if (remS > 0 || remP > 0) return false;
     }
