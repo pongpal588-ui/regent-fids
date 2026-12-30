@@ -533,10 +533,16 @@ thead th { position: sticky; top: 0; z-index: 25; background: #181E27; box-shado
 .sync.warn .sync-dot { background: #FBBF24; }
 .sync.err { color: #FF9A9E; }
 .sync.err .sync-dot { background: #FF6B70; }
+.pick-main { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+.pick-sub { font-size: 10px; color: var(--muted); line-height: 1.25; margin-top: 2px; }
+.pick-plain { font-size: 12px; font-weight: 600; color: var(--muted); }
 @media (min-width: 900px) {
   .vbadge { font-size: 13px; padding: 1px 7px; }
   .sync { font-size: 12px; margin-top: 1px; gap: 5px; }
   .sync-dot { width: 8px; height: 8px; }
+  .pick-main { font-size: 22px; }
+  .pick-sub { font-size: 13px; }
+  .pick-plain { font-size: 18px; }
 }
 </style>
 </head>
@@ -1542,8 +1548,8 @@ function render() {
       ? `<div style="margin-top:4px;"><span style="background:${cp.pal.pill};color:${cp.pal.fg};font-size:11px;font-weight:900;padding:2.5px 7px;border-radius:6px;white-space:nowrap;display:inline-block;letter-spacing:-0.02em;box-shadow:0 0 0 1px ${cp.pal.bar};">합승 제안 ${cp.code}</span><div style="font-size:10.5px;font-weight:900;color:${cp.pal.sub};margin-top:2px;">합 ${cp.total}명</div></div>`
       : "";
     const pickCellHtml = gate3Time
-      ? `<div class="tm arr" style="font-size:15px;font-weight:800;color:${isLanded ? '#34D399' : '#38BDF8'};letter-spacing:-0.02em;line-height:1.1;">~${gate3Time}</div><div style="font-size:10px;color:var(--muted);line-height:1.25;margin-top:2px;">표 ${it.time} · ${it.id}번</div>`
-      : `<div class="tm arr" style="font-size:12px;font-weight:600;color:var(--muted);">${it.time}</div><div class="num">${it.id}번</div>`;
+      ? `<div class="tm arr pick-main" style="color:${isLanded ? '#34D399' : '#38BDF8'};">~${gate3Time}</div><div class="pick-sub">표 ${it.time} · ${it.id}번</div>`
+      : `<div class="tm arr pick-plain">${it.time}</div><div class="num">${it.id}번</div>`;
     const badgeLbl = isPastPick ? "픽업 완료" : fidsLabel(dispSt);
     let soonCls = "";
     if (!isPastPick && !cp && dispSt !== "결항" && dispSt !== "도착" && dispSt !== "착륙") {
