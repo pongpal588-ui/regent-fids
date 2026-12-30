@@ -2878,7 +2878,7 @@ setInterval(() => {
     setTimeout(() => { try { a.remove(); } catch (e) {} }, 200);
   }
   const style = document.createElement("style");
-  style.textContent = ".fln { cursor: pointer; } .fln:hover { text-decoration: underline; } @media (max-width: 899px) { .drv { cursor: pointer; } }";
+  style.textContent = ".fln { cursor: pointer; } .fln:hover { text-decoration: underline; } @media (max-width: 899px) { .drv { cursor: pointer; } } @media (min-width: 900px) { #sub { font-size: 16px !important; font-weight: 800 !important; color: #E2E8F0 !important; letter-spacing: 0.2px; } }";
   document.head.appendChild(style);
   document.addEventListener("click", (ev) => {
     if (ev.target && ev.target.closest && ev.target.closest("a, button, input, select, textarea, #adm-modal, #dep-alert-modal, #row-edit-modal")) return;
