@@ -963,7 +963,27 @@ async function maybeAutoPromoteTomorrow(force = false) {
     const picks = ITEMS.filter(x => x.kind === "pickup");
     if (DISPATCH_DAY === today.ymd) {
       const remS = sends.filter(it => !isOldSend(it, false, nowM)).length;
-      const remP = picks.filter(it => !isOldPick(it, arrMap, false, nowM)).length;
+      const remP = picks.filter(it => {
+        const fln = String(it.flight || "").trim();
+        const f = (typeof fr24Data !== "undefined" && fr24Data) ? fr24Data[fln] : null;
+        if (f && f.gpsOff && f.gpsOffAt) {
+          const gm = toMin(f.gpsOffAt);
+          return gm === null || (nowM - gm) < 35;
+        }
+        const r = arrMap[fln];
+        if (r) {
+          const st = r.status || "";
+          if (st.includes("도착") || st.includes("착륙")) {
+            const m = toMin(r.arrEst || r.arrStd);
+            return m === null || (nowM - m) < 35;
+          }
+          if (st.includes("결항")) return false;
+          return true;
+        }
+        // 이미 KAC 최근 목록에서 사라진 오전·오후 옛 편은 배차 시각 + 2시간 지나면 완료로 간주
+        const tm = toMin(it.time);
+        return tm !== null && (tm + 120 > nowM);
+      }).length;
       if (remS > 0 || remP > 0) return false;
     }
     const t = Date.now();
