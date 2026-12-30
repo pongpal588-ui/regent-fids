@@ -2485,7 +2485,7 @@ setInterval(() => {
   fetchDispatch(false);
   if (apiAvailable) fetchLive(false);
   else if (statusPresent || Date.now() - lastStatusProbeAt > 300000) fetchStatus(false);
-}, 20000);
+}, 15000);
 </script>
 </body>
 </html>
