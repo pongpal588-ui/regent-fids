@@ -2772,6 +2772,87 @@ setInterval(() => {
     }
   }, { passive: true });
 })();
+(function initWakeLock() {
+  if (!("wakeLock" in navigator) || !navigator.wakeLock || !navigator.wakeLock.request) return;
+  let sentinel = null;
+  async function requestLock() {
+    try {
+      if (document.hidden) return;
+      if (sentinel && !sentinel.released) return;
+      sentinel = await navigator.wakeLock.request("screen");
+      sentinel.addEventListener("release", () => { sentinel = null; });
+    } catch (e) {}
+  }
+  requestLock();
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) requestLock();
+  });
+  document.addEventListener("touchend", () => {
+    if (!sentinel) requestLock();
+  }, { passive: true, once: false });
+})();
+(function initPullToRefresh() {
+  let sy = 0, sx = 0, pulling = false, ready = false;
+  const pill = document.createElement("div");
+  pill.style.cssText = "position:fixed;top:0;left:50%;transform:translate(-50%,-56px);z-index:9999;background:rgba(15,23,42,.95);color:#E2E8F0;border:1px solid rgba(56,189,248,.45);border-radius:999px;padding:7px 14px;font-size:12px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.4);pointer-events:none;transition:transform .16s ease,opacity .16s ease;opacity:0;white-space:nowrap;";
+  pill.textContent = "↓ 당겨서 새로고침";
+  document.body.appendChild(pill);
+  function show(y, text, color) {
+    pill.textContent = text;
+    pill.style.borderColor = color || "rgba(56,189,248,.45)";
+    pill.style.opacity = "1";
+    pill.style.transform = `translate(-50%, ${Math.min(Math.max(y, 12), 68)}px)`;
+  }
+  function hide() {
+    pill.style.opacity = "0";
+    pill.style.transform = "translate(-50%,-56px)";
+  }
+  function inBlocked(el) {
+    if (!el || !el.closest) return false;
+    return !!el.closest("input, textarea, select, #adm-modal, #dep-alert-modal, #row-edit-modal");
+  }
+  document.addEventListener("touchstart", (e) => {
+    if (!e.touches || e.touches.length !== 1) { pulling = false; return; }
+    if (window.scrollY > 2 || inBlocked(e.target)) { pulling = false; return; }
+    sy = e.touches[0].clientY;
+    sx = e.touches[0].clientX;
+    pulling = true;
+    ready = false;
+  }, { passive: true });
+  document.addEventListener("touchmove", (e) => {
+    if (!pulling || !e.touches || e.touches.length !== 1) return;
+    if (window.scrollY > 2) { pulling = false; hide(); return; }
+    const dy = e.touches[0].clientY - sy;
+    const dx = e.touches[0].clientX - sx;
+    if (dy <= 10 || Math.abs(dx) > Math.abs(dy) * 0.8) {
+      if (dy < 0) { pulling = false; hide(); }
+      return;
+    }
+    if (dy >= 72) {
+      ready = true;
+      show(dy * 0.65, "↻ 놓으면 바로 갱신!", "#10B981");
+    } else if (dy >= 24) {
+      ready = false;
+      show(dy * 0.65, "↓ 더 당겨서 새로고침", "rgba(56,189,248,.45)");
+    }
+  }, { passive: true });
+  document.addEventListener("touchend", async () => {
+    if (!pulling) return;
+    pulling = false;
+    if (!ready) { hide(); return; }
+    ready = false;
+    show(18, "↻ 최신 현황 받아오는 중…", "#FBBF24");
+    try {
+      await fetchDispatch(false);
+      if (apiAvailable) await fetchLive(false);
+      else await fetchStatus(true);
+      show(18, "✓ 최신 반영 완료!", "#10B981");
+    } catch (e) {
+      show(18, "갱신 실패 — 다시 시도", "#F87171");
+    }
+    setTimeout(hide, 700);
+  }, { passive: true });
+})();
 </script>
 </body>
 </html>
