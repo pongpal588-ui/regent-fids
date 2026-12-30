@@ -570,6 +570,7 @@ thead th { position: sticky; top: 0; z-index: 25; background: #181E27; box-shado
     <div class="sub" id="sub" style="white-space:nowrap;margin:0;font-size:10.5px;">배차표 불러오는 중…</div>
     <div style="display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-shrink:0;">
       <button id="t-admin" aria-label="배차 변경" title="배차 변경" style="display:none !important;padding:2px 6px;border-radius:5px;border:1px solid #4B3E12;background:#1F1A09;color:#FFE048;font-size:9.5px;font-weight:800;white-space:nowrap;cursor:pointer;line-height:1.25;">배차 관리</button>
+      <button id="t-front" aria-label="호텔 프런트 전화" title="호텔 프런트 전화 연결" style="padding:2px 5px;border-radius:5px;border:1px solid #334155;background:#161C24;color:#CBD5E1;font-size:10px;font-weight:800;white-space:nowrap;cursor:pointer;line-height:1.25;">🏨</button>
       <a id="t-fr24map" href="https://www.flightradar24.com/33.51,126.49/10" target="_blank" aria-label="FR24 제주 지도" title="FR24 제주공항 하늘 지도" style="padding:2px 5px;border-radius:5px;border:1px solid #334155;background:#161C24;color:#CBD5E1;font-size:10px;font-weight:800;white-space:nowrap;text-decoration:none;line-height:1.25;">🗺️</a>
       <button id="t-bell" aria-label="내 알림" title="호텔 출발 10분 전 알림" style="padding:2px 6px;border-radius:5px;border:1px solid #334155;background:#161C24;color:#CBD5E1;font-size:10px;font-weight:800;white-space:nowrap;cursor:pointer;line-height:1.25;">🔔 알림</button>
       <div class="sync" id="sync" title="자동 동기화 상태" style="margin:0;"><span class="sync-dot"></span><span id="sync-txt">대기</span></div>
@@ -2882,6 +2883,73 @@ setInterval(() => {
     if (!m) return;
     ev.stopPropagation();
     openFr24For(m[1] + m[2]);
+  });
+})();
+(function initCallDirectory() {
+  const CONTACTS_URL = "https://regent-fids-default-rtdb.asia-southeast1.firebasedatabase.app/contacts.json";
+  let contacts = {};
+  fetch(CONTACTS_URL + "?t=" + Date.now(), { cache: "no-store" })
+    .then(r => r.ok ? r.json() : {})
+    .then(j => { if (j && typeof j === "object") contacts = j; })
+    .catch(() => {});
+
+  const modal = document.createElement("div");
+  modal.id = "call-modal";
+  modal.style.cssText = "display:none;position:fixed;inset:0;background:rgba(5,12,24,0.82);z-index:120;align-items:center;justify-content:center;padding:18px;";
+  modal.innerHTML = `
+    <div style="width:100%;max-width:320px;background:#131B26;border:1px solid #2A3A4E;border-radius:14px;padding:18px 16px;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,0.6);">
+      <div id="cm-title" style="font-size:16px;font-weight:900;color:#F8FAFC;margin-bottom:6px;">전화 연결</div>
+      <div id="cm-num" style="font-size:14px;color:#93C5FD;font-weight:700;margin-bottom:16px;letter-spacing:0.3px;"></div>
+      <div style="display:flex;gap:8px;">
+        <button id="cm-cancel" style="flex:1;padding:10px;border-radius:10px;border:1px solid #334155;background:#1E293B;color:#CBD5E1;font-size:13.5px;font-weight:800;cursor:pointer;">취소</button>
+        <a id="cm-dial" href="#" style="flex:1.25;padding:10px;border-radius:10px;border:0;background:#10B981;color:#062319;font-size:13.5px;font-weight:900;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">📞 전화 걸기</a>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+
+  function closeModal() { modal.style.display = "none"; }
+  modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+  document.getElementById("cm-cancel").addEventListener("click", closeModal);
+  document.getElementById("cm-dial").addEventListener("click", () => { setTimeout(closeModal, 200); });
+
+  function openCall(key) {
+    const c = contacts[key];
+    if (!c || !c.tel) return;
+    const isFront = key === "프런트";
+    document.getElementById("cm-title").textContent = isFront ? "🏨 호텔 프런트" : `📞 ${c.name} ${c.title || "실장"}님`;
+    document.getElementById("cm-num").textContent = c.tel;
+    document.getElementById("cm-dial").href = "tel:" + c.tel.replace(/[^0-9]/g, "");
+    modal.style.display = "flex";
+  }
+
+  const frontBtn = document.getElementById("t-front");
+  if (frontBtn) {
+    frontBtn.addEventListener("click", async () => {
+      if (!contacts["프런트"]) {
+        try {
+          const r = await fetch(CONTACTS_URL + "?t=" + Date.now(), { cache: "no-store" });
+          if (r.ok) contacts = await r.json() || {};
+        } catch (e) {}
+      }
+      openCall("프런트");
+    });
+  }
+
+  document.addEventListener("click", async (ev) => {
+    const drvEl = ev.target && ev.target.closest ? ev.target.closest(".drv") : null;
+    if (!drvEl) return;
+    if (ev.target.closest && ev.target.closest("#adm-modal, #dep-alert-modal, #row-edit-modal, #call-modal")) return;
+    const raw = (drvEl.textContent || "").trim();
+    if (!raw || raw === "미정") return;
+    if (!contacts[raw]) {
+      try {
+        const r = await fetch(CONTACTS_URL + "?t=" + Date.now(), { cache: "no-store" });
+        if (r.ok) contacts = await r.json() || {};
+      } catch (e) {}
+    }
+    if (!contacts[raw]) return;
+    ev.stopPropagation();
+    openCall(raw);
   });
 })();
 </script>
