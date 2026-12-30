@@ -958,7 +958,7 @@ async function maybeAutoPromoteTomorrow(force = false) {
     const tmr = kstYmdOffset(1);
     if (DISPATCH_DAY !== today.ymd && autoPromotedTomorrowDay !== tmr.ymd) return false;
     const arrMap = {};
-    (liveData.arrivals || liveData.arr || []).forEach(x => { if (x && x.flight) arrMap[String(x.flight).trim()] = x; });
+    (liveData.flights || liveData.arrivals || liveData.arr || []).forEach(x => { if (x && x.flight) arrMap[String(x.flight).trim()] = x; });
     const sends = ITEMS.filter(x => x.kind === "send");
     const picks = ITEMS.filter(x => x.kind === "pickup");
     if (DISPATCH_DAY === today.ymd) {
