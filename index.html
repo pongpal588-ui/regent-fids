@@ -594,9 +594,9 @@ thead th { position: sticky; top: 0; z-index: 25; background: #181E27; box-shado
 </div>
 
 <div class="strip">
-  <div class="pill"><div class="v" id="st-all">71</div><div class="l">배차</div></div>
-  <div class="pill"><div class="v" style="color:var(--amber);" id="st-dep">26</div><div class="l">호텔출발</div></div>
-  <div class="pill"><div class="v" style="color:var(--blue);" id="st-arr">45</div><div class="l">공항픽업</div></div>
+  <div class="pill" id="pill-all" title="누르면 전체 담당자별 현황" style="cursor:pointer;"><div class="v" id="st-all">71</div><div class="l">배차</div></div>
+  <div class="pill" id="pill-dep" title="누르면 호텔출발 담당자별 현황" style="cursor:pointer;"><div class="v" style="color:var(--amber);" id="st-dep">26</div><div class="l">호텔출발</div></div>
+  <div class="pill" id="pill-arr" title="누르면 공항픽업 담당자별 현황" style="cursor:pointer;"><div class="v" style="color:var(--blue);" id="st-arr">45</div><div class="l">공항픽업</div></div>
   <div class="pill"><div class="v" style="color:var(--blue);" id="st-fly">0</div><div class="l">비행중</div></div>
   <div class="pill"><div class="v" style="color:var(--orange);" id="st-dly">0</div><div class="l">지연</div></div>
   <div class="pill"><div class="v" style="color:var(--red);" id="st-cxl">0</div><div class="l">결항</div></div>
@@ -769,6 +769,21 @@ thead th { position: sticky; top: 0; z-index: 25; background: #181E27; box-shado
       <button id="re-save" type="button" style="flex:1;padding:12px;border-radius:10px;border:0;background:#22C55E;color:#052E16;font-size:14.5px;font-weight:900;cursor:pointer;">✅ 바로 저장</button>
     </div>
     <div id="re-msg" style="font-size:12px;color:#34D399;text-align:center;font-weight:700;margin-top:8px;min-height:16px;"></div>
+  </div>
+</div>
+
+<div id="drvsum-modal" style="display:none;position:fixed;inset:0;background:rgba(5,12,35,0.92);z-index:116;align-items:center;justify-content:center;padding:12px;">
+  <div style="background:#161C24;border:1px solid #303A4A;border-radius:16px;padding:14px;max-width:460px;width:100%;max-height:88vh;display:flex;flex-direction:column;color:#F5F8FF;box-sizing:border-box;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-shrink:0;">
+      <div id="drvsum-title" style="font-size:15.5px;font-weight:900;">담당자별 배차 현황</div>
+      <button id="drvsum-close" type="button" style="background:#1F2733;border:1px solid #3A4659;color:#CBD5E1;border-radius:8px;padding:5px 11px;font-size:12px;font-weight:800;cursor:pointer;">닫기</button>
+    </div>
+    <div id="drvsum-tabs" style="display:flex;gap:6px;margin-bottom:9px;flex-shrink:0;">
+      <button type="button" data-dsk="all" style="flex:1;padding:6px 4px;border-radius:8px;border:1px solid #334155;background:#1E293B;color:#E2E8F0;font-size:12px;font-weight:800;cursor:pointer;">전체</button>
+      <button type="button" data-dsk="send" style="flex:1;padding:6px 4px;border-radius:8px;border:1px solid #334155;background:#1E293B;color:#E2E8F0;font-size:12px;font-weight:800;cursor:pointer;">호텔출발</button>
+      <button type="button" data-dsk="pickup" style="flex:1;padding:6px 4px;border-radius:8px;border:1px solid #334155;background:#1E293B;color:#E2E8F0;font-size:12px;font-weight:800;cursor:pointer;">공항픽업</button>
+    </div>
+    <div id="drvsum-body" style="overflow:auto;-webkit-overflow-scrolling:touch;flex:1;min-height:0;border-radius:10px;border:1px solid #2A3340;background:#0E1116;"></div>
   </div>
 </div>
 
@@ -3047,6 +3062,109 @@ setInterval(() => {
     modal.style.display = "flex";
   }
 
+  const drvSumModal = document.getElementById("drvsum-modal");
+  const drvSumBody = document.getElementById("drvsum-body");
+  const drvSumTitle = document.getElementById("drvsum-title");
+  const drvSumClose = document.getElementById("drvsum-close");
+  let drvSumKind = "all", drvSumPerson = "";
+  const renderDrvSum = () => {
+    if (!drvSumBody) return;
+    const filtered = drvSumKind === "all" ? ITEMS : ITEMS.filter(x => x.kind === drvSumKind);
+    const kindLbl = drvSumKind === "send" ? "호텔출발" : (drvSumKind === "pickup" ? "공항픽업" : "배차 전체");
+    if (drvSumTitle) drvSumTitle.textContent = drvSumPerson ? `${drvSumPerson} · ${kindLbl}` : `담당자별 ${kindLbl}`;
+    document.querySelectorAll("#drvsum-tabs button[data-dsk]").forEach(b => {
+      const k = b.getAttribute("data-dsk");
+      const active = k === drvSumKind;
+      const ac = k === "send" ? "#FBBF24" : (k === "pickup" ? "#38BDF8" : "#F8FAFC");
+      b.style.background = active ? ac : "#1E293B";
+      b.style.borderColor = active ? ac : "#334155";
+      b.style.color = active ? "#0F172A" : "#CBD5E1";
+      b.style.fontWeight = active ? "900" : "700";
+    });
+    if (drvSumPerson) {
+      const rows = filtered.filter(x => (x.name || "미정") === drvSumPerson).sort((a, b) => (toMin(a.time)||0) - (toMin(b.time)||0));
+      const paxTot = rows.reduce((s, x) => s + (parseInt(x.pax, 10) || 0), 0);
+      let h = `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:#1A212C;border-bottom:1px solid #2A3340;position:sticky;top:0;z-index:2;"><button type="button" id="drvsum-back" style="background:#263040;border:1px solid #3A4659;color:#F8FAFC;border-radius:7px;padding:4px 9px;font-size:11.5px;font-weight:800;cursor:pointer;">← 전체 담당자</button><span style="font-size:12px;font-weight:800;color:#CBD5E1;">${rows.length}건 · ${paxTot}명</span></div>`;
+      if (!rows.length) {
+        h += `<div style="padding:20px;text-align:center;color:#64748B;font-size:13px;">해당 배차가 없어요</div>`;
+      } else {
+        h += `<table style="width:100%;border-collapse:collapse;font-size:12.5px;"><thead><tr style="background:#141920;color:#94A3B8;font-size:11px;"><th style="padding:7px 8px;text-align:left;border-bottom:1px solid #2A3340;">구분</th><th style="padding:7px 6px;text-align:left;border-bottom:1px solid #2A3340;">편명</th><th style="padding:7px 6px;text-align:center;border-bottom:1px solid #2A3340;">시각</th><th style="padding:7px 8px;text-align:right;border-bottom:1px solid #2A3340;">인원</th></tr></thead><tbody>`;
+        rows.forEach(it => {
+          const isDep = it.kind === "send";
+          h += `<tr style="border-bottom:1px solid #1E2530;"><td style="padding:8px;font-weight:800;color:${isDep ? '#FBBF24' : '#38BDF8'};white-space:nowrap;">${isDep ? '출발' : '픽업'}</td><td style="padding:8px 6px;font-weight:800;color:#F8FAFC;">${it.flight}</td><td style="padding:8px 6px;text-align:center;font-family:'JetBrains Mono',monospace;font-weight:700;color:#E2E8F0;">${it.time}</td><td style="padding:8px;text-align:right;font-weight:800;color:#CBD5E1;white-space:nowrap;">${it.pax}명</td></tr>`;
+        });
+        h += `</tbody></table>`;
+      }
+      drvSumBody.innerHTML = h;
+      const bk = document.getElementById("drvsum-back");
+      if (bk) bk.addEventListener("click", () => { drvSumPerson = ""; renderDrvSum(); });
+      return;
+    }
+    const map = {};
+    filtered.forEach(it => {
+      const nm = it.name || "미정";
+      if (!map[nm]) map[nm] = { name: nm, cnt: 0, dep: 0, arr: 0, pax: 0 };
+      map[nm].cnt++;
+      if (it.kind === "send") map[nm].dep++; else map[nm].arr++;
+      map[nm].pax += (parseInt(it.pax, 10) || 0);
+    });
+    const list = Object.values(map).sort((a, b) => b.cnt - a.cnt || b.pax - a.pax);
+    const totCnt = list.reduce((s, x) => s + x.cnt, 0);
+    const totDep = list.reduce((s, x) => s + x.dep, 0);
+    const totArr = list.reduce((s, x) => s + x.arr, 0);
+    const totPax = list.reduce((s, x) => s + x.pax, 0);
+    let h = `<table style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr style="background:#1A212C;color:#94A3B8;font-size:11px;"><th style="padding:8px 10px;text-align:left;border-bottom:1.5px solid #334155;">담당 (누르면 상세)</th>`;
+    if (drvSumKind === "all") {
+      h += `<th style="padding:8px 6px;text-align:center;border-bottom:1.5px solid #334155;">총</th><th style="padding:8px 6px;text-align:center;border-bottom:1.5px solid #334155;color:#FBBF24;">출발</th><th style="padding:8px 6px;text-align:center;border-bottom:1.5px solid #334155;color:#38BDF8;">픽업</th>`;
+    } else {
+      h += `<th style="padding:8px 6px;text-align:center;border-bottom:1.5px solid #334155;">건수</th>`;
+    }
+    h += `<th style="padding:8px 10px;text-align:right;border-bottom:1.5px solid #334155;">인원</th></tr></thead><tbody>`;
+    list.forEach(d => {
+      h += `<tr data-dsname="${d.name}" style="border-bottom:1px solid #1E2530;cursor:pointer;"><td style="padding:8px 10px;">${drvPill(d.name)}</td>`;
+      if (drvSumKind === "all") {
+        h += `<td style="padding:8px 6px;text-align:center;font-weight:900;color:#F8FAFC;">${d.cnt}</td><td style="padding:8px 6px;text-align:center;font-weight:800;color:#FBBF24;">${d.dep}</td><td style="padding:8px 6px;text-align:center;font-weight:800;color:#38BDF8;">${d.arr}</td>`;
+      } else {
+        h += `<td style="padding:8px 6px;text-align:center;font-weight:900;color:${drvSumKind === 'send' ? '#FBBF24' : '#38BDF8'};">${d.cnt}</td>`;
+      }
+      h += `<td style="padding:8px 10px;text-align:right;font-weight:800;color:#E2E8F0;">${d.pax}명</td></tr>`;
+    });
+    h += `</tbody><tfoot><tr style="background:#1A212C;border-top:1.5px solid #3A4659;font-weight:900;"><td style="padding:9px 10px;color:#F8FAFC;">합계</td>`;
+    if (drvSumKind === "all") {
+      h += `<td style="padding:9px 6px;text-align:center;color:#F8FAFC;">${totCnt}</td><td style="padding:9px 6px;text-align:center;color:#FBBF24;">${totDep}</td><td style="padding:9px 6px;text-align:center;color:#38BDF8;">${totArr}</td>`;
+    } else {
+      h += `<td style="padding:9px 6px;text-align:center;color:${drvSumKind === 'send' ? '#FBBF24' : '#38BDF8'};">${totCnt}</td>`;
+    }
+    h += `<td style="padding:9px 10px;text-align:right;color:#FFE048;">${totPax}명</td></tr></tfoot></table>`;
+    drvSumBody.innerHTML = h;
+    drvSumBody.querySelectorAll("tr[data-dsname]").forEach(tr => {
+      tr.addEventListener("click", () => {
+        drvSumPerson = tr.getAttribute("data-dsname") || "";
+        renderDrvSum();
+      });
+    });
+  };
+  const openDrvSum = (kind) => {
+    drvSumKind = kind;
+    drvSumPerson = "";
+    renderDrvSum();
+    if (drvSumModal) drvSumModal.style.display = "flex";
+  };
+  const pAll = document.getElementById("pill-all");
+  const pDep = document.getElementById("pill-dep");
+  const pArr = document.getElementById("pill-arr");
+  if (pAll) pAll.addEventListener("click", () => openDrvSum("all"));
+  if (pDep) pDep.addEventListener("click", () => openDrvSum("send"));
+  if (pArr) pArr.addEventListener("click", () => openDrvSum("pickup"));
+  document.querySelectorAll("#drvsum-tabs button[data-dsk]").forEach(b => {
+    b.addEventListener("click", () => {
+      drvSumKind = b.getAttribute("data-dsk") || "all";
+      renderDrvSum();
+    });
+  });
+  if (drvSumClose) drvSumClose.addEventListener("click", () => { drvSumModal.style.display = "none"; });
+  if (drvSumModal) drvSumModal.addEventListener("click", (e) => { if (e.target === drvSumModal) drvSumModal.style.display = "none"; });
+
   const SCHED_2027_01 = {
     year: 2027,
     month: 1,
@@ -3277,7 +3395,7 @@ setInterval(() => {
     if (window.innerWidth >= 900) return;
     const drvEl = ev.target && ev.target.closest ? ev.target.closest(".drv") : null;
     if (!drvEl) return;
-    if (ev.target.closest && ev.target.closest("#adm-modal, #dep-alert-modal, #row-edit-modal, #call-modal")) return;
+    if (ev.target.closest && ev.target.closest("#adm-modal, #dep-alert-modal, #row-edit-modal, #call-modal, #drvsum-modal, #sched-modal")) return;
     const raw = (drvEl.textContent || "").trim();
     if (!raw || raw === "미정") return;
     if (!contacts[raw]) {
