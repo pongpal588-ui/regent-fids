@@ -570,6 +570,7 @@ thead th { position: sticky; top: 0; z-index: 25; background: #181E27; box-shado
     <div class="sub" id="sub" style="white-space:nowrap;margin:0;font-size:13px;font-weight:700;color:#CBD5E1;">배차표 불러오는 중…</div>
     <div style="display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-shrink:0;">
       <button id="t-admin" aria-label="배차 변경" title="배차 변경" style="display:none !important;padding:2px 6px;border-radius:5px;border:1px solid #4B3E12;background:#1F1A09;color:#FFE048;font-size:9.5px;font-weight:800;white-space:nowrap;cursor:pointer;line-height:1.25;">배차 관리</button>
+      <button id="t-sched" aria-label="근무표 보기" title="근무표 보기" style="padding:3px 7px;border-radius:7px;border:1px solid #334155;background:#161C24;color:#CBD5E1;font-size:15px;font-weight:800;white-space:nowrap;cursor:pointer;line-height:1.15;">📅</button>
       <button id="t-front" aria-label="호텔 프런트 전화" title="호텔 프런트 전화 연결" style="padding:3px 7px;border-radius:7px;border:1px solid #334155;background:#161C24;color:#CBD5E1;font-size:15px;font-weight:800;white-space:nowrap;cursor:pointer;line-height:1.15;">🏨</button>
       <a id="t-fr24map" href="https://www.flightradar24.com/33.51,126.49/10" target="_blank" aria-label="FR24 제주 지도" title="FR24 제주공항 하늘 지도" style="padding:3px 7px;border-radius:7px;border:1px solid #334155;background:#161C24;color:#CBD5E1;font-size:15px;font-weight:800;white-space:nowrap;text-decoration:none;line-height:1.15;">🗺️</a>
       <button id="t-bell" aria-label="내 알림" title="호텔 출발 10분 전 알림" style="padding:3px 7px;border-radius:7px;border:1px solid #334155;background:#161C24;color:#CBD5E1;font-size:15px;font-weight:800;white-space:nowrap;cursor:pointer;line-height:1.15;">🔔</button>
@@ -768,6 +769,21 @@ thead th { position: sticky; top: 0; z-index: 25; background: #181E27; box-shado
       <button id="re-save" type="button" style="flex:1;padding:12px;border-radius:10px;border:0;background:#22C55E;color:#052E16;font-size:14.5px;font-weight:900;cursor:pointer;">✅ 바로 저장</button>
     </div>
     <div id="re-msg" style="font-size:12px;color:#34D399;text-align:center;font-weight:700;margin-top:8px;min-height:16px;"></div>
+  </div>
+</div>
+
+<div id="sched-modal" style="display:none;position:fixed;inset:0;background:rgba(5,12,35,0.92);z-index:115;align-items:center;justify-content:center;padding:10px;">
+  <div style="background:#161C24;border:1px solid #303A4A;border-radius:16px;padding:12px;max-width:960px;width:100%;max-height:94vh;display:flex;flex-direction:column;color:#F5F8FF;box-sizing:border-box;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-shrink:0;">
+      <div style="font-size:15.5px;font-weight:900;">📅 수송팀 근무표</div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <a id="sched-raw" href="schedule-latest.jpg" target="_blank" style="background:#1E293B;border:1px solid #334155;color:#E2E8F0;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:800;text-decoration:none;white-space:nowrap;">크게 보기</a>
+        <button id="sched-close" type="button" style="background:#1F2733;border:1px solid #3A4659;color:#CBD5E1;border-radius:8px;padding:5px 11px;font-size:12px;font-weight:800;cursor:pointer;">닫기</button>
+      </div>
+    </div>
+    <div style="overflow:auto;-webkit-overflow-scrolling:touch;border-radius:10px;background:#0E1116;flex:1;min-height:0;">
+      <img id="sched-img" src="schedule-latest.jpg" alt="수송팀 근무표" style="display:block;width:100%;height:auto;border-radius:8px;" />
+    </div>
   </div>
 </div>
 
@@ -2995,6 +3011,22 @@ setInterval(() => {
     document.getElementById("cm-num").textContent = c.tel;
     document.getElementById("cm-dial").href = "tel:" + c.tel.replace(/[^0-9]/g, "");
     modal.style.display = "flex";
+  }
+
+  const schedBtn = document.getElementById("t-sched");
+  const schedModal = document.getElementById("sched-modal");
+  const schedClose = document.getElementById("sched-close");
+  if (schedBtn && schedModal) {
+    schedBtn.addEventListener("click", () => {
+      const ts = Date.now();
+      const img = document.getElementById("sched-img");
+      const raw = document.getElementById("sched-raw");
+      if (img) img.src = "schedule-latest.jpg?t=" + ts;
+      if (raw) raw.href = "schedule-latest.jpg?t=" + ts;
+      schedModal.style.display = "flex";
+    });
+    if (schedClose) schedClose.addEventListener("click", () => { schedModal.style.display = "none"; });
+    schedModal.addEventListener("click", (e) => { if (e.target === schedModal) schedModal.style.display = "none"; });
   }
 
   const frontBtn = document.getElementById("t-front");
