@@ -1303,10 +1303,11 @@ function render() {
     const arrStdM = toMin(r.arrStd);
     const liveArrM = (f && f.eta) ? toMin(f.eta) : toMin(r.arrEst);
     const liveArrDelay = (arrStdM !== null && liveArrM !== null) ? (liveArrM - arrStdM) : (r.arrDelay || 0);
+    const isDone = st.includes("도착") || st.includes("착륙") || Boolean(f && (f.onJejuGround || f.gpsOff));
     if (st.includes("결항") || ds.includes("결항")) cxlCnt++;
-    else if (st.includes("지연") || liveArrDelay >= 15) dlyCnt++;
+    else if (!isDone && (st.includes("지연") || liveArrDelay >= 15)) dlyCnt++;
     const isAirborne = Boolean(f && f.alt > 0 && !f.onJejuGround && !f.gpsOff);
-    if ((ds.includes("출발") || isAirborne) && !st.includes("도착") && !st.includes("착륙") && !st.includes("결항") && !(f && (f.onJejuGround || f.gpsOff))) flyCnt++;
+    if ((ds.includes("출발") || isAirborne) && !isDone && !st.includes("결항")) flyCnt++;
   });
   document.getElementById("st-fly").textContent = flyCnt;
   document.getElementById("st-dly").textContent = dlyCnt;
