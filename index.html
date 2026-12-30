@@ -1328,7 +1328,7 @@ function render() {
     </tr>`;
   }).join("") : `<tr><td colspan="4" class="empty">남은 호텔출발 없음</td></tr>`;
 
-  // 합승 제안 묶음 계산 (착륙 또는 제주 15km 이내 · 대한항공/진에어 분리 · 연속 진입 · 7분 간격 이내 · 합계 14명 이하)
+  // 합승 제안 묶음 계산 (착륙 또는 제주 20km 이내 · 대한항공/진에어 분리 · 연속 진입 · 7분 간격 이내 · 합계 14명 이하)
   const carpoolMap = {};
   if (!future) {
     const groups = [];
@@ -1348,8 +1348,8 @@ function render() {
       const arrM = (f && f.eta ? toMin(f.eta) : null) ?? (r ? toMin(getEstArr(r)) : null) ?? toMin(it.time);
       if (arrM === null) return;
       const distKm = (f && typeof f.distKm === "number") ? f.distKm : null;
-      const isNear = isLanded || (distKm !== null && distKm <= 15);
-      // 착륙했거나 제주공항 15km 안쪽 접근 편만 합승 후보로 인정 (대기열 끼어들기 방지)
+      const isNear = isLanded || (distKm !== null && distKm <= 20);
+      // 착륙했거나 제주공항 20km 안쪽 접근 편만 합승 후보로 인정 (대기열 끼어들기 방지)
       if (!isNear) return;
       const track = (!isLanded && f && typeof f.track === "number") ? f.track : null;
       allCands.push({ id: it.id, fln, arrM, pax: parseInt(it.pax, 10) || 0, airline: al, isLanded, track });
