@@ -1601,8 +1601,8 @@ function render() {
     const cpTint = cp ? `background:${cp.pal.bg};box-shadow:inset 6px 0 0 ${cp.pal.bar},inset 0 1px 0 ${cp.pal.bar}88,inset 0 -1px 0 ${cp.pal.bar}88;` : "";
     const dim = showPast && isPastPick ? ` style="${cpTint}opacity:0.72;"` : (cpTint ? ` style="${cpTint}"` : "");
     const cpBadgeHtml = (cp && cp.pairs && cp.pairs.length)
-      ? `<div style="margin-top:4px;display:flex;flex-direction:column;gap:2px;align-items:center;">` +
-        cp.pairs.map(pr => `<span style="background:${cp.pal.pill};color:${cp.pal.fg};font-size:9.5px;font-weight:900;padding:2px 5px;border-radius:5px;white-space:nowrap;display:inline-block;letter-spacing:-0.02em;box-shadow:0 0 0 1px ${cp.pal.bar};">${pr.dir}${pr.partner}·${pr.total}명</span>`).join("") +
+      ? `<div style="margin-top:3px;display:flex;flex-direction:column;gap:1.5px;align-items:center;"><span style="font-size:8.5px;font-weight:900;color:${cp.pal.sub};letter-spacing:0.2px;line-height:1;">합승 제안</span>` +
+        cp.pairs.map(pr => `<span style="background:${cp.pal.pill};color:${cp.pal.fg};font-size:9.5px;font-weight:900;padding:1.5px 5px;border-radius:5px;white-space:nowrap;display:inline-block;letter-spacing:-0.02em;box-shadow:0 0 0 1px ${cp.pal.bar};">${pr.dir}${pr.partner}·${pr.total}명</span>`).join("") +
         `</div>`
       : "";
     const pickCellHtml = gate3Time
