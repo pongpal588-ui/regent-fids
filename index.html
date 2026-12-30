@@ -2877,6 +2877,9 @@ setInterval(() => {
     a.click();
     setTimeout(() => { try { a.remove(); } catch (e) {} }, 200);
   }
+  const style = document.createElement("style");
+  style.textContent = ".fln, .drv { cursor: pointer; } .fln:hover { text-decoration: underline; }";
+  document.head.appendChild(style);
   document.addEventListener("click", (ev) => {
     if (ev.target && ev.target.closest && ev.target.closest("a, button, input, select, textarea, #adm-modal, #dep-alert-modal, #row-edit-modal")) return;
     const flEl = ev.target && ev.target.closest ? ev.target.closest(".fln, .flt-no") : null;
