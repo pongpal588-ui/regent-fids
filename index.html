@@ -2181,17 +2181,19 @@ async function admPushDispatch(doc, commitMsg) {
         admPendingDoc = { day: useDay, label, updatedAt: new Date().toISOString(), drvColor: Object.assign({}, ADM_DEF_COLORS, DRV_COLOR, xColors), items };
         const isOtherDay = useDay !== DISPATCH_DAY;
         const warnHtml = isOtherDay
-          ? `<div style="margin-top:6px;padding:7px 9px;border-radius:8px;background:#3B1219;border:1px solid #F87171;color:#FCA5A5;font-size:11.5px;line-height:1.4;">⚠️ <b>날짜 주의!</b> 지금 운영 중인 <b>${DISPATCH_LABEL}</b> 배차표가 아닌 <b>${label}</b> 배차표입니다. 지금 반영하면 오늘 남은 배차가 덮어씌워져요!</div>`
+          ? `<div style="margin-top:6px;padding:7px 9px;border-radius:8px;background:#3B1219;border:1px solid #F87171;color:#FCA5A5;font-size:11.5px;line-height:1.4;">🔒 <b>자동 잠금!</b> 지금 운영 중인 <b>${DISPATCH_LABEL}</b> 배차표와 날짜가 달라서(<b>${label}</b>) <b>덮어쓸 수 없어요.</b></div>`
           : "";
         document.getElementById("adm-prev-txt").innerHTML = `📊 <b>엑셀 판독 완료 · ${label}</b><br/>총 <b>${items.length}건</b> (출발 ${sendC} · 픽업 ${pickC} · 총 <b>${paxC}명</b>)<br/><span style="font-size:11.5px;color:#94A3B8;">첫 편: ${items[0].time} ${items[0].flight} (${items[0].name}) · 막 편: ${items[items.length-1].time} ${items[items.length-1].flight} (${items[items.length-1].name})</span>${warnHtml}`;
         const pubBtn = document.getElementById("adm-publish-btn");
         if (pubBtn) {
-          pubBtn.textContent = isOtherDay ? `⚠️ 그래도 ${label}로 덮어쓰기` : "✅ 전 기기에 바로 반영";
-          pubBtn.style.background = isOtherDay ? "#DC2626" : "#10B981";
-          pubBtn.style.color = isOtherDay ? "#FFFFFF" : "#062319";
+          pubBtn.disabled = isOtherDay;
+          pubBtn.textContent = isOtherDay ? `🔒 다른 날짜(${label}) 반영 차단됨` : "✅ 전 기기에 바로 반영";
+          pubBtn.style.background = isOtherDay ? "#334155" : "#10B981";
+          pubBtn.style.color = isOtherDay ? "#94A3B8" : "#062319";
+          pubBtn.style.cursor = isOtherDay ? "not-allowed" : "pointer";
         }
         document.getElementById("adm-prev-box").style.display = "block";
-        admSetMsg(isOtherDay ? "⚠️ 다른 날짜 파일이에요! 오늘 배차 보호 중." : "✓ 엑셀 100% 해독 완료! 아래 초록 버튼만 누르세요.", !isOtherDay);
+        admSetMsg(isOtherDay ? "🔒 오늘 배차 보호 중 — 다른 날짜는 반영 불가!" : "✓ 엑셀 100% 해독 완료! 아래 초록 버튼만 누르세요.", !isOtherDay);
       } catch (err) {
         admSetMsg("엑셀 읽기 오류: " + (err && err.message ? err.message : err));
       }
@@ -2453,8 +2455,8 @@ async function admPushDispatch(doc, commitMsg) {
   document.getElementById("adm-publish-btn").onclick = async () => {
     if (!admPendingDoc) return;
     if (admPendingDoc.day !== DISPATCH_DAY) {
-      const ok = window.confirm(`⚠️ 현재 운영 중인 배차표(${DISPATCH_LABEL})와 날짜가 다릅니다!\n\n지금 '${admPendingDoc.label}' 배차표로 전 기기를 덮어쓸까요?\n(취소를 누르면 오늘 배차는 안전하게 유지됩니다)`);
-      if (!ok) { admSetMsg("✓ 취소했어요 — 오늘 배차표는 그대로 안전합니다!", true); return; }
+      admSetMsg(`🔒 다른 날짜(${admPendingDoc.label})는 오늘(${DISPATCH_LABEL}) 배차에 덮어쓸 수 없어요!`, false);
+      return;
     }
     if (await admPushDispatch(admPendingDoc, `Admin upload ${admPendingDoc.day} (${admPendingDoc.items.length} items)`)) {
       document.getElementById("adm-prev-box").style.display = "none";
