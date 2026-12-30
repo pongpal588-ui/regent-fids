@@ -983,26 +983,50 @@ async function fetchDispatch(force = false) {
   }
 }
 // GitHub Pages 같은 정적 환경에서 나중에 추가될 수 있는 status.json을 조용히 확인
+let ghApiCooldownUntil = 0;
 async function fetchStatus(force = false) {
   if (apiAvailable || !IS_HTTP || statusBusy) return false;
   statusBusy = true;
   try {
     const t = Date.now();
-    let res = null;
-    // 자동 조회도 api.github.com(60초 캐시) 우선으로 사용해 raw 5분 캐시 지연 제거
-    // 같은 Wi-Fi IP 한도(시간당 60회) 초과 시 자동으로 raw fallback
-    try {
-      const apiRes = await fetch(`https://api.github.com/repos/pongpal588-ui/regent-fids/contents/status.json?ref=main&_=${t}`, {
-        cache: "no-store",
-        headers: { "Accept": "application/vnd.github.raw+json" }
-      });
-      if (apiRes.ok) res = apiRes;
-    } catch (e) { /* raw fallback */ }
-    if (!res) {
-      res = await fetch(`https://raw.githubusercontent.com/pongpal588-ui/regent-fids/main/status.json?t=${t}`, { cache: "no-store" });
+    let bestJ = null;
+    let bestTs = "";
+    const takeBest = (j) => {
+      if (!j || j.ok === false || !Array.isArray(j.flights)) return;
+      const ts = String(j.generatedAt || j.updatedAt || "");
+      if (!bestJ || (ts && ts > bestTs)) { bestJ = j; bestTs = ts; }
+    };
+    const jobs = [];
+    // 1) api.github.com (60초 캐시, 403/429 한도 시 5분간 자동 스킵)
+    if (t >= ghApiCooldownUntil) {
+      jobs.push(
+        fetch(`https://api.github.com/repos/pongpal588-ui/regent-fids/contents/status.json?ref=main&_=${t}`, {
+          cache: "no-store",
+          headers: { "Accept": "application/vnd.github.raw+json" }
+        }).then(async r => {
+          if (r.status === 403 || r.status === 429) { ghApiCooldownUntil = Date.now() + 300000; return; }
+          if (r.ok) takeBest(await r.json());
+        }).catch(() => {})
+      );
     }
-    if (!res.ok) { statusPresent = false; return false; }
-    const j = await res.json();
+    // 2) GitHub Pages 동일 출처 status.json?t= (호출 한도 없음)
+    if (!IS_LOCAL_HOST) {
+      jobs.push(
+        fetch(`status.json?t=${t}`, { cache: "no-store" })
+          .then(async r => { if (r.ok) takeBest(await r.json()); })
+          .catch(() => {})
+      );
+    }
+    await Promise.all(jobs);
+    // 3) 둘 다 실패했을 때만 raw fallback
+    if (!bestJ) {
+      try {
+        const rawRes = await fetch(`https://raw.githubusercontent.com/pongpal588-ui/regent-fids/main/status.json?t=${t}`, { cache: "no-store" });
+        if (rawRes.ok) takeBest(await rawRes.json());
+      } catch (e) {}
+    }
+    if (!bestJ) { statusPresent = false; return false; }
+    const j = bestJ;
     if (j && j.ok !== false && Array.isArray(j.flights)) {
       if (String(j.day || "") && String(j.day) !== DISPATCH_DAY) {
         liveData = null;
@@ -2076,7 +2100,7 @@ window.addEventListener("resize", render);
 let lastVisFetchAt = 0;
 document.addEventListener("visibilitychange", () => {
   if (document.hidden || apiAvailable) return;
-  if (Date.now() - lastVisFetchAt < 15000) return;
+  if (Date.now() - lastVisFetchAt < 5000) return;
   lastVisFetchAt = Date.now();
   fetchStatus(true);
 });
@@ -2085,7 +2109,7 @@ setInterval(() => {
   fetchDispatch(false);
   if (apiAvailable) fetchLive(false);
   else if (statusPresent || Date.now() - lastStatusProbeAt > 300000) fetchStatus(true);
-}, 70000);
+}, 60000);
 </script>
 </body>
 </html>
