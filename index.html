@@ -1482,32 +1482,6 @@ function render() {
       allCands.push({ id: it.id, fln, arrM, pax: parseInt(it.pax, 10) || 0, airline: al, isLanded, track });
     });
     allCands.sort((a, b) => a.arrM - b.arrM);
-    let i = 0;
-    while (i < allCands.length) {
-      const head = allCands[i];
-      const g = [head];
-      let tot = head.pax;
-      let j = i + 1;
-      while (j < allCands.length) {
-        if (g.length >= 2) break; // 합승은 최대 2편까지만! (3편 이상 묶기 금지)
-        const b = allCands[j];
-        // 중간에 다른 항공사가 끼면 연속 진입이 아니므로 즉시 끊음
-        if (b.airline !== head.airline) break;
-        if ((b.arrM - head.arrM) > 7) break;
-        if (tot + b.pax > 14) break;
-        // 두 편 다 비행 중이고 방향(track)이 있으면 나란히 진입(±45°) 확인
-        if (head.track !== null && b.track !== null && angDiff(head.track, b.track) > 45) break;
-        g.push(b);
-        tot += b.pax;
-        j++;
-      }
-      if (g.length >= 2) {
-        groups.push({ airline: head.airline, total: tot, startM: head.arrM, items: g });
-        i = j;
-      } else {
-        i++;
-      }
-    }
     const CP_PAL = {
       KE: [
         { bg: "#0C3559", bar: "#38BDF8", pill: "#0284C7", fg: "#FFFFFF", sub: "#7DD3FC" },
@@ -1518,16 +1492,21 @@ function render() {
         { bg: "#202A09", bar: "#A3E635", pill: "#84CC16", fg: "#111827", sub: "#D9F99D" },
       ],
     };
-    const alIdx = { KE: 0, LJ: 0 };
-    groups.sort((a, b) => a.startM - b.startM);
-    groups.forEach((g, gi) => {
-      const code = String.fromCharCode(65 + (gi % 26));
-      const palList = CP_PAL[g.airline] || CP_PAL.KE;
-      const pal = palList[alIdx[g.airline]++ % palList.length];
-      g.items.forEach(x => {
-        carpoolMap[x.id] = { code, airline: g.airline, total: g.total, count: g.items.length, pal };
-      });
-    });
+    // 인접한 2편 짝(최대 2편)만 전부 탐색 → 가운데 편은 ↑앞편 / ↓뒷편 두 줄로 모두 표시!
+    for (let i = 0; i < allCands.length - 1; i++) {
+      const a = allCands[i];
+      const b = allCands[i + 1];
+      if (a.airline !== b.airline) continue;
+      if ((b.arrM - a.arrM) > 7) continue;
+      const tot = a.pax + b.pax;
+      if (tot > 14) continue;
+      if (a.track !== null && b.track !== null && angDiff(a.track, b.track) > 45) continue;
+      const pal = (CP_PAL[a.airline] || CP_PAL.KE)[0];
+      if (!carpoolMap[a.id]) carpoolMap[a.id] = { airline: a.airline, pal, pairs: [] };
+      if (!carpoolMap[b.id]) carpoolMap[b.id] = { airline: b.airline, pal, pairs: [] };
+      carpoolMap[a.id].pairs.push({ dir: "↓", partner: b.fln, total: tot });
+      carpoolMap[b.id].pairs.push({ dir: "↑", partner: a.fln, total: tot });
+    }
   }
 
   document.getElementById("b-arr").innerHTML = visPicks.length ? visPicks.map((it, idx) => {
@@ -1621,8 +1600,10 @@ function render() {
     const cp = carpoolMap[it.id] || null;
     const cpTint = cp ? `background:${cp.pal.bg};box-shadow:inset 6px 0 0 ${cp.pal.bar},inset 0 1px 0 ${cp.pal.bar}88,inset 0 -1px 0 ${cp.pal.bar}88;` : "";
     const dim = showPast && isPastPick ? ` style="${cpTint}opacity:0.72;"` : (cpTint ? ` style="${cpTint}"` : "");
-    const cpBadgeHtml = cp
-      ? `<div style="margin-top:4px;"><span style="background:${cp.pal.pill};color:${cp.pal.fg};font-size:11px;font-weight:900;padding:2.5px 7px;border-radius:6px;white-space:nowrap;display:inline-block;letter-spacing:-0.02em;box-shadow:0 0 0 1px ${cp.pal.bar};">합승 제안 ${cp.code}</span><div style="font-size:10.5px;font-weight:900;color:${cp.pal.sub};margin-top:2px;">합 ${cp.total}명</div></div>`
+    const cpBadgeHtml = (cp && cp.pairs && cp.pairs.length)
+      ? `<div style="margin-top:4px;display:flex;flex-direction:column;gap:2px;align-items:center;">` +
+        cp.pairs.map(pr => `<span style="background:${cp.pal.pill};color:${cp.pal.fg};font-size:10px;font-weight:900;padding:2px 6px;border-radius:5px;white-space:nowrap;display:inline-block;letter-spacing:-0.02em;box-shadow:0 0 0 1px ${cp.pal.bar};">합승 ${pr.dir}${pr.partner} (${pr.total}명)</span>`).join("") +
+        `</div>`
       : "";
     const pickCellHtml = gate3Time
       ? `<div class="tm arr pick-main" style="color:${isLanded ? '#34D399' : '#38BDF8'};">~${gate3Time}</div><div class="pick-sub">표 ${it.time} · ${it.id}번</div>`
