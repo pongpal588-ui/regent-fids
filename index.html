@@ -2878,7 +2878,7 @@ setInterval(() => {
     setTimeout(() => { try { a.remove(); } catch (e) {} }, 200);
   }
   const style = document.createElement("style");
-  style.textContent = ".fln, .drv { cursor: pointer; } .fln:hover { text-decoration: underline; }";
+  style.textContent = ".fln { cursor: pointer; } .fln:hover { text-decoration: underline; } @media (max-width: 899px) { .drv { cursor: pointer; } }";
   document.head.appendChild(style);
   document.addEventListener("click", (ev) => {
     if (ev.target && ev.target.closest && ev.target.closest("a, button, input, select, textarea, #adm-modal, #dep-alert-modal, #row-edit-modal")) return;
@@ -2941,6 +2941,7 @@ setInterval(() => {
   }
 
   document.addEventListener("click", async (ev) => {
+    if (window.innerWidth >= 900) return;
     const drvEl = ev.target && ev.target.closest ? ev.target.closest(".drv") : null;
     if (!drvEl) return;
     if (ev.target.closest && ev.target.closest("#adm-modal, #dep-alert-modal, #row-edit-modal, #call-modal")) return;
