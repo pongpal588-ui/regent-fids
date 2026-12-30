@@ -1,7 +1,7 @@
 {
   "day": "20261230",
   "label": "26.12.30",
-  "updatedAt": "2026-12-30T09:32:55.387Z",
+  "updatedAt": "2026-12-30T09:33:54.471Z",
   "drvColor": {
     "김윤희": [
       "#C00000",
@@ -723,26 +723,6 @@
       "pax": 9,
       "driver": "lms",
       "name": "임민수",
-      "note": ""
-    },
-    {
-      "id": "69",
-      "time": "22:50",
-      "kind": "send",
-      "flight": "KE9988",
-      "pax": 2,
-      "driver": "un",
-      "name": "당일 추가",
-      "note": ""
-    },
-    {
-      "id": "70",
-      "time": "00:30",
-      "kind": "send",
-      "flight": "KE1194",
-      "pax": 15,
-      "driver": "",
-      "name": "당일 추가",
       "note": ""
     }
   ]
