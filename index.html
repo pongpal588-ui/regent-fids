@@ -1508,7 +1508,7 @@ function render() {
       : `<div class="tm arr" style="font-size:12px;font-weight:600;color:var(--muted);">${it.time}</div><div class="num">${it.id}번</div>`;
     const badgeLbl = isPastPick ? "픽업 완료" : fidsLabel(dispSt);
     let soonCls = "";
-    if (!isPastPick && !cp && dispSt !== "결항" && dispSt !== "지연" && dispSt !== "도착" && dispSt !== "착륙") {
+    if (!isPastPick && !cp && dispSt !== "결항" && dispSt !== "도착" && dispSt !== "착륙") {
       const emSoon = toMin((f && f.eta) || (r && (r.arrEst || r.arrStd)) || "");
       if (emSoon !== null) {
         const diffSoon = emSoon - nowKstMin();
