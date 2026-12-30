@@ -1238,8 +1238,12 @@ function render() {
     const r = arrMap[fln];
     if (!r) return;
     const st = r.status || "", ds = r.depStatus || "";
+    const f = (typeof fr24Data !== "undefined" && fr24Data) ? fr24Data[fln] : null;
+    const arrStdM = toMin(r.arrStd);
+    const liveArrM = (f && f.eta) ? toMin(f.eta) : toMin(r.arrEst);
+    const liveArrDelay = (arrStdM !== null && liveArrM !== null) ? (liveArrM - arrStdM) : (r.arrDelay || 0);
     if (st.includes("결항") || ds.includes("결항")) cxlCnt++;
-    else if (st.includes("지연") || ds.includes("지연") || (r.arrDelay || 0) >= 15 || (r.depDelay || 0) >= 15) dlyCnt++;
+    else if (st.includes("지연") || liveArrDelay >= 15) dlyCnt++;
     if (ds.includes("출발") && !st.includes("도착") && !st.includes("착륙") && !st.includes("결항")) flyCnt++;
   });
   document.getElementById("st-fly").textContent = flyCnt;
