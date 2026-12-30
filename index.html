@@ -2731,6 +2731,47 @@ setInterval(() => {
   if (apiAvailable) fetchLive(false);
   else if (statusPresent || Date.now() - lastStatusProbeAt > 300000) fetchStatus(false);
 }, 15000);
+(function initSwipeTabs() {
+  let sx = 0, sy = 0, st = 0, tracking = false;
+  function inBlockedTarget(el) {
+    if (!el || !el.closest) return false;
+    return !!el.closest("input, textarea, select, [role='dialog'], #adm-modal, #dep-alert-modal, #row-edit-modal");
+  }
+  document.addEventListener("touchstart", (e) => {
+    if (window.innerWidth >= 780) return;
+    if (!e.touches || e.touches.length !== 1) { tracking = false; return; }
+    if (inBlockedTarget(e.target)) { tracking = false; return; }
+    sx = e.touches[0].clientX;
+    sy = e.touches[0].clientY;
+    st = Date.now();
+    tracking = true;
+  }, { passive: true });
+  document.addEventListener("touchend", (e) => {
+    if (!tracking || window.innerWidth >= 780) return;
+    tracking = false;
+    if (!e.changedTouches || e.changedTouches.length !== 1) return;
+    const dx = e.changedTouches[0].clientX - sx;
+    const dy = e.changedTouches[0].clientY - sy;
+    const dt = Date.now() - st;
+    if (dt > 600) return;
+    if (Math.abs(dx) < 55) return;
+    if (Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const next = dx < 0 ? "arr" : "dep";
+    if (next === mobileTab) return;
+    mobileTab = next;
+    render();
+    const panel = document.getElementById(next === "arr" ? "p-arr" : "p-dep");
+    if (panel && panel.animate) {
+      panel.animate(
+        [
+          { transform: `translateX(${dx < 0 ? 28 : -28}px)`, opacity: 0.55 },
+          { transform: "translateX(0px)", opacity: 1 }
+        ],
+        { duration: 190, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+      );
+    }
+  }, { passive: true });
+})();
 </script>
 </body>
 </html>
