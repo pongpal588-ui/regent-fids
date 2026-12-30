@@ -1489,6 +1489,7 @@ function render() {
       let tot = head.pax;
       let j = i + 1;
       while (j < allCands.length) {
+        if (g.length >= 2) break; // 합승은 최대 2편까지만! (3편 이상 묶기 금지)
         const b = allCands[j];
         // 중간에 다른 항공사가 끼면 연속 진입이 아니므로 즉시 끊음
         if (b.airline !== head.airline) break;
