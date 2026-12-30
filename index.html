@@ -941,6 +941,53 @@ let dispBusy = false;
 let dispatchSource = "";
 let dispatchUpdatedAt = "";
 let lastDispatchOkAt = 0;
+let autoPromotedTomorrowDay = "";
+function kstYmdOffset(dayOffset = 0) {
+  const k = new Date(Date.now() + (9 * 3600 + dayOffset * 86400) * 1000);
+  const y = k.getUTCFullYear();
+  const m = String(k.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(k.getUTCDate()).padStart(2, "0");
+  return { ymd: `${y}${m}${d}`, iso: `${y}-${m}-${d}` };
+}
+async function maybeAutoPromoteTomorrow(force = false) {
+  try {
+    const nowM = nowKstMin();
+    if (nowM < 22 * 60) return false;
+    if (!liveData) return false;
+    const today = kstYmdOffset(0);
+    const tmr = kstYmdOffset(1);
+    if (DISPATCH_DAY !== today.ymd && autoPromotedTomorrowDay !== tmr.ymd) return false;
+    const arrMap = {};
+    (liveData.arrivals || liveData.arr || []).forEach(x => { if (x && x.flight) arrMap[String(x.flight).trim()] = x; });
+    const sends = ITEMS.filter(x => x.kind === "send");
+    const picks = ITEMS.filter(x => x.kind === "pickup");
+    if (DISPATCH_DAY === today.ymd) {
+      const remS = sends.filter(it => !isOldSend(it, false, nowM)).length;
+      const remP = picks.filter(it => !isOldPick(it, arrMap, false, nowM)).length;
+      if (remS > 0 || remP > 0) return false;
+    }
+    const t = Date.now();
+    const urls = [];
+    if (IS_HTTP && !IS_LOCAL_HOST) urls.push(`dispatch_${tmr.iso}.json?t=${t}`);
+    urls.push(`https://raw.githubusercontent.com/pongpal588-ui/regent-fids/main/dispatch_${tmr.iso}.json?t=${t}`);
+    for (const u of urls) {
+      try {
+        const res = await fetch(u, { cache: "no-store" });
+        if (!res.ok) continue;
+        const tj = await res.json();
+        const tDay = String(tj && (tj.DISPATCH_DAY || tj.day) || "");
+        if (tDay !== tmr.ymd) continue;
+        if (applyDispatch(tj)) {
+          autoPromotedTomorrowDay = tmr.ymd;
+          dispatchSource = "scheduled-tomorrow";
+          updateSub();
+          return true;
+        }
+      } catch (e) {}
+    }
+  } catch (e) {}
+  return false;
+}
 
 function setText(id, v) {
   const el = document.getElementById(id);
@@ -1037,7 +1084,19 @@ async function fetchDispatch(force = false) {
         const res = await fetch(u, { cache: "no-store", headers: hdrs });
         if (!res.ok) continue;
         const j = await res.json();
+        const jDay = String(j && (j.DISPATCH_DAY || j.day) || "");
+        const todayNow = kstYmdOffset(0).ymd;
+        const tmrNow = kstYmdOffset(1).ymd;
+        if (autoPromotedTomorrowDay === tmrNow && jDay === todayNow && nowKstMin() >= 22 * 60) {
+          dispatchSource = "scheduled-tomorrow";
+          updateSub();
+          return true;
+        }
+        if (jDay === tmrNow) autoPromotedTomorrowDay = "";
         if (!applyDispatch(j)) continue;
+        if (jDay === todayNow && nowKstMin() >= 22 * 60) {
+          maybeAutoPromoteTomorrow(force);
+        }
         dispatchSource = j._source ? String(j._source) : (u.indexOf("api/") === 0 ? "server" : (u.indexOf("dispatch.json") === 0 ? "same-origin" : "github"));
         lastDispatchOkAt = t;
         const syncEl = document.getElementById("sync");
