@@ -1328,7 +1328,7 @@ function render() {
     </tr>`;
   }).join("") : `<tr><td colspan="4" class="empty">남은 호텔출발 없음</td></tr>`;
 
-  // 합승 제안 묶음 계산 (착륙 또는 제주 15km 이내 · 대한항공/진에어 분리 · 연속 진입 · 5분 간격 이내 · 합계 14명 이하)
+  // 합승 제안 묶음 계산 (착륙 또는 제주 15km 이내 · 대한항공/진에어 분리 · 연속 진입 · 7분 간격 이내 · 합계 14명 이하)
   const carpoolMap = {};
   if (!future) {
     const groups = [];
@@ -1365,7 +1365,7 @@ function render() {
         const b = allCands[j];
         // 중간에 다른 항공사가 끼면 연속 진입이 아니므로 즉시 끊음
         if (b.airline !== head.airline) break;
-        if ((b.arrM - head.arrM) > 5) break;
+        if ((b.arrM - head.arrM) > 7) break;
         if (tot + b.pax > 14) break;
         // 두 편 다 비행 중이고 방향(track)이 있으면 나란히 진입(±45°) 확인
         if (head.track !== null && b.track !== null && angDiff(head.track, b.track) > 45) break;
