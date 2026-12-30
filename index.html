@@ -774,14 +774,19 @@ thead th { position: sticky; top: 0; z-index: 25; background: #181E27; box-shado
 <div id="sched-modal" style="display:none;position:fixed;inset:0;background:rgba(5,12,35,0.92);z-index:115;align-items:center;justify-content:center;padding:10px;">
   <div style="background:#161C24;border:1px solid #303A4A;border-radius:16px;padding:12px;max-width:1080px;width:100%;max-height:92vh;display:flex;flex-direction:column;color:#F5F8FF;box-sizing:border-box;">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-shrink:0;">
-      <div id="sched-title" style="font-size:15.5px;font-weight:900;">📅 1월 근무표</div>
-      <div style="display:flex;align-items:center;gap:6px;">
-        <button id="sched-mode" type="button" style="background:#1E293B;border:1px solid #334155;color:#E2E8F0;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">원본 사진</button>
-        <button id="sched-zoom" type="button" style="display:none;background:#1E293B;border:1px solid #334155;color:#E2E8F0;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">크게 보기</button>
-        <button id="sched-close" type="button" style="background:#1F2733;border:1px solid #3A4659;color:#CBD5E1;border-radius:8px;padding:5px 11px;font-size:12px;font-weight:800;cursor:pointer;">닫기</button>
+      <div id="sched-title" style="font-size:15.5px;font-weight:900;white-space:nowrap;">📅 1월 근무표</div>
+      <div style="display:flex;align-items:center;gap:5px;flex-wrap:nowrap;">
+        <button id="sched-tab-day" type="button" style="background:#38BDF8;border:1px solid #38BDF8;color:#082F49;border-radius:8px;padding:5px 8px;font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap;">일별 조별</button>
+        <button id="sched-tab-ind" type="button" style="background:#1E293B;border:1px solid #334155;color:#E2E8F0;border-radius:8px;padding:5px 8px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;">개인별 표</button>
+        <button id="sched-tab-img" type="button" style="background:#1E293B;border:1px solid #334155;color:#E2E8F0;border-radius:8px;padding:5px 8px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;">원본 사진</button>
+        <button id="sched-zoom" type="button" style="display:none;background:#1E293B;border:1px solid #334155;color:#E2E8F0;border-radius:8px;padding:5px 8px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;">크게</button>
+        <button id="sched-close" type="button" style="background:#1F2733;border:1px solid #3A4659;color:#CBD5E1;border-radius:8px;padding:5px 9px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;">닫기</button>
       </div>
     </div>
-    <div id="sched-table-wrap" style="overflow:auto;-webkit-overflow-scrolling:touch;border-radius:10px;border:1px solid #2A3340;background:#0E1116;flex:1;min-height:0;">
+    <div id="sched-day-wrap" style="overflow:auto;-webkit-overflow-scrolling:touch;border-radius:10px;border:1px solid #2A3340;background:#0E1116;flex:1;min-height:0;">
+      <table id="sched-day-tbl" style="border-collapse:separate;border-spacing:0;width:max-content;font-size:12.5px;line-height:1.35;"></table>
+    </div>
+    <div id="sched-table-wrap" style="display:none;overflow:auto;-webkit-overflow-scrolling:touch;border-radius:10px;border:1px solid #2A3340;background:#0E1116;flex:1;min-height:0;">
       <table id="sched-tbl" style="border-collapse:separate;border-spacing:0;width:max-content;font-size:12.5px;line-height:1.15;"></table>
     </div>
     <div id="sched-legend" style="margin-top:8px;font-size:11.5px;color:#CBD5E1;font-weight:700;display:flex;flex-wrap:wrap;gap:8px 12px;flex-shrink:0;">
@@ -3041,13 +3046,17 @@ setInterval(() => {
   const schedBtn = document.getElementById("t-sched");
   const schedModal = document.getElementById("sched-modal");
   const schedClose = document.getElementById("sched-close");
-  const schedMode = document.getElementById("sched-mode");
+  const schedTabDay = document.getElementById("sched-tab-day");
+  const schedTabInd = document.getElementById("sched-tab-ind");
+  const schedTabImg = document.getElementById("sched-tab-img");
   const schedZoom = document.getElementById("sched-zoom");
+  const schedDayWrap = document.getElementById("sched-day-wrap");
+  const schedDayTbl = document.getElementById("sched-day-tbl");
   const schedTblWrap = document.getElementById("sched-table-wrap");
   const schedImgWrap = document.getElementById("sched-img-wrap");
   const schedLegend = document.getElementById("sched-legend");
   const schedTbl = document.getElementById("sched-tbl");
-  let schedShowImg = false, schedZoomed = false;
+  let schedZoomed = false;
   const setSchedZoom = (on) => {
     schedZoomed = on;
     const img = document.getElementById("sched-img");
@@ -3055,19 +3064,73 @@ setInterval(() => {
       img.style.width = on ? "220%" : "100%";
       img.style.maxWidth = "none";
     }
-    if (schedZoom) schedZoom.textContent = on ? "원래 크기" : "크게 보기";
+    if (schedZoom) schedZoom.textContent = on ? "원래" : "크게";
   };
-  const setSchedView = (imgMode) => {
-    schedShowImg = imgMode;
-    if (schedTblWrap) schedTblWrap.style.display = imgMode ? "none" : "block";
-    if (schedLegend) schedLegend.style.display = imgMode ? "none" : "flex";
-    if (schedImgWrap) schedImgWrap.style.display = imgMode ? "block" : "none";
-    if (schedZoom) schedZoom.style.display = imgMode ? "inline-block" : "none";
-    if (schedMode) schedMode.textContent = imgMode ? "표로 보기" : "원본 사진";
-    if (imgMode) {
+  const styleTab = (el, active) => {
+    if (!el) return;
+    el.style.background = active ? "#38BDF8" : "#1E293B";
+    el.style.borderColor = active ? "#38BDF8" : "#334155";
+    el.style.color = active ? "#082F49" : "#E2E8F0";
+    el.style.fontWeight = active ? "900" : "800";
+  };
+  const setSchedView = (mode) => {
+    if (schedDayWrap) schedDayWrap.style.display = mode === "day" ? "block" : "none";
+    if (schedTblWrap) schedTblWrap.style.display = mode === "ind" ? "block" : "none";
+    if (schedLegend) schedLegend.style.display = mode === "img" ? "none" : "flex";
+    if (schedImgWrap) schedImgWrap.style.display = mode === "img" ? "block" : "none";
+    if (schedZoom) schedZoom.style.display = mode === "img" ? "inline-block" : "none";
+    styleTab(schedTabDay, mode === "day");
+    styleTab(schedTabInd, mode === "ind");
+    styleTab(schedTabImg, mode === "img");
+    if (mode === "img") {
       const img = document.getElementById("sched-img");
       if (img) img.src = "schedule-latest.jpg?t=" + Date.now();
       setSchedZoom(false);
+    }
+  };
+  const renderSchedDayTable = () => {
+    if (!schedDayTbl) return;
+    const k = new Date(Date.now() + 9 * 3600 * 1000);
+    const todayDay = (k.getUTCFullYear() === SCHED_2027_01.year && (k.getUTCMonth() + 1) === SCHED_2027_01.month) ? k.getUTCDate() : -1;
+    let me = "";
+    try { me = localStorage.getItem("rf_my_drv") || ""; } catch (e) {}
+    const groups = [
+      { key: "A", label: "A", sub: "05~14", fg: "#38BDF8", bg: "rgba(56,189,248,0.12)" },
+      { key: "D", label: "D", sub: "12~22", fg: "#C084FC", bg: "rgba(192,132,252,0.13)" },
+      { key: "C", label: "C", sub: "14~23", fg: "#34D399", bg: "rgba(52,211,153,0.12)" },
+      { key: "B", label: "B", sub: "파트", fg: "#FBBF24", bg: "rgba(251,191,36,0.12)" },
+      { key: "WO", label: "휴무", sub: "WO", fg: "#F87171", bg: "rgba(248,113,113,0.11)" }
+    ];
+    let h = `<thead><tr><th style="position:sticky;left:0;top:0;z-index:4;background:#1F2733;color:#F8FAFC;padding:7px 8px;min-width:52px;border-bottom:1.5px solid #3A4659;border-right:2px solid #475569;font-weight:900;text-align:center;">조</th>`;
+    for (let d = 1; d <= 31; d++) {
+      const dw = SCHED_2027_01.dows[d - 1];
+      const dwCol = dw === "토" ? "#60A5FA" : (dw === "일" ? "#F87171" : "#94A3B8");
+      const isT = d === todayDay;
+      h += `<th data-dday="${d}" style="position:sticky;top:0;z-index:2;background:${isT ? '#3A3008' : '#1A212C'};color:${isT ? '#FFE048' : '#E2E8F0'};padding:6px 5px;min-width:60px;border-bottom:1.5px solid #3A4659;border-right:1px solid #232B36;text-align:center;${isT ? 'box-shadow:inset 0 -2px 0 #FBBF24;' : ''}"><div style="font-size:13px;font-weight:900;">${d}일</div><div style="font-size:10.5px;color:${isT ? '#FDE68A' : dwCol};font-weight:800;">${dw}</div></th>`;
+    }
+    h += `</tr></thead><tbody>`;
+    groups.forEach(g => {
+      h += `<tr><td style="position:sticky;left:0;z-index:3;background:#161C24;color:${g.fg};padding:8px 6px;border-bottom:1px solid #232B36;border-right:2px solid #475569;text-align:center;vertical-align:middle;"><div style="font-size:13px;font-weight:900;">${g.label}</div><div style="font-size:9.5px;color:#94A3B8;font-weight:700;margin-top:1px;">${g.sub}</div></td>`;
+      for (let d = 1; d <= 31; d++) {
+        const isT = d === todayDay;
+        const names = [];
+        SCHED_2027_01.rows.forEach(([nm, str]) => {
+          if (str.split(",")[d - 1] === g.key) names.push(nm);
+        });
+        const body = names.map(nm => {
+          const isMe = me && nm === me;
+          return `<div style="white-space:nowrap;font-weight:${isMe ? '900' : '800'};color:${isMe ? '#FFE048' : (g.key === 'WO' ? '#FCA5A5' : '#F1F5F9')};">${nm}</div>`;
+        }).join("");
+        const bdr = isT ? "box-shadow:inset 1px 0 0 rgba(251,191,36,0.55),inset -1px 0 0 rgba(251,191,36,0.55);" : "";
+        h += `<td style="background:${isT ? 'rgba(251,191,36,0.10)' : g.bg};padding:7px 5px;min-width:60px;border-bottom:1px solid #232B36;border-right:1px solid #1E2530;text-align:center;vertical-align:middle;font-size:12px;${bdr}">${body || '<span style="color:#475569;">-</span>'}</td>`;
+      }
+      h += `</tr>`;
+    });
+    h += `</tbody>`;
+    schedDayTbl.innerHTML = h;
+    if (todayDay > 2 && schedDayWrap) {
+      const th = schedDayTbl.querySelector(`th[data-dday="${todayDay}"]`);
+      if (th) schedDayWrap.scrollLeft = Math.max(0, th.offsetLeft - 85);
     }
   };
   const renderSchedTable = () => {
@@ -3111,11 +3174,14 @@ setInterval(() => {
   };
   if (schedBtn && schedModal) {
     schedBtn.addEventListener("click", () => {
+      renderSchedDayTable();
       renderSchedTable();
-      setSchedView(false);
+      setSchedView("day");
       schedModal.style.display = "flex";
     });
-    if (schedMode) schedMode.addEventListener("click", () => setSchedView(!schedShowImg));
+    if (schedTabDay) schedTabDay.addEventListener("click", () => setSchedView("day"));
+    if (schedTabInd) schedTabInd.addEventListener("click", () => setSchedView("ind"));
+    if (schedTabImg) schedTabImg.addEventListener("click", () => setSchedView("img"));
     if (schedZoom) schedZoom.addEventListener("click", () => setSchedZoom(!schedZoomed));
     if (schedClose) schedClose.addEventListener("click", () => { schedModal.style.display = "none"; });
     schedModal.addEventListener("click", (e) => { if (e.target === schedModal) schedModal.style.display = "none"; });
