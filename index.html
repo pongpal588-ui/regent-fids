@@ -772,16 +772,27 @@ thead th { position: sticky; top: 0; z-index: 25; background: #181E27; box-shado
 </div>
 
 <div id="sched-modal" style="display:none;position:fixed;inset:0;background:rgba(5,12,35,0.92);z-index:115;align-items:center;justify-content:center;padding:10px;">
-  <div style="background:#161C24;border:1px solid #303A4A;border-radius:16px;padding:12px;max-width:960px;width:100%;max-height:94vh;display:flex;flex-direction:column;color:#F5F8FF;box-sizing:border-box;">
+  <div style="background:#161C24;border:1px solid #303A4A;border-radius:16px;padding:12px;max-width:1080px;width:100%;max-height:92vh;display:flex;flex-direction:column;color:#F5F8FF;box-sizing:border-box;">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-shrink:0;">
       <div id="sched-title" style="font-size:15.5px;font-weight:900;">📅 1월 근무표</div>
       <div style="display:flex;align-items:center;gap:6px;">
-        <button id="sched-zoom" type="button" style="background:#1E293B;border:1px solid #334155;color:#E2E8F0;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">크게 보기</button>
+        <button id="sched-mode" type="button" style="background:#1E293B;border:1px solid #334155;color:#E2E8F0;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">원본 사진</button>
+        <button id="sched-zoom" type="button" style="display:none;background:#1E293B;border:1px solid #334155;color:#E2E8F0;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">크게 보기</button>
         <button id="sched-close" type="button" style="background:#1F2733;border:1px solid #3A4659;color:#CBD5E1;border-radius:8px;padding:5px 11px;font-size:12px;font-weight:800;cursor:pointer;">닫기</button>
       </div>
     </div>
-    <div style="overflow:auto;-webkit-overflow-scrolling:touch;border-radius:10px;background:#0E1116;flex:1;min-height:0;">
-      <img id="sched-img" src="schedule-latest.jpg" alt="수송팀 근무표" style="display:block;width:100%;height:auto;border-radius:8px;" />
+    <div id="sched-table-wrap" style="overflow:auto;-webkit-overflow-scrolling:touch;border-radius:10px;border:1px solid #2A3340;background:#0E1116;flex:1;min-height:0;">
+      <table id="sched-tbl" style="border-collapse:separate;border-spacing:0;width:max-content;font-size:12.5px;line-height:1.15;"></table>
+    </div>
+    <div id="sched-legend" style="margin-top:8px;font-size:11.5px;color:#CBD5E1;font-weight:700;display:flex;flex-wrap:wrap;gap:8px 12px;flex-shrink:0;">
+      <span><b style="color:#38BDF8;">A</b> 05~14</span>
+      <span><b style="color:#34D399;">C</b> 14~23</span>
+      <span><b style="color:#C084FC;">D</b> 12~22 <span style="color:#94A3B8;font-weight:600;">(1h 추가)</span></span>
+      <span><b style="color:#FBBF24;">B</b> 파트</span>
+      <span><b style="color:#F87171;">WO</b> 휴무</span>
+    </div>
+    <div id="sched-img-wrap" style="display:none;overflow:auto;-webkit-overflow-scrolling:touch;border-radius:10px;background:#0E1116;flex:1;min-height:0;">
+      <img id="sched-img" src="schedule-latest.jpg" alt="1월 근무표" style="display:block;width:100%;height:auto;border-radius:8px;" />
     </div>
   </div>
 </div>
@@ -3010,11 +3021,33 @@ setInterval(() => {
     modal.style.display = "flex";
   }
 
+  const SCHED_2027_01 = {
+    year: 2027,
+    month: 1,
+    dows: ["금","토","일","월","화","수","목","금","토","일","월","화","수","목","금","토","일","월","화","수","목","금","토","일","월","화","수","목","금","토","일"],
+    rows: [
+      ["김용환", "A,A,A,WO,WO,A,A,A,WO,A,A,D,WO,C,C,C,C,WO,WO,D,D,C,C,WO,WO,A,A,D,WO,WO,C"],
+      ["김윤희", "C,C,WO,A,D,C,WO,WO,A,D,WO,A,C,WO,A,A,WO,C,C,WO,A,C,D,D,WO,C,C,WO,WO,A,A"],
+      ["임민수", "D,WO,C,C,C,WO,C,C,D,C,WO,WO,D,D,D,C,WO,A,A,C,WO,WO,A,C,C,WO,WO,A,A,A,WO"],
+      ["신명호", "C,WO,WO,A,A,D,WO,A,C,WO,D,C,WO,C,C,WO,A,C,WO,C,C,WO,WO,A,A,D,C,WO,C,D,D"],
+      ["김남성", "WO,D,D,D,C,WO,A,WO,A,C,C,WO,A,A,WO,WO,A,A,C,WO,A,D,WO,WO,C,C,D,C,WO,C,C"],
+      ["김정길", "A,A,A,WO,WO,A,C,D,C,WO,C,C,WO,WO,A,D,C,WO,A,A,C,WO,A,A,WO,A,A,WO,D,C,WO"],
+      ["김태균", "WO,C,C,C,WO,C,D,C,WO,A,A,A,C,WO,WO,A,D,D,D,WO,WO,A,C,C,D,WO,WO,C,C,WO,A"],
+      ["박상민", ",,,,A,B,B,B,,,,B,A,A,B,B,,B,B,A,,A,B,,A,B,,A,A,,"],
+      ["양두홍", "B,B,,B,B,,,,B,,B,,B,B,,,,,,B,B,B,,,B,,B,B,B,B,"],
+      ["이동인", ",,B,,,,,,,B,,,,,,,B,,,,,,,B,,,,,,,B"]
+    ]
+  };
   const schedBtn = document.getElementById("t-sched");
   const schedModal = document.getElementById("sched-modal");
   const schedClose = document.getElementById("sched-close");
+  const schedMode = document.getElementById("sched-mode");
   const schedZoom = document.getElementById("sched-zoom");
-  let schedZoomed = false;
+  const schedTblWrap = document.getElementById("sched-table-wrap");
+  const schedImgWrap = document.getElementById("sched-img-wrap");
+  const schedLegend = document.getElementById("sched-legend");
+  const schedTbl = document.getElementById("sched-tbl");
+  let schedShowImg = false, schedZoomed = false;
   const setSchedZoom = (on) => {
     schedZoomed = on;
     const img = document.getElementById("sched-img");
@@ -3024,14 +3057,65 @@ setInterval(() => {
     }
     if (schedZoom) schedZoom.textContent = on ? "원래 크기" : "크게 보기";
   };
+  const setSchedView = (imgMode) => {
+    schedShowImg = imgMode;
+    if (schedTblWrap) schedTblWrap.style.display = imgMode ? "none" : "block";
+    if (schedLegend) schedLegend.style.display = imgMode ? "none" : "flex";
+    if (schedImgWrap) schedImgWrap.style.display = imgMode ? "block" : "none";
+    if (schedZoom) schedZoom.style.display = imgMode ? "inline-block" : "none";
+    if (schedMode) schedMode.textContent = imgMode ? "표로 보기" : "원본 사진";
+    if (imgMode) {
+      const img = document.getElementById("sched-img");
+      if (img) img.src = "schedule-latest.jpg?t=" + Date.now();
+      setSchedZoom(false);
+    }
+  };
+  const renderSchedTable = () => {
+    if (!schedTbl) return;
+    const k = new Date(Date.now() + 9 * 3600 * 1000);
+    const todayDay = (k.getUTCFullYear() === SCHED_2027_01.year && (k.getUTCMonth() + 1) === SCHED_2027_01.month) ? k.getUTCDate() : -1;
+    let me = "";
+    try { me = localStorage.getItem("rf_my_drv") || ""; } catch (e) {}
+    const colBg = { A: "rgba(56,189,248,0.14)", B: "rgba(251,191,36,0.14)", C: "rgba(52,211,153,0.14)", D: "rgba(192,132,252,0.16)", WO: "rgba(248,113,113,0.16)" };
+    const colFg = { A: "#38BDF8", B: "#FBBF24", C: "#34D399", D: "#C084FC", WO: "#F87171" };
+    let h = `<thead><tr><th style="position:sticky;left:0;top:0;z-index:4;background:#1F2733;color:#F8FAFC;padding:7px 9px;min-width:60px;border-bottom:1.5px solid #3A4659;border-right:2px solid #475569;font-weight:900;text-align:center;">이름</th>`;
+    for (let d = 1; d <= 31; d++) {
+      const dw = SCHED_2027_01.dows[d - 1];
+      const dwCol = dw === "토" ? "#60A5FA" : (dw === "일" ? "#F87171" : "#94A3B8");
+      const isT = d === todayDay;
+      h += `<th data-sday="${d}" style="position:sticky;top:0;z-index:2;background:${isT ? '#3A3008' : '#1A212C'};color:${isT ? '#FFE048' : '#E2E8F0'};padding:5px 4px;min-width:34px;border-bottom:1.5px solid #3A4659;border-right:1px solid #232B36;text-align:center;${isT ? 'box-shadow:inset 0 -2px 0 #FBBF24;' : ''}"><div style="font-size:12.5px;font-weight:900;">${d}</div><div style="font-size:10px;color:${isT ? '#FDE68A' : dwCol};font-weight:800;margin-top:1px;">${dw}</div></th>`;
+    }
+    h += `</tr></thead><tbody>`;
+    SCHED_2027_01.rows.forEach(([name, str]) => {
+      const isMe = me && name === me;
+      const cells = str.split(",");
+      const rowBg = isMe ? "#242111" : "#0E1116";
+      const nameBg = isMe ? "#332B10" : "#161C24";
+      h += `<tr><td style="position:sticky;left:0;z-index:3;background:${nameBg};color:${isMe ? '#FFE048' : '#F8FAFC'};padding:8px 8px;border-bottom:1px solid #232B36;border-right:2px solid #475569;font-weight:900;white-space:nowrap;text-align:center;">${name}</td>`;
+      cells.forEach((v, i) => {
+        const d = i + 1;
+        const isT = d === todayDay;
+        const bg = isT ? (v ? colBg[v] : "rgba(251,191,36,0.10)") : (v ? colBg[v] : rowBg);
+        const fg = v ? colFg[v] : "#475569";
+        const bdr = isT ? "box-shadow:inset 1px 0 0 rgba(251,191,36,0.55),inset -1px 0 0 rgba(251,191,36,0.55);" : "";
+        h += `<td style="background:${bg};color:${fg};padding:8px 3px;min-width:34px;border-bottom:1px solid #232B36;border-right:1px solid #1E2530;text-align:center;font-weight:${v === 'WO' ? '900' : '800'};font-size:${v === 'WO' ? '11px' : '13px'};${bdr}">${v || ""}</td>`;
+      });
+      h += `</tr>`;
+    });
+    h += `</tbody>`;
+    schedTbl.innerHTML = h;
+    if (todayDay > 3 && schedTblWrap) {
+      const th = schedTbl.querySelector(`th[data-sday="${todayDay}"]`);
+      if (th) schedTblWrap.scrollLeft = Math.max(0, th.offsetLeft - 95);
+    }
+  };
   if (schedBtn && schedModal) {
     schedBtn.addEventListener("click", () => {
-      const ts = Date.now();
-      const img = document.getElementById("sched-img");
-      if (img) img.src = "schedule-latest.jpg?t=" + ts;
-      setSchedZoom(false);
+      renderSchedTable();
+      setSchedView(false);
       schedModal.style.display = "flex";
     });
+    if (schedMode) schedMode.addEventListener("click", () => setSchedView(!schedShowImg));
     if (schedZoom) schedZoom.addEventListener("click", () => setSchedZoom(!schedZoomed));
     if (schedClose) schedClose.addEventListener("click", () => { schedModal.style.display = "none"; });
     schedModal.addEventListener("click", (e) => { if (e.target === schedModal) schedModal.style.display = "none"; });
