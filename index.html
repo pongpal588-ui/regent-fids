@@ -1489,7 +1489,7 @@ function render() {
     const f = fr24Data[fln];
     const isLanded = Boolean((r && (st.includes("도착") || st.includes("착륙"))) || (f && (f.onJejuGround || f.gpsOff)));
     if (isLanded) dispSt = "도착";
-    else if (dispSt !== "결항" && dispSt !== "지연" && f && f.alt > 0) dispSt = "비행중";
+    else if (dispSt !== "결항" && f && f.alt > 0) dispSt = "비행중";
     let extra = "";
     let gate3Time = "";
     let gate3RemHtml = "";
