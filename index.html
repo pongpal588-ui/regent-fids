@@ -1023,6 +1023,8 @@ async function fetchStatus(force = false) {
       }
       liveSource = "status";
       statusPresent = true;
+      const stT = (liveData && liveData.updatedAt) ? String(liveData.updatedAt).slice(0, 5) : "";
+      if (stT) setSyncStatus("ok", stT);
       updateSub();
       render();
       return true;
