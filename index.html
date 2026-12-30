@@ -783,6 +783,8 @@ thead th { position: sticky; top: 0; z-index: 25; background: #181E27; box-shado
         <button id="sched-close" type="button" style="background:#1F2733;border:1px solid #3A4659;color:#CBD5E1;border-radius:8px;padding:5px 9px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;">닫기</button>
       </div>
     </div>
+    <div id="sched-filter-bar" style="display:none;flex-wrap:wrap;gap:5px;margin-bottom:7px;flex-shrink:0;align-items:center;"></div>
+    <div id="sched-summary" style="display:none;margin-bottom:7px;padding:6px 10px;border-radius:8px;background:#1C2330;border:1px solid #334155;font-size:12px;font-weight:800;color:#E2E8F0;flex-shrink:0;"></div>
     <div id="sched-day-wrap" style="overflow:auto;-webkit-overflow-scrolling:touch;border-radius:10px;border:1px solid #2A3340;background:#0E1116;flex:1;min-height:0;">
       <table id="sched-day-tbl" style="border-collapse:separate;border-spacing:0;width:max-content;font-size:12.5px;line-height:1.35;"></table>
     </div>
@@ -3053,10 +3055,56 @@ setInterval(() => {
   const schedDayWrap = document.getElementById("sched-day-wrap");
   const schedDayTbl = document.getElementById("sched-day-tbl");
   const schedTblWrap = document.getElementById("sched-table-wrap");
+  const schedFilterBar = document.getElementById("sched-filter-bar");
+  const schedSummary = document.getElementById("sched-summary");
   const schedImgWrap = document.getElementById("sched-img-wrap");
   const schedLegend = document.getElementById("sched-legend");
   const schedTbl = document.getElementById("sched-tbl");
   let schedZoomed = false;
+  let schedFilter = "";
+  try { schedFilter = localStorage.getItem("rf_sched_filter") || ""; } catch (e) {}
+  const getSchedMe = () => {
+    if (schedFilter) return schedFilter;
+    try { return localStorage.getItem("rf_my_drv") || ""; } catch (e) { return ""; }
+  };
+  const renderSchedFilters = () => {
+    if (!schedFilterBar) return;
+    const allNames = ["", ...SCHED_2027_01.rows.map(r => r[0])];
+    schedFilterBar.innerHTML = allNames.map(nm => {
+      const active = schedFilter === nm;
+      const lbl = nm || "전체";
+      return `<button type="button" data-sf="${nm}" style="padding:4px 8px;border-radius:999px;border:1px solid ${active ? '#FBBF24' : '#334155'};background:${active ? '#FBBF24' : '#1E293B'};color:${active ? '#1A1400' : '#E2E8F0'};font-size:11.5px;font-weight:${active ? '900' : '700'};cursor:pointer;white-space:nowrap;">${lbl}</button>`;
+    }).join("");
+    schedFilterBar.querySelectorAll("button[data-sf]").forEach(b => {
+      b.addEventListener("click", () => {
+        schedFilter = b.getAttribute("data-sf") || "";
+        try { localStorage.setItem("rf_sched_filter", schedFilter); } catch (e) {}
+        renderSchedFilters();
+        renderSchedDayTable();
+        renderSchedTable();
+        updateSchedSummary();
+      });
+    });
+  };
+  const updateSchedSummary = () => {
+    if (!schedSummary) return;
+    if (!schedFilter || (schedTblWrap && schedTblWrap.style.display === "none")) {
+      schedSummary.style.display = "none";
+      return;
+    }
+    const row = SCHED_2027_01.rows.find(r => r[0] === schedFilter);
+    if (!row) { schedSummary.style.display = "none"; return; }
+    const cnt = { A: 0, D: 0, C: 0, B: 0, WO: 0 };
+    row[1].split(",").forEach(v => { if (cnt[v] !== undefined) cnt[v]++; });
+    const parts = [];
+    if (cnt.A) parts.push(`<span style="color:#38BDF8;">A ${cnt.A}</span>`);
+    if (cnt.D) parts.push(`<span style="color:#C084FC;">D ${cnt.D}</span>`);
+    if (cnt.C) parts.push(`<span style="color:#34D399;">C ${cnt.C}</span>`);
+    if (cnt.B) parts.push(`<span style="color:#FBBF24;">B ${cnt.B}</span>`);
+    if (cnt.WO) parts.push(`<span style="color:#F87171;">휴무 ${cnt.WO}</span>`);
+    schedSummary.innerHTML = `<span style="color:#FFE048;">${schedFilter}</span> · ${parts.join(' · ')}`;
+    schedSummary.style.display = "block";
+  };
   const setSchedZoom = (on) => {
     schedZoomed = on;
     const img = document.getElementById("sched-img");
@@ -3076,12 +3124,15 @@ setInterval(() => {
   const setSchedView = (mode) => {
     if (schedDayWrap) schedDayWrap.style.display = mode === "day" ? "block" : "none";
     if (schedTblWrap) schedTblWrap.style.display = mode === "ind" ? "block" : "none";
+    if (schedFilterBar) schedFilterBar.style.display = mode === "ind" ? "flex" : "none";
     if (schedLegend) schedLegend.style.display = mode === "img" ? "none" : "flex";
     if (schedImgWrap) schedImgWrap.style.display = mode === "img" ? "block" : "none";
     if (schedZoom) schedZoom.style.display = mode === "img" ? "inline-block" : "none";
     styleTab(schedTabDay, mode === "day");
     styleTab(schedTabInd, mode === "ind");
     styleTab(schedTabImg, mode === "img");
+    if (mode === "ind") { renderSchedFilters(); renderSchedTable(); }
+    updateSchedSummary();
     if (mode === "img") {
       const img = document.getElementById("sched-img");
       if (img) img.src = "schedule-latest.jpg?t=" + Date.now();
@@ -3092,8 +3143,7 @@ setInterval(() => {
     if (!schedDayTbl) return;
     const k = new Date(Date.now() + 9 * 3600 * 1000);
     const todayDay = (k.getUTCFullYear() === SCHED_2027_01.year && (k.getUTCMonth() + 1) === SCHED_2027_01.month) ? k.getUTCDate() : -1;
-    let me = "";
-    try { me = localStorage.getItem("rf_my_drv") || ""; } catch (e) {}
+    const me = getSchedMe();
     const groups = [
       { key: "A", label: "A", sub: "05~14", fg: "#38BDF8", bg: "rgba(56,189,248,0.12)" },
       { key: "D", label: "D", sub: "12~22", fg: "#C084FC", bg: "rgba(192,132,252,0.13)" },
@@ -3137,8 +3187,8 @@ setInterval(() => {
     if (!schedTbl) return;
     const k = new Date(Date.now() + 9 * 3600 * 1000);
     const todayDay = (k.getUTCFullYear() === SCHED_2027_01.year && (k.getUTCMonth() + 1) === SCHED_2027_01.month) ? k.getUTCDate() : -1;
-    let me = "";
-    try { me = localStorage.getItem("rf_my_drv") || ""; } catch (e) {}
+    const me = getSchedMe();
+    const viewRows = schedFilter ? SCHED_2027_01.rows.filter(r => r[0] === schedFilter) : SCHED_2027_01.rows;
     const colBg = { A: "rgba(56,189,248,0.14)", B: "rgba(251,191,36,0.14)", C: "rgba(52,211,153,0.14)", D: "rgba(192,132,252,0.16)", WO: "rgba(248,113,113,0.16)" };
     const colFg = { A: "#38BDF8", B: "#FBBF24", C: "#34D399", D: "#C084FC", WO: "#F87171" };
     let h = `<thead><tr><th style="position:sticky;left:0;top:0;z-index:4;background:#1F2733;color:#F8FAFC;padding:7px 9px;min-width:60px;border-bottom:1.5px solid #3A4659;border-right:2px solid #475569;font-weight:900;text-align:center;">이름</th>`;
@@ -3149,7 +3199,7 @@ setInterval(() => {
       h += `<th data-sday="${d}" style="position:sticky;top:0;z-index:2;background:${isT ? '#3A3008' : '#1A212C'};color:${isT ? '#FFE048' : '#E2E8F0'};padding:5px 4px;min-width:34px;border-bottom:1.5px solid #3A4659;border-right:1px solid #232B36;text-align:center;${isT ? 'box-shadow:inset 0 -2px 0 #FBBF24;' : ''}"><div style="font-size:12.5px;font-weight:900;">${d}</div><div style="font-size:10px;color:${isT ? '#FDE68A' : dwCol};font-weight:800;margin-top:1px;">${dw}</div></th>`;
     }
     h += `</tr></thead><tbody>`;
-    SCHED_2027_01.rows.forEach(([name, str]) => {
+    viewRows.forEach(([name, str]) => {
       const isMe = me && name === me;
       const cells = str.split(",");
       const rowBg = isMe ? "#242111" : "#0E1116";
