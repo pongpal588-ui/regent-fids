@@ -1443,7 +1443,7 @@ function render() {
       const st = info ? (info.status || "예정") : "예정";
       return `<div style="min-height:${flns.length > 1 ? 34 : 0}px;display:flex;align-items:center;justify-content:center;"><span class="st ${badgeClass(st)}">${fidsLabel(st)}</span></div>`;
     }).join("");
-    return `<tr${dim}>
+    return `<tr data-item-id="${it.id}" data-item-kind="${it.kind}"${dim}>
       <td>${flnLines}</td>
       <td><div class="tm">${it.time}</div><div class="num">${it.id}번</div></td>
       <td style="text-align:center;">${drvPill(it.name)}<div class="pax">${it.pax}명</div></td>
@@ -1631,7 +1631,7 @@ function render() {
         if (diffSoon >= -1 && diffSoon <= 5) soonCls = ` class="soon-arr"`;
       }
     }
-    return `<tr${cp ? dim : soonCls}>
+    return `<tr data-item-id="${it.id}" data-item-kind="${it.kind}"${cp ? dim : soonCls}>
       <td><div class="fln"><span class="seq">${pickSeqMap[it.id] || (idx + 1)}</span>${airBadge(fln)}${fln}</div><div class="rt rt-seq">${rtHtml}</div></td>
       <td>${pickCellHtml}</td>
       <td style="text-align:center;">${drvPill(it.name)}<div class="pax">${it.pax}명</div></td>
@@ -2554,6 +2554,8 @@ async function admPushDispatch(doc, commitMsg) {
 
   const isAdm = () => {
     try {
+      if (new URLSearchParams(location.search).get("admin") === "1") return true;
+      if (localStorage.getItem("rf_adm_show") === "1") return true;
       const b = document.getElementById("t-admin");
       return Boolean(b && b.style.display !== "none" && getComputedStyle(b).display !== "none");
     } catch (e) { return false; }
@@ -2634,15 +2636,16 @@ async function admPushDispatch(doc, commitMsg) {
   ["b-dep", "b-arr"].forEach(id => {
     const tb = document.getElementById(id);
     if (!tb) return;
-    tb.addEventListener("click", (ev) => {
+    const handler = (ev) => {
       if (!isAdm()) return;
-      const tr = ev.target && ev.target.closest ? ev.target.closest("tr") : null;
-      if (!tr) return;
-      const txt = tr.textContent || "";
-      const m = txt.match(/(\d+)\s*번/);
-      const found = m ? ITEMS.find(x => String(x.id) === m[1]) : null;
+      const el = ev.target && ev.target.closest ? ev.target.closest("tr[data-item-id]") : null;
+      if (!el) return;
+      const rid = el.getAttribute("data-item-id");
+      const rkind = el.getAttribute("data-item-kind");
+      const found = ITEMS.find(x => String(x.id) === String(rid) && (!rkind || x.kind === rkind)) || ITEMS.find(x => String(x.id) === String(rid));
       if (found) openFor(found);
-    });
+    };
+    tb.addEventListener("click", handler);
   });
 })();
 window.addEventListener("resize", render);
