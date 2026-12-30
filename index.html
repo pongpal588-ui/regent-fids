@@ -1895,6 +1895,16 @@ async function manualRefresh() {
 buildLegend();
 document.getElementById("t-dep").addEventListener("click", () => { mobileTab = "dep"; render(); });
 document.getElementById("t-arr").addEventListener("click", () => { mobileTab = "arr"; render(); });
+const brandIconBtn = document.getElementById("brand-icon");
+if (brandIconBtn) {
+  brandIconBtn.style.cursor = "pointer";
+  brandIconBtn.title = "누르면 호텔출발 ↔ 공항픽업 전환";
+  brandIconBtn.addEventListener("click", () => {
+    if (window.innerWidth >= 780) return;
+    mobileTab = mobileTab === "dep" ? "arr" : "dep";
+    render();
+  });
+}
 document.getElementById("t-past").addEventListener("click", () => { showPast = !showPast; render(); });
 document.getElementById("t-ref").addEventListener("click", () => manualRefresh());
 document.getElementById("t-fr24").addEventListener("click", () => {
