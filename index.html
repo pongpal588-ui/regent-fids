@@ -981,6 +981,7 @@ async function maybeAutoPromoteTomorrow(force = false) {
           autoPromotedTomorrowDay = tmr.ymd;
           dispatchSource = "scheduled-tomorrow";
           updateSub();
+          render();
           return true;
         }
       } catch (e) {}
@@ -2767,6 +2768,7 @@ window.addEventListener("resize", render);
   await fetchDispatch(false);
   if (apiAvailable) await fetchLive(false);
   else await fetchStatus(true);
+  await maybeAutoPromoteTomorrow(false);
 })();
 let lastVisFetchAt = 0;
 document.addEventListener("visibilitychange", () => {
