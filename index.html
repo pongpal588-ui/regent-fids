@@ -1740,11 +1740,6 @@ function render() {
         gate3Time = ex;
         extra = ``;
       }
-    } else if (r && dispSt === "비행중") {
-      const myM = toMin(est);
-      if (myM !== null && flyingEsts.some(o => o.fln !== fln && Math.abs(o.m - myM) <= 5)) {
-        extra = `<span class="sub-st">순서확인</span>`;
-      }
     } else if (r && dispSt === "지연" && (r.depDelay || 0) > 0) {
       extra = `<span class="sub-st">출발 +${r.depDelay}분</span>`;
     }
