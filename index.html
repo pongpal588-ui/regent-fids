@@ -1651,8 +1651,6 @@ function render() {
       // 착륙했거나 제주공항 15km 안쪽 접근 편만 합승 후보로 인정 (대기열 끼어들기 방지)
       if (!isNear) return;
       const gpsOffM = (f && f.gpsOff && f.gpsOffAt) ? toMin(f.gpsOffAt) : null;
-      // 보조 조건: GPS OFF 후 15분 이상 지난 편은 이미 하차 중일 가능성이 커서 합승 후보에서 제외
-      if (gpsOffM !== null && (nowM - gpsOffM) >= 15) return;
       const track = (!isLanded && f && typeof f.track === "number") ? f.track : null;
       allCands.push({ id: it.id, fln, arrM, pax: parseInt(it.pax, 10) || 0, airline: al, isLanded, track, gpsOffM });
     });
