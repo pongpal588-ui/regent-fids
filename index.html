@@ -3050,7 +3050,7 @@ setInterval(() => {
     setTimeout(() => { try { a.remove(); } catch (e) {} }, 200);
   }
   const style = document.createElement("style");
-  style.textContent = ".fln { cursor: pointer; } .fln:hover { text-decoration: underline; } @media (max-width: 899px) { .drv { cursor: pointer; } } @media (min-width: 900px) { header h1 { font-size: 26px !important; letter-spacing: 0.6px !important; } .brand { gap: 10px !important; align-items: center !important; } .brand-icon { transform: scale(1.32); transform-origin: left center; margin-right: 42px !important; flex-shrink: 0; } .clock { font-size: 26px !important; line-height: 1 !important; } #sub { font-size: 17px !important; font-weight: 800 !important; color: #E2E8F0 !important; letter-spacing: 0.25px; margin-top: 0 !important; } }";
+  style.textContent = ".fln { cursor: pointer; } .fln:hover { text-decoration: underline; } @media (max-width: 899px) { .drv { cursor: pointer; } } @media (min-width: 900px) { header h1 { font-size: 30px !important; letter-spacing: 0.6px !important; } header h1 img { height: 28px !important; } .brand { gap: 10px !important; align-items: center !important; } .brand-icon { transform: scale(1.32); transform-origin: left center; margin-right: 42px !important; flex-shrink: 0; } .clock { font-size: 20px !important; font-weight: 800 !important; line-height: 1 !important; } #sub { font-size: 20px !important; font-weight: 800 !important; line-height: 1 !important; color: #E2E8F0 !important; letter-spacing: 0.25px; margin-top: 0 !important; } }";
   document.head.appendChild(style);
   document.addEventListener("click", (ev) => {
     if (ev.target && ev.target.closest && ev.target.closest("a, button, input, select, textarea, #adm-modal, #dep-alert-modal, #row-edit-modal")) return;
