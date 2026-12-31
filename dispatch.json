@@ -624,10 +624,20 @@
       "time": "20:25",
       "kind": "pickup",
       "flight": "KE1185",
-      "pax": 8,
+      "pax": 4,
       "driver": "",
       "name": "김남성",
-      "note": ""
+      "note": "변경"
+    },
+    {
+      "id": "57-2",
+      "time": "20:35",
+      "kind": "pickup",
+      "flight": "KE1193",
+      "pax": 4,
+      "driver": "",
+      "name": "변경",
+      "note": "변경"
     },
     {
       "id": "58",
