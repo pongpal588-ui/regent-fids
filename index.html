@@ -2499,19 +2499,30 @@ async function admPushDispatch(doc, commitMsg) {
           "김태균": ["#FFE048", "#1A1400"], "김정길": ["#7030A0", "#FFFFFF"], "택시": ["#FFE048", "#1A1400"]
         };
         admPendingDoc = { day: useDay, label, updatedAt: new Date().toISOString(), drvColor: Object.assign({}, ADM_DEF_COLORS, DRV_COLOR, xColors), items };
-        const isFutureDay = useDay > DISPATCH_DAY;
+        const kstToday = nowKstDay();
         const isPastDay = useDay < DISPATCH_DAY;
         const isToday = useDay === DISPATCH_DAY;
+        const isPromoteToday = useDay > DISPATCH_DAY && useDay <= kstToday;
+        const isFutureDay = useDay > kstToday;
+        const canPublish = isPromoteToday || isFutureDay;
         const warnHtml = isPastDay
           ? `<div style="margin-top:6px;padding:7px 9px;border-radius:8px;background:#3B1219;border:1px solid #F87171;color:#FCA5A5;font-size:11.5px;line-height:1.4;">🔒 <b>자동 잠금!</b> 지난 날짜(<b>${label}</b>)는 오늘(<b>${DISPATCH_LABEL}</b>) 배차표에 덮어쓸 수 없어요.</div>`
           : isToday
           ? `<div style="margin-top:6px;padding:7px 9px;border-radius:8px;background:#3B1219;border:1px solid #F87171;color:#FCA5A5;font-size:11.5px;line-height:1.4;">🔒 <b>당일 차단!</b> 사고 방지를 위해 오늘(<b>${label}</b>) 엑셀 전체 덮어쓰기는 막아 뒀어요. 당일 수정은 아래 <b>글자·음성</b>으로 해 주세요.</div>`
+          : isPromoteToday
+          ? `<div style="margin-top:6px;padding:7px 9px;border-radius:8px;background:#052E1F;border:1px solid #10B981;color:#A7F3D0;font-size:11.5px;line-height:1.4;">🚀 <b>오늘 새 배차 오픈!</b> 현재 화면(<b>${DISPATCH_LABEL}</b>)에서 <b>${label}</b> 배차표로 <b>바로 라이브 반영</b>돼요.</div>`
           : `<div style="margin-top:6px;padding:7px 9px;border-radius:8px;background:#0F2942;border:1px solid #38BDF8;color:#BAE6FD;font-size:11.5px;line-height:1.4;">📅 <b>예약 업로드!</b> 오늘(<b>${DISPATCH_LABEL}</b>) 배차표는 건드리지 않고 <b>${label}</b> 예약 파일로 따로 저장돼요.</div>`;
         document.getElementById("adm-prev-txt").innerHTML = `📊 <b>엑셀 판독 완료 · ${label}</b><br/>총 <b>${items.length}건</b> (출발 ${sendC} · 픽업 ${pickC} · 총 <b>${paxC}명</b>)<br/><span style="font-size:11.5px;color:#94A3B8;">첫 편: ${items[0].time} ${items[0].flight} (${items[0].name}) · 막 편: ${items[items.length-1].time} ${items[items.length-1].flight} (${items[items.length-1].name})</span>${warnHtml}`;
         const pubBtn = document.getElementById("adm-publish-btn");
         if (pubBtn) {
-          pubBtn.disabled = !isFutureDay;
-          if (isFutureDay) {
+          pubBtn.disabled = !canPublish;
+          if (isPromoteToday) {
+            pubBtn.textContent = `🚀 ${label} 배차표 바로 라이브 반영`;
+            pubBtn.style.background = "#10B981";
+            pubBtn.style.color = "#052E1F";
+            pubBtn.style.opacity = "1";
+            pubBtn.style.cursor = "pointer";
+          } else if (isFutureDay) {
             pubBtn.textContent = `📅 ${label} 예약 파일로 저장 (오늘 표 유지)`;
             pubBtn.style.background = "#3B82F6";
             pubBtn.style.color = "#EFF6FF";
@@ -2802,10 +2813,21 @@ async function admPushDispatch(doc, commitMsg) {
       admPendingDoc = { day: useDay, label, updatedAt: new Date().toISOString(), drvColor: Object.assign({}, ADM_DEF_COLORS, DRV_COLOR), items };
       document.getElementById("adm-prev-txt").innerHTML = `📅 <b>${label}</b> · 총 <b>${items.length}건</b> (출발 ${sendC} · 픽업 ${pickC} · 총 <b>${paxC}명</b>)<br/><span style="font-size:11.5px;color:#94A3B8;">첫 편: ${items[0].time} ${items[0].flight} (${items[0].name}) · 막 편: ${items[items.length-1].time} ${items[items.length-1].flight} (${items[items.length-1].name})</span>`;
       const pubBtn = document.getElementById("adm-publish-btn");
+      const kstToday2 = nowKstDay();
+      const canPromote2 = useDay > DISPATCH_DAY && useDay <= kstToday2;
+      const isFuture2 = useDay > kstToday2;
       if (pubBtn) {
-        if (useDay > DISPATCH_DAY) {
+        if (canPromote2) {
           pubBtn.disabled = false;
           pubBtn.style.opacity = "1";
+          pubBtn.style.background = "#10B981";
+          pubBtn.style.color = "#052E1F";
+          pubBtn.textContent = `🚀 ${label} 배차표 바로 라이브 반영`;
+        } else if (isFuture2) {
+          pubBtn.disabled = false;
+          pubBtn.style.opacity = "1";
+          pubBtn.style.background = "#3B82F6";
+          pubBtn.style.color = "#EFF6FF";
           pubBtn.textContent = "📅 예약 파일로 저장 (오늘 표 유지)";
         } else {
           pubBtn.disabled = true;
@@ -2814,7 +2836,7 @@ async function admPushDispatch(doc, commitMsg) {
         }
       }
       document.getElementById("adm-prev-box").style.display = "block";
-      admSetMsg(useDay > DISPATCH_DAY ? "미래 날짜 확인 완료! 아래 버튼으로 예약 저장하세요." : (useDay === DISPATCH_DAY ? "🔒 당일 엑셀 전체 덮어쓰기는 차단돼 있어요. 아래 글자·음성 변경을 써 주세요." : "🔒 지난 날짜 엑셀은 올릴 수 없어요."), useDay > DISPATCH_DAY);
+      admSetMsg(canPromote2 ? "오늘 새 배차 확인 완료! 아래 버튼으로 바로 라이브 반영하세요." : (isFuture2 ? "미래 날짜 확인 완료! 아래 버튼으로 예약 저장하세요." : (useDay === DISPATCH_DAY ? "🔒 당일 엑셀 전체 덮어쓰기는 차단돼 있어요. 아래 글자·음성 변경을 써 주세요." : "🔒 지난 날짜 엑셀은 올릴 수 없어요.")), canPromote2 || isFuture2);
     } catch (e) {
       admSetMsg("읽기 오류: " + (e && e.message ? e.message : e));
     }
@@ -2837,6 +2859,14 @@ async function admPushDispatch(doc, commitMsg) {
       return;
     }
     if (admPendingDoc.day > DISPATCH_DAY) {
+      const kstTodayNow = nowKstDay();
+      if (admPendingDoc.day <= kstTodayNow) {
+        if (await admPushDispatch(admPendingDoc, `Promote today dispatch ${admPendingDoc.day} (${admPendingDoc.items.length} items)`)) {
+          document.getElementById("adm-prev-box").style.display = "none";
+          admPendingDoc = null;
+        }
+        return;
+      }
       if (await admPushScheduled(admPendingDoc, `Schedule dispatch ${admPendingDoc.day} (${admPendingDoc.items.length} items)`)) {
         document.getElementById("adm-prev-box").style.display = "none";
         admPendingDoc = null;
