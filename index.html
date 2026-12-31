@@ -2761,16 +2761,16 @@ async function admPushDispatch(doc, commitMsg) {
       admSetMsg(`🔒 지난 날짜(${admPendingDoc.label})는 오늘(${DISPATCH_LABEL}) 배차에 덮어쓸 수 없어요!`, false);
       return;
     }
+    if (admPendingDoc.day === DISPATCH_DAY) {
+      admSetMsg(`🔒 당일(${admPendingDoc.label}) 엑셀 전체 덮어쓰기는 사고 방지를 위해 차단돼 있어요! 당일 수정은 아래 추가·변경·취소를 이용해 주세요.`, false);
+      return;
+    }
     if (admPendingDoc.day > DISPATCH_DAY) {
       if (await admPushScheduled(admPendingDoc, `Schedule dispatch ${admPendingDoc.day} (${admPendingDoc.items.length} items)`)) {
         document.getElementById("adm-prev-box").style.display = "none";
         admPendingDoc = null;
       }
       return;
-    }
-    if (await admPushDispatch(admPendingDoc, `Admin upload ${admPendingDoc.day} (${admPendingDoc.items.length} items)`)) {
-      document.getElementById("adm-prev-box").style.display = "none";
-      admPendingDoc = null;
     }
   };
 })();
