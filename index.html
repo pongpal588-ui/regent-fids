@@ -613,9 +613,9 @@ thead th { position: sticky; top: 0; z-index: 25; background: #181E27; box-shado
     </div>
   </div>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;">
-    <div style="display:flex;align-items:center;gap:6px;min-width:0;flex-shrink:1;">
-      <div class="sub" id="sub" style="flex-shrink:0;white-space:nowrap;margin:0;font-size:clamp(15px,3.9vw,20px);font-weight:800;line-height:1;color:#CBD5E1;text-align:left;">배차표 불러오는 중…</div>
-      <div class="clock" id="clk" style="flex-shrink:0;font-size:clamp(15px,3.9vw,20px);font-weight:800;line-height:1;letter-spacing:-0.2px;text-align:left;">--:--:--</div>
+    <div style="display:flex;align-items:center;gap:4px;min-width:0;flex-shrink:1;">
+      <div class="sub" id="sub" style="flex-shrink:0;white-space:nowrap;margin:0;font-size:clamp(14px,3.6vw,18.5px);font-weight:800;line-height:1;letter-spacing:-0.4px;color:#CBD5E1;text-align:left;">배차표 불러오는 중…</div>
+      <div class="clock" id="clk" style="flex-shrink:0;font-size:clamp(14px,3.6vw,18.5px);font-weight:800;line-height:1;letter-spacing:-0.5px;text-align:left;">--:--:--</div>
       <div class="sync" id="sync" title="자동 동기화 상태" style="margin:0;flex-shrink:0;"><span class="sync-dot"></span><span id="sync-txt">대기</span></div>
     </div>
     <div style="display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-shrink:0;">
@@ -3124,7 +3124,7 @@ setInterval(() => {
     setTimeout(() => { try { a.remove(); } catch (e) {} }, 200);
   }
   const style = document.createElement("style");
-  style.textContent = ".fln { cursor: pointer; } .fln:hover { text-decoration: underline; } @media (max-width: 899px) { .drv { cursor: pointer; } } @media (min-width: 900px) { header h1 { font-size: 32px !important; letter-spacing: 0.6px !important; padding: 8px 16px !important; } header h1 img { height: 31px !important; } .brand { gap: 10px !important; align-items: center !important; } .brand-icon { transform: scale(1.32); transform-origin: left center; margin-right: 42px !important; flex-shrink: 0; } .clock { font-size: 25px !important; font-weight: 800 !important; line-height: 1 !important; } #sub { font-size: 25px !important; font-weight: 800 !important; line-height: 1 !important; color: #E2E8F0 !important; letter-spacing: 0.25px; margin-top: 0 !important; } }";
+  style.textContent = ".fln { cursor: pointer; } .fln:hover { text-decoration: underline; } @media (max-width: 899px) { .drv { cursor: pointer; } } @media (min-width: 900px) { header h1 { font-size: 32px !important; letter-spacing: 0.6px !important; padding: 8px 16px !important; } header h1 img { height: 31px !important; } .brand { gap: 10px !important; align-items: center !important; } .brand-icon { transform: scale(1.32); transform-origin: left center; margin-right: 42px !important; flex-shrink: 0; } .clock { font-size: 23px !important; font-weight: 800 !important; line-height: 1 !important; letter-spacing: -0.4px !important; } #sub { font-size: 23px !important; font-weight: 800 !important; line-height: 1 !important; color: #E2E8F0 !important; letter-spacing: -0.3px; margin-top: 0 !important; } }";
   document.head.appendChild(style);
   document.addEventListener("click", (ev) => {
     if (ev.target && ev.target.closest && ev.target.closest("a, button, input, select, textarea, #adm-modal, #dep-alert-modal, #row-edit-modal")) return;
