@@ -1675,6 +1675,9 @@ function render() {
       if ((b.arrM - a.arrM) > 7) continue;
       // 보조 조건: 두 편 다 GPS OFF 시각이 있으면 실제 GPS OFF 간격도 7분 이내일 때만 추천
       if (a.gpsOffM !== null && b.gpsOffM !== null && Math.abs(b.gpsOffM - a.gpsOffM) > 7) continue;
+      // 한쪽만 GPS OFF 된 뒤 8분 이상 지났는데도 상대가 아직 미신호면 8분+ 초과 확정으로 즉시 해제
+      if (a.gpsOffM !== null && b.gpsOffM === null && (nowM - a.gpsOffM) >= 8) continue;
+      if (b.gpsOffM !== null && a.gpsOffM === null && (nowM - b.gpsOffM) >= 8) continue;
       const tot = a.pax + b.pax;
       if (tot > 14) continue;
       if (a.track !== null && b.track !== null && angDiff(a.track, b.track) > 45) continue;
