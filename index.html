@@ -863,9 +863,13 @@ thead th { position: sticky; top: 0; z-index: 25; background: #181E27; box-shado
     <input id="adm-xlsx" type="file" accept=".xlsx,.xlsm" style="display:none;" />
     <input id="adm-photos" type="file" accept="image/*" multiple style="display:none;" />
 
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-      <button id="adm-xlsx-btn" type="button" style="padding:13px 8px;border-radius:10px;border:1px solid #166534;background:#0F291E;color:#34D399;font-size:13.5px;font-weight:900;cursor:pointer;">📊 엑셀(.xlsx)<br/><span style="font-size:11px;font-weight:700;color:#86EFAC;">전체 배차표 1초 컷</span></button>
-      <button id="adm-photo-btn" type="button" style="padding:13px 8px;border-radius:10px;border:1px solid #3A4659;background:#1A222E;color:#E2E8F0;font-size:13.5px;font-weight:900;cursor:pointer;">📷 사진 고르기<br/><span id="adm-photo-cnt" style="font-size:11px;font-weight:700;color:#94A3B8;">당일 변경·표 캡처</span></button>
+    <div style="margin-bottom:12px;">
+      <button id="adm-xlsx-btn" type="button" style="width:100%;padding:16px 12px;border-radius:12px;border:1.5px solid #166534;background:#0F291E;color:#34D399;font-size:15px;font-weight:900;cursor:pointer;line-height:1.35;">📊 엑셀(.xlsx) 업로드<br/><span style="font-size:11.5px;font-weight:700;color:#86EFAC;">내일·미래 날짜 예약용 · 당일/지난 날짜 자동 차단</span></button>
+    </div>
+
+    <div style="font-size:11.5px;font-weight:800;color:#94A3B8;margin:4px 0 6px;display:flex;align-items:center;justify-content:space-between;">
+      <span>✏️ 당일 배차 변경·추가·취소</span>
+      <button id="adm-photo-btn" type="button" style="padding:4px 10px;border-radius:7px;border:1px solid #3A4659;background:#1A222E;color:#CBD5E1;font-size:11px;font-weight:800;cursor:pointer;">📷 <span id="adm-photo-cnt">사진 첨부</span></button>
     </div>
 
     <div style="display:flex;gap:6px;margin-bottom:8px;align-items:stretch;">
@@ -2461,31 +2465,36 @@ async function admPushDispatch(doc, commitMsg) {
           "김태균": ["#FFE048", "#1A1400"], "김정길": ["#7030A0", "#FFFFFF"], "택시": ["#FFE048", "#1A1400"]
         };
         admPendingDoc = { day: useDay, label, updatedAt: new Date().toISOString(), drvColor: Object.assign({}, ADM_DEF_COLORS, DRV_COLOR, xColors), items };
-        const isOtherDay = useDay !== DISPATCH_DAY;
-        const warnHtml = isOtherDay
-          ? `<div style="margin-top:6px;padding:7px 9px;border-radius:8px;background:#3B1219;border:1px solid #F87171;color:#FCA5A5;font-size:11.5px;line-height:1.4;">🔒 <b>자동 잠금!</b> 지금 운영 중인 <b>${DISPATCH_LABEL}</b> 배차표와 날짜가 달라서(<b>${label}</b>) <b>덮어쓸 수 없어요.</b></div>`
-          : "";
-        document.getElementById("adm-prev-txt").innerHTML = `📊 <b>엑셀 판독 완료 · ${label}</b><br/>총 <b>${items.length}건</b> (출발 ${sendC} · 픽업 ${pickC} · 총 <b>${paxC}명</b>)<br/><span style="font-size:11.5px;color:#94A3B8;">첫 편: ${items[0].time} ${items[0].flight} (${items[0].name}) · 막 편: ${items[items.length-1].time} ${items[items.length-1].flight} (${items[items.length-1].name})</span>${warnHtml}`;
-        const pubBtn = document.getElementById("adm-publish-btn");
         const isFutureDay = useDay > DISPATCH_DAY;
         const isPastDay = useDay < DISPATCH_DAY;
+        const isToday = useDay === DISPATCH_DAY;
+        const warnHtml = isPastDay
+          ? `<div style="margin-top:6px;padding:7px 9px;border-radius:8px;background:#3B1219;border:1px solid #F87171;color:#FCA5A5;font-size:11.5px;line-height:1.4;">🔒 <b>자동 잠금!</b> 지난 날짜(<b>${label}</b>)는 오늘(<b>${DISPATCH_LABEL}</b>) 배차표에 덮어쓸 수 없어요.</div>`
+          : isToday
+          ? `<div style="margin-top:6px;padding:7px 9px;border-radius:8px;background:#3B1219;border:1px solid #F87171;color:#FCA5A5;font-size:11.5px;line-height:1.4;">🔒 <b>당일 차단!</b> 사고 방지를 위해 오늘(<b>${label}</b>) 엑셀 전체 덮어쓰기는 막아 뒀어요. 당일 수정은 아래 <b>글자·음성</b>으로 해 주세요.</div>`
+          : `<div style="margin-top:6px;padding:7px 9px;border-radius:8px;background:#0F2942;border:1px solid #38BDF8;color:#BAE6FD;font-size:11.5px;line-height:1.4;">📅 <b>예약 업로드!</b> 오늘(<b>${DISPATCH_LABEL}</b>) 배차표는 건드리지 않고 <b>${label}</b> 예약 파일로 따로 저장돼요.</div>`;
+        document.getElementById("adm-prev-txt").innerHTML = `📊 <b>엑셀 판독 완료 · ${label}</b><br/>총 <b>${items.length}건</b> (출발 ${sendC} · 픽업 ${pickC} · 총 <b>${paxC}명</b>)<br/><span style="font-size:11.5px;color:#94A3B8;">첫 편: ${items[0].time} ${items[0].flight} (${items[0].name}) · 막 편: ${items[items.length-1].time} ${items[items.length-1].flight} (${items[items.length-1].name})</span>${warnHtml}`;
+        const pubBtn = document.getElementById("adm-publish-btn");
         if (pubBtn) {
-          pubBtn.disabled = isPastDay;
+          pubBtn.disabled = !isFutureDay;
           if (isFutureDay) {
-            pubBtn.textContent = `📅 ${label} 예약 저장 (자정 자동 오픈!)`;
+            pubBtn.textContent = `📅 ${label} 예약 파일로 저장 (오늘 표 유지)`;
             pubBtn.style.background = "#3B82F6";
             pubBtn.style.color = "#EFF6FF";
+            pubBtn.style.opacity = "1";
             pubBtn.style.cursor = "pointer";
-          } else if (isPastDay) {
+          } else if (isToday) {
+            pubBtn.textContent = `🔒 당일(${label}) 엑셀 덮어쓰기 차단됨`;
+            pubBtn.style.background = "#334155";
+            pubBtn.style.color = "#94A3B8";
+            pubBtn.style.opacity = "0.7";
+            pubBtn.style.cursor = "not-allowed";
+          } else {
             pubBtn.textContent = `🔒 지난 날짜(${label}) 반영 차단됨`;
             pubBtn.style.background = "#334155";
             pubBtn.style.color = "#94A3B8";
+            pubBtn.style.opacity = "0.7";
             pubBtn.style.cursor = "not-allowed";
-          } else {
-            pubBtn.textContent = "✅ 전 기기에 바로 반영";
-            pubBtn.style.background = "#10B981";
-            pubBtn.style.color = "#062319";
-            pubBtn.style.cursor = "pointer";
           }
         }
         document.getElementById("adm-prev-box").style.display = "block";
@@ -2721,8 +2730,17 @@ async function admPushDispatch(doc, commitMsg) {
             }
           }
         });
-        admPendingDoc = { day: DISPATCH_DAY, label: DISPATCH_LABEL, updatedAt: new Date().toISOString(), drvColor: Object.assign({}, ADM_DEF_COLORS, DRV_COLOR), items: nextItems };
+        admPendingDoc = { isPatch: true, day: DISPATCH_DAY, label: DISPATCH_LABEL, updatedAt: new Date().toISOString(), drvColor: Object.assign({}, ADM_DEF_COLORS, DRV_COLOR), items: nextItems };
         document.getElementById("adm-prev-txt").innerHTML = `🔧 <b>변경·추가 ${summary.length}건</b> 감지 (총 ${nextItems.length}건)<br/><span style="font-size:11.5px;color:#94A3B8;">${summary.join(" · ")}</span>`;
+        const pubBtnChg = document.getElementById("adm-publish-btn");
+        if (pubBtnChg) {
+          pubBtnChg.disabled = false;
+          pubBtnChg.style.opacity = "1";
+          pubBtnChg.style.background = "#10B981";
+          pubBtnChg.style.color = "#062319";
+          pubBtnChg.style.cursor = "pointer";
+          pubBtnChg.textContent = "✅ 당일 변경 전 기기에 반영";
+        }
         document.getElementById("adm-prev-box").style.display = "block";
         admSetMsg("확인 후 아래 초록 버튼만 누르면 끝!", true);
         return;
@@ -2749,8 +2767,20 @@ async function admPushDispatch(doc, commitMsg) {
       const label = `${useDay.slice(2,4)}.${useDay.slice(4,6)}.${useDay.slice(6,8)}`;
       admPendingDoc = { day: useDay, label, updatedAt: new Date().toISOString(), drvColor: Object.assign({}, ADM_DEF_COLORS, DRV_COLOR), items };
       document.getElementById("adm-prev-txt").innerHTML = `📅 <b>${label}</b> · 총 <b>${items.length}건</b> (출발 ${sendC} · 픽업 ${pickC} · 총 <b>${paxC}명</b>)<br/><span style="font-size:11.5px;color:#94A3B8;">첫 편: ${items[0].time} ${items[0].flight} (${items[0].name}) · 막 편: ${items[items.length-1].time} ${items[items.length-1].flight} (${items[items.length-1].name})</span>`;
+      const pubBtn = document.getElementById("adm-publish-btn");
+      if (pubBtn) {
+        if (useDay > DISPATCH_DAY) {
+          pubBtn.disabled = false;
+          pubBtn.style.opacity = "1";
+          pubBtn.textContent = "📅 예약 파일로 저장 (오늘 표 유지)";
+        } else {
+          pubBtn.disabled = true;
+          pubBtn.style.opacity = "0.45";
+          pubBtn.textContent = useDay === DISPATCH_DAY ? "🔒 당일 덮어쓰기 차단됨" : "🔒 지난 날짜 업로드 차단됨";
+        }
+      }
       document.getElementById("adm-prev-box").style.display = "block";
-      admSetMsg("확인 후 아래 초록 버튼만 누르면 끝!", true);
+      admSetMsg(useDay > DISPATCH_DAY ? "미래 날짜 확인 완료! 아래 버튼으로 예약 저장하세요." : (useDay === DISPATCH_DAY ? "🔒 당일 엑셀 전체 덮어쓰기는 차단돼 있어요. 아래 글자·음성 변경을 써 주세요." : "🔒 지난 날짜 엑셀은 올릴 수 없어요."), useDay > DISPATCH_DAY);
     } catch (e) {
       admSetMsg("읽기 오류: " + (e && e.message ? e.message : e));
     }
@@ -2762,7 +2792,14 @@ async function admPushDispatch(doc, commitMsg) {
       return;
     }
     if (admPendingDoc.day === DISPATCH_DAY) {
-      admSetMsg(`🔒 당일(${admPendingDoc.label}) 엑셀 전체 덮어쓰기는 사고 방지를 위해 차단돼 있어요! 당일 수정은 아래 추가·변경·취소를 이용해 주세요.`, false);
+      if (admPendingDoc.isPatch) {
+        if (await admPushDispatch(admPendingDoc, `Admin patch ${admPendingDoc.day} (${admPendingDoc.items.length} items)`)) {
+          document.getElementById("adm-prev-box").style.display = "none";
+          admPendingDoc = null;
+        }
+        return;
+      }
+      admSetMsg(`🔒 당일(${admPendingDoc.label}) 엑셀 전체 덮어쓰기는 사고 방지를 위해 차단돼 있어요! 당일 수정은 아래 글자·음성을 이용해 주세요.`, false);
       return;
     }
     if (admPendingDoc.day > DISPATCH_DAY) {
