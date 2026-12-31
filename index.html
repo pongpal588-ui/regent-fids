@@ -1756,6 +1756,8 @@ function render() {
       } else {
         extra = `<span class="sub-st" style="color:#FDE047;font-weight:700;display:block;">출발지 GPS ON${f.gspeed > 0 ? ` · ${f.gspeed}kt` : ""}</span>` + extra;
       }
+    } else if (dispSt === "비행중") {
+      extra = `<span class="sub-st" style="color:#94A3B8;font-weight:700;display:block;">레이더 대기</span>` + extra;
     }
     const estStyle = (r && est && r.arrStd && est !== r.arrStd) ? ` style="color:var(--amber);font-weight:700;"` : "";
     let timeLbl = "";
