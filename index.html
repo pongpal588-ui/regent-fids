@@ -1789,7 +1789,9 @@ function render() {
     let gpsOffHtml = "";
     if (f) {
       if (f.goAround) {
-        const gaLbl = f.goAroundAt ? `🔄 복행 ${f.goAroundAt}` : "🔄 복행";
+        const cnt = Number(f.goAroundCount) || 1;
+        const cntStr = cnt >= 2 ? ` ${cnt}회` : "";
+        const gaLbl = f.goAroundAt ? `🔄 복행${cntStr} · ${f.goAroundAt}` : `🔄 복행${cntStr}`;
         extra = `<span class="go-around-pill">${gaLbl}</span><br>` + extra;
       }
       if (f.gpsOff) {
