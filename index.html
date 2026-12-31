@@ -1534,10 +1534,12 @@ function render() {
       const st = r ? (r.status || "") : "";
       const landed = Boolean((r && (st.includes("도착") || st.includes("착륙"))) || (f && (f.onJejuGround || f.gpsOff)));
       const flying = Boolean((f && f.alt > 0) || (r && (r.depStatus || "").includes("출발")));
+      const gpsOn = Boolean(f && !landed && !flying);
       const em = (f && f.eta ? toMin(f.eta) : null) ?? (r ? toMin(getEstArr(r)) : null) ?? toMin(it.time) ?? 9999;
       if (landed) return [0, em];
       if (flying) return [1, em];
-      return [2, em];
+      if (gpsOn) return [2, em];
+      return [3, em];
     };
     const [ta, ma] = rank(a), [tb, mb] = rank(b);
     return ta !== tb ? ta - tb : ma - mb;
