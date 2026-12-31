@@ -1593,11 +1593,13 @@ function render() {
       const st = info ? (info.status || "예정") : "예정";
       return `<div style="min-height:${flns.length > 1 ? 34 : 0}px;display:flex;align-items:center;justify-content:center;"><span class="st ${badgeClass(st)}">${fidsLabel(st)}</span></div>`;
     }).join("");
+    const safeNote = it.note ? String(it.note).trim().replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;") : "";
+    const noteBadgeHtml = safeNote ? `<div style="margin-top:3px;"><span style="display:inline-block;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:800;background:rgba(251,191,36,0.18);color:#FDE047;border:1px solid rgba(251,191,36,0.45);white-space:nowrap;">${safeNote}</span></div>` : "";
     return `<tr data-item-id="${it.id}" data-item-kind="${it.kind}"${soonDepCls}${dim}>
       <td>${flnLines}</td>
       <td><div class="tm">${it.time}</div><div class="num">${it.id}번</div></td>
       <td style="text-align:center;">${drvPill(it.name)}<div class="pax">${it.pax}명</div></td>
-      <td style="text-align:center;">${stLines}</td>
+      <td style="text-align:center;">${stLines}${noteBadgeHtml}</td>
     </tr>`;
   }).join("") : `<tr><td colspan="4" class="empty">남은 호텔출발 없음</td></tr>`;
 
