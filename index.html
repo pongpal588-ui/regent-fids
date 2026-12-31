@@ -1272,21 +1272,25 @@ async function fetchStatus(force = false) {
       return true;
     };
     // 1) Firebase Realtime DB (캐시 0초·한도 걱정 없음·~0.1초 수신!)
+    const fetchWithTimeout = (url, opts = {}, ms = 4000) => {
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(), ms);
+      return fetch(url, { ...opts, signal: ctrl.signal }).finally(() => clearTimeout(tid));
+    };
     try {
-      const fbRes = await fetch(`${FIREBASE_STATUS_URL}?t=${t}`, { cache: "no-store" });
+      const fbRes = await fetchWithTimeout(`${FIREBASE_STATUS_URL}?t=${t}`, { cache: "no-store" }, 4500);
       if (fbRes.ok) fbOk = takeBest(await fbRes.json());
     } catch (e) {}
-    // 2) Firebase 가 아직 비어있거나(PC 교체 전), 오래됐으면 GitHub api + Pages 병렬 조회
-    //    (강제 새로고침이거나 60초마다 확인해 교체 전에도 실시간성 유지)
-    if (!fbOk || force || (t - lastGhFallbackAt >= 60000)) {
+    // 2) Firebase 가 실패했을 때만 GitHub api + Pages 병렬 조회 (무한 대기 방지 timeout 4초)
+    if (!fbOk) {
       lastGhFallbackAt = t;
       const jobs = [];
       if (t >= ghApiCooldownUntil) {
         jobs.push(
-          fetch(`https://api.github.com/repos/pongpal588-ui/regent-fids/contents/status.json?ref=main&_=${t}`, {
+          fetchWithTimeout(`https://api.github.com/repos/pongpal588-ui/regent-fids/contents/status.json?ref=main&_=${t}`, {
             cache: "no-store",
             headers: { "Accept": "application/vnd.github.raw+json" }
-          }).then(async r => {
+          }, 4000).then(async r => {
             if (r.status === 403 || r.status === 429) { ghApiCooldownUntil = Date.now() + 300000; return; }
             if (r.ok) takeBest(await r.json());
           }).catch(() => {})
@@ -1294,7 +1298,7 @@ async function fetchStatus(force = false) {
       }
       if (!IS_LOCAL_HOST) {
         jobs.push(
-          fetch(`status.json?t=${t}`, { cache: "no-store" })
+          fetchWithTimeout(`status.json?t=${t}`, { cache: "no-store" }, 4000)
             .then(async r => { if (r.ok) takeBest(await r.json()); })
             .catch(() => {})
         );
