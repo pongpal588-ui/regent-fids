@@ -1198,7 +1198,7 @@ function updateSub() {
     el.textContent = dLbl;
     return;
   }
-  el.textContent = dispatchSource ? `${dLbl} · 자동 동기화` : `${dLbl} · 내장 배차표`;
+  el.textContent = dLbl;
 }
 async function fetchDispatch(force = false) {
   if (dispBusy) return false;
@@ -1272,16 +1272,16 @@ async function fetchStatus(force = false) {
       return true;
     };
     // 1) Firebase Realtime DB (캐시 0초·한도 걱정 없음·~0.1초 수신!)
-    const fetchWithTimeout = (url, opts = {}, ms = 4000) => {
+    const fetchWithTimeout = (url, opts = {}, ms = 10000) => {
       const ctrl = new AbortController();
       const tid = setTimeout(() => ctrl.abort(), ms);
       return fetch(url, { ...opts, signal: ctrl.signal }).finally(() => clearTimeout(tid));
     };
     try {
-      const fbRes = await fetchWithTimeout(`${FIREBASE_STATUS_URL}?t=${t}`, { cache: "no-store" }, 4500);
+      const fbRes = await fetchWithTimeout(`${FIREBASE_STATUS_URL}?t=${t}`, { cache: "no-store" }, 10000);
       if (fbRes.ok) fbOk = takeBest(await fbRes.json());
     } catch (e) {}
-    // 2) Firebase 가 실패했을 때만 GitHub api + Pages 병렬 조회 (무한 대기 방지 timeout 4초)
+    // 2) Firebase 가 실패했을 때만 GitHub api + Pages 병렬 조회 (무한 대기 방지 timeout 6초)
     if (!fbOk) {
       lastGhFallbackAt = t;
       const jobs = [];
@@ -1290,7 +1290,7 @@ async function fetchStatus(force = false) {
           fetchWithTimeout(`https://api.github.com/repos/pongpal588-ui/regent-fids/contents/status.json?ref=main&_=${t}`, {
             cache: "no-store",
             headers: { "Accept": "application/vnd.github.raw+json" }
-          }, 4000).then(async r => {
+          }, 6000).then(async r => {
             if (r.status === 403 || r.status === 429) { ghApiCooldownUntil = Date.now() + 300000; return; }
             if (r.ok) takeBest(await r.json());
           }).catch(() => {})
@@ -1298,7 +1298,7 @@ async function fetchStatus(force = false) {
       }
       if (!IS_LOCAL_HOST) {
         jobs.push(
-          fetchWithTimeout(`status.json?t=${t}`, { cache: "no-store" }, 4000)
+          fetchWithTimeout(`status.json?t=${t}`, { cache: "no-store" }, 6000)
             .then(async r => { if (r.ok) takeBest(await r.json()); })
             .catch(() => {})
         );
@@ -1308,7 +1308,7 @@ async function fetchStatus(force = false) {
     // 3) 모두 실패했을 때만 raw fallback
     if (!bestJ) {
       try {
-        const rawRes = await fetch(`https://raw.githubusercontent.com/pongpal588-ui/regent-fids/main/status.json?t=${t}`, { cache: "no-store" });
+        const rawRes = await fetchWithTimeout(`https://raw.githubusercontent.com/pongpal588-ui/regent-fids/main/status.json?t=${t}`, { cache: "no-store" }, 6000);
         if (rawRes.ok) takeBest(await rawRes.json());
       } catch (e) {}
     }
@@ -1316,8 +1316,11 @@ async function fetchStatus(force = false) {
     const j = bestJ;
     if (j && j.ok !== false && Array.isArray(j.flights)) {
       if (String(j.day || "") && String(j.day) !== DISPATCH_DAY) {
-        liveData = null;
-        fr24Data = {};
+        // 옛날 날짜 fallback 응답이 들어와도 현재 화면의 최신 liveData를 날리지 않도록 보호
+        if (!liveData || String(liveData.day || "") !== DISPATCH_DAY) {
+          liveData = null;
+          fr24Data = {};
+        }
       } else {
         // 더 오래된 CDN 캐시가 최신 상태를 덮어쓰지 않도록 보호
         const nextTs = String(j.generatedAt || j.updatedAt || "");
@@ -1328,6 +1331,7 @@ async function fetchStatus(force = false) {
           try {
             localStorage.removeItem(`regent_gps_${DISPATCH_DAY}`);
             localStorage.removeItem(`regent_gps_v2_${DISPATCH_DAY}`);
+            localStorage.setItem(`regent_last_status_${DISPATCH_DAY}`, JSON.stringify(j));
           } catch (e) {}
           fr24Data = (j.fr24 && typeof j.fr24 === "object") ? j.fr24 : {};
         }
