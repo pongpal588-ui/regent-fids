@@ -1692,7 +1692,7 @@ function render() {
         gate3Time = ex;
         const exM = toMin(ex);
         if (!future && exM !== null) {
-          const left = exM - nowM;
+          const left = Math.min(exM - nowM, 25);
           if (left > 0) {
             gate3RemHtml = `<span style="color:#FF6B70;font-weight:900;font-size:14px;white-space:nowrap;display:block;line-height:1.15;margin-top:2px;">(-${left}분)</span>`;
           } else if (left === 0) {
