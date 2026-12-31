@@ -1426,7 +1426,13 @@ function isOldPick(it, arrMap, future, nowM) {
   const r = arrMap[fln];
   if (!r) return false;
   const st = r.status || "";
-  if (!st.includes("도착") && !st.includes("착륙")) return false;
+  const kacArrived = st.includes("도착") || st.includes("착륙");
+  const f = (typeof fr24Data !== "undefined" && fr24Data) ? fr24Data[fln] : null;
+  if (f && f.gpsOff && f.gpsOffAt) {
+    const gm = toMin(f.gpsOffAt);
+    if (gm !== null && (nowM - gm) >= 35) return true;
+  }
+  if (!kacArrived) return false;
   const m = toMin(r.arrEst || r.arrStd);
   return m !== null && (nowM - m) >= 35;
 }
