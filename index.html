@@ -3782,7 +3782,7 @@ setInterval(() => {
   };
 
   const getMyItems = () => {
-    const arr = (typeof DISPATCH !== "undefined" && Array.isArray(DISPATCH)) ? DISPATCH : [];
+    const arr = (typeof ITEMS !== "undefined" && Array.isArray(ITEMS)) ? ITEMS : [];
     return arr
       .filter((it) => it && String(it.name || "").trim() === PILOT_DRIVER)
       .slice()
