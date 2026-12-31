@@ -1587,8 +1587,8 @@ function render() {
       const info = depMap[f];
       const sub = info ? `${shortCity(info.arr)} ${info.depEst || info.depStd || ""}` : "";
       const seqHtml = fi === 0 ? `<span class="seq">${sendSeqMap[it.id] || (idx + 1)}</span>` : `<span class="seq" style="visibility:hidden;">0</span>`;
-      const noteInline = (fi === 0 && safeNote) ? `<span style="margin-left:5px;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:900;background:rgba(251,191,36,0.2);color:#FDE047;border:1px solid rgba(251,191,36,0.5);vertical-align:middle;white-space:nowrap;">${safeNote}</span>` : "";
-      return `<div style="margin-bottom:${flns.length > 1 ? 3 : 0}px;"><div class="fln">${seqHtml}${airBadge(f)}${f}${noteInline}</div>${sub ? `<div class="rt rt-seq">${sub}</div>` : ""}</div>`;
+      const noteUnder = (fi === 0 && safeNote) ? `<div class="rt-seq" style="margin-top:2px;"><span style="display:inline-block;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:900;background:rgba(251,191,36,0.2);color:#FDE047;border:1px solid rgba(251,191,36,0.5);white-space:nowrap;">${safeNote}</span></div>` : "";
+      return `<div style="margin-bottom:${flns.length > 1 ? 3 : 0}px;"><div class="fln">${seqHtml}${airBadge(f)}${f}</div>${sub ? `<div class="rt rt-seq">${sub}</div>` : ""}${noteUnder}</div>`;
     }).join("");
     const stLines = flns.map(f => {
       const info = depMap[f];
@@ -1765,9 +1765,9 @@ function render() {
       }
     }
     const pickSafeNote = it.note ? String(it.note).trim().replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;") : "";
-    const pickNoteInline = pickSafeNote ? `<span style="margin-left:5px;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:900;background:rgba(251,191,36,0.2);color:#FDE047;border:1px solid rgba(251,191,36,0.5);vertical-align:middle;white-space:nowrap;">${pickSafeNote}</span>` : "";
+    const pickNoteUnder = pickSafeNote ? `<div class="rt-seq" style="margin-top:2px;"><span style="display:inline-block;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:900;background:rgba(251,191,36,0.2);color:#FDE047;border:1px solid rgba(251,191,36,0.5);white-space:nowrap;">${pickSafeNote}</span></div>` : "";
     return `<tr data-item-id="${it.id}" data-item-kind="${it.kind}"${soonCls}${dim}>
-      <td><div class="fln"><span class="seq">${pickSeqMap[it.id] || (idx + 1)}</span>${airBadge(fln)}${fln}${pickNoteInline}</div><div class="rt rt-seq">${rtHtml}</div></td>
+      <td><div class="fln"><span class="seq">${pickSeqMap[it.id] || (idx + 1)}</span>${airBadge(fln)}${fln}</div><div class="rt rt-seq">${rtHtml}</div>${pickNoteUnder}</td>
       <td>${pickCellHtml}</td>
       <td style="text-align:center;">${drvPill(it.name)}<div class="pax">${it.pax}명</div></td>
       <td style="text-align:center;"><div class="st-top"><span class="st ${badgeClass(dispSt)}">${badgeLbl}</span>${gpsOffHtml}</div>${cpBadgeHtml}${extra}</td>
