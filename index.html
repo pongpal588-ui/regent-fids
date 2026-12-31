@@ -3532,5 +3532,426 @@ setInterval(() => {
   });
 })();
 </script>
+
+<style>
+  #rf-pilot-bar {
+    display: none;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 980;
+    padding: 8px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+    background: rgba(13, 21, 34, 0.96);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid #243449;
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.52);
+    font-family: inherit;
+    box-sizing: border-box;
+  }
+  body.rf-pilot-on {
+    padding-bottom: 122px !important;
+  }
+  body.rf-pilot-on #rf-pilot-bar {
+    display: block;
+  }
+  @media (min-width: 900px) {
+    #rf-pilot-bar {
+      max-width: 560px;
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%);
+      width: 100%;
+      border-left: 1px solid #243449;
+      border-right: 1px solid #243449;
+    }
+  }
+  .rfp-handle {
+    width: 38px;
+    height: 4px;
+    border-radius: 99px;
+    background: #3d516b;
+    margin: 0 auto 10px;
+  }
+  .rfp-steps {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    position: relative;
+    margin: 0 12px 12px;
+  }
+  .rfp-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    position: relative;
+    z-index: 2;
+    min-width: 48px;
+  }
+  .rfp-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 99px;
+    background: #223044;
+    border: 2px solid #475b75;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 900;
+    color: #0b141f;
+    box-sizing: border-box;
+    transition: all 0.18s ease;
+  }
+  .rfp-step.done .rfp-dot {
+    background: #1cc88a;
+    border-color: #1cc88a;
+    color: #062117;
+  }
+  .rfp-step.active .rfp-dot {
+    background: #1cc88a;
+    border-color: #1cc88a;
+    box-shadow: 0 0 0 4px rgba(28, 200, 138, 0.25);
+  }
+  .rfp-step.active .rfp-dot::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 99px;
+    background: #eafff6;
+  }
+  .rfp-lbl {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #7c90a8;
+    line-height: 1;
+  }
+  .rfp-step.done .rfp-lbl,
+  .rfp-step.active .rfp-lbl {
+    color: #2ce09c;
+  }
+  .rfp-line {
+    flex: 1;
+    height: 2.5px;
+    background: #2f425a;
+    margin-top: 10px;
+    border-radius: 99px;
+    position: relative;
+    z-index: 1;
+    transition: background 0.18s ease;
+  }
+  .rfp-line.on {
+    background: #1cc88a;
+  }
+  .rfp-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .rfp-main-btn {
+    flex: 1;
+    min-height: 48px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #27d798 0%, #15b67c 100%);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(21, 182, 124, 0.32);
+    padding: 0 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .rfp-main-btn:active {
+    transform: scale(0.985);
+  }
+  .rfp-main-btn:disabled {
+    background: #253447;
+    color: #8ca0b8;
+    box-shadow: none;
+    cursor: default;
+  }
+  .rfp-undo-btn {
+    height: 48px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: 1px solid #384b63;
+    background: #1a2738;
+    color: #d6e0ec;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .rfp-undo-btn:active {
+    transform: scale(0.97);
+  }
+  .rfp-undo-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .rfp-meta {
+    margin-top: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: #7f93ab;
+    padding: 0 2px;
+  }
+  .rfp-toast {
+    color: #34e2a0;
+    font-weight: 700;
+  }
+</style>
+<div id="rf-pilot-bar" aria-label="2단계 기록 파일럿 바">
+  <div class="rfp-handle"></div>
+  <div class="rfp-steps">
+    <div class="rfp-step" id="rfp-s0"><div class="rfp-dot" id="rfp-d0"></div><div class="rfp-lbl">출발</div></div>
+    <div class="rfp-line" id="rfp-l0"></div>
+    <div class="rfp-step" id="rfp-s1"><div class="rfp-dot" id="rfp-d1"></div><div class="rfp-lbl" id="rfp-lbl1">픽업</div></div>
+    <div class="rfp-line" id="rfp-l1"></div>
+    <div class="rfp-step" id="rfp-s2"><div class="rfp-dot" id="rfp-d2"></div><div class="rfp-lbl">복귀</div></div>
+  </div>
+  <div class="rfp-actions">
+    <button type="button" class="rfp-main-btn" id="rfp-main">불러오는 중...</button>
+    <button type="button" class="rfp-undo-btn" id="rfp-undo">↩ 취소</button>
+  </div>
+  <div class="rfp-meta">
+    <span id="rfp-info">파일럿 · 김정길</span>
+    <span id="rfp-toast"></span>
+  </div>
+</div>
+<script>
+(() => {
+  const PILOT_FLAG_KEY = "rf_pilot_b";
+  const PILOT_DRIVER = "김정길";
+  const PILOT_FB_BASE = "https://regent-fids-default-rtdb.asia-southeast1.firebasedatabase.app/pilot_logs";
+
+  const qs = new URLSearchParams(location.search);
+  if (qs.get("pilot") === "1") {
+    try { localStorage.setItem(PILOT_FLAG_KEY, "1"); } catch (e) {}
+  } else if (qs.get("pilot") === "0") {
+    try { localStorage.removeItem(PILOT_FLAG_KEY); } catch (e) {}
+  }
+
+  let enabled = false;
+  try { enabled = localStorage.getItem(PILOT_FLAG_KEY) === "1"; } catch (e) {}
+  if (!enabled) return;
+
+  document.body.classList.add("rf-pilot-on");
+
+  const getDay = () => (typeof DISPATCH_DAY !== "undefined" && DISPATCH_DAY) ? String(DISPATCH_DAY) : new Date().toISOString().slice(0, 10).replace(/-/g, "");
+  const storeKey = () => "rf_pilot_logs_" + getDay();
+  const loadLogs = () => {
+    try { return JSON.parse(localStorage.getItem(storeKey()) || "{}"); } catch (e) { return {}; }
+  };
+  const saveLogs = (logs) => {
+    try { localStorage.setItem(storeKey(), JSON.stringify(logs)); } catch (e) {}
+  };
+  const pad2 = (n) => String(n).padStart(2, "0");
+  const nowHHMMSS = () => {
+    const d = new Date();
+    return `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+  };
+  const safeKey = (s) => String(s || "item").replace(/[^a-zA-Z0-9_-]/g, "_");
+  const pushFirebaseLog = async (day, key, rec) => {
+    try {
+      await fetch(`${PILOT_FB_BASE}/${day}/${safeKey(key)}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json; charset=utf-8" },
+        body: JSON.stringify(rec),
+      });
+    } catch (e) {}
+  };
+
+  let toastTimer = null;
+  const setToast = (msg) => {
+    const el = document.getElementById("rfp-toast");
+    if (!el) return;
+    el.textContent = msg || "";
+    el.className = msg ? "rfp-toast" : "";
+    if (toastTimer) clearTimeout(toastTimer);
+    if (msg) toastTimer = setTimeout(() => { el.textContent = ""; }, 2600);
+  };
+
+  const getMyItems = () => {
+    const arr = (typeof DISPATCH !== "undefined" && Array.isArray(DISPATCH)) ? DISPATCH : [];
+    return arr
+      .filter((it) => it && String(it.name || "").trim() === PILOT_DRIVER)
+      .slice()
+      .sort((a, b) => String(a.time || "").localeCompare(String(b.time || "")));
+  };
+
+  const itemKey = (it) => `${it.id || "x"}_${String(it.flight || "").replace(/\s+/g, "")}_${String(it.time || "").replace(/:/g, "")}`;
+
+  let lastTouchedKey = "";
+  const findCurrent = (logs) => {
+    const mine = getMyItems();
+    for (const it of mine) {
+      const k = itemKey(it);
+      const rec = logs[k];
+      if (!rec || !rec.returnAt) {
+        return { it, k, rec: rec || {}, mine };
+      }
+    }
+    return { it: null, k: "", rec: {}, mine };
+  };
+
+  const getStep = (rec) => {
+    if (!rec) return 0;
+    if (rec.returnAt) return 3;
+    if (rec.midAt) return 2;
+    if (rec.departAt) return 1;
+    return 0;
+  };
+
+  const render = () => {
+    const logs = loadLogs();
+    const { it, k, rec, mine } = findCurrent(logs);
+    const doneCnt = mine.filter((m) => logs[itemKey(m)] && logs[itemKey(m)].returnAt).length;
+
+    const s0 = document.getElementById("rfp-s0");
+    const s1 = document.getElementById("rfp-s1");
+    const s2 = document.getElementById("rfp-s2");
+    const d0 = document.getElementById("rfp-d0");
+    const d1 = document.getElementById("rfp-d1");
+    const d2 = document.getElementById("rfp-d2");
+    const l0 = document.getElementById("rfp-l0");
+    const l1 = document.getElementById("rfp-l1");
+    const lbl1 = document.getElementById("rfp-lbl1");
+    const mainBtn = document.getElementById("rfp-main");
+    const undoBtn = document.getElementById("rfp-undo");
+    const info = document.getElementById("rfp-info");
+
+    if (!mainBtn || !undoBtn) return;
+
+    if (!it) {
+      [s0, s1, s2].forEach((s) => { s.className = "rfp-step done"; });
+      d0.textContent = "✓"; d1.textContent = "✓"; d2.textContent = "✓";
+      l0.className = "rfp-line on"; l1.className = "rfp-line on";
+      mainBtn.disabled = true;
+      mainBtn.textContent = mine.length ? `✅ 오늘 배차 완료 (${doneCnt}/${mine.length}건)` : "배차 대기 중 (김정길 배정 없음)";
+      undoBtn.disabled = !lastTouchedKey || !logs[lastTouchedKey];
+      info.textContent = `파일럿 · ${PILOT_DRIVER} · ${doneCnt}/${mine.length}건`;
+      return;
+    }
+
+    const isSend = it.kind === "send";
+    lbl1.textContent = isSend ? "도착" : "픽업";
+    const step = getStep(rec);
+    const label = `${it.flight || "배차"} · ${it.pax || 0}명`;
+
+    s0.className = "rfp-step" + (step >= 1 ? " done" : " active");
+    s1.className = "rfp-step" + (step >= 2 ? " done" : (step === 1 ? " active" : ""));
+    s2.className = "rfp-step" + (step >= 3 ? " done" : (step === 2 ? " active" : ""));
+    d0.textContent = step >= 1 ? "✓" : "";
+    d1.textContent = step >= 2 ? "✓" : "";
+    d2.textContent = step >= 3 ? "✓" : "";
+    l0.className = "rfp-line" + (step >= 1 ? " on" : "");
+    l1.className = "rfp-line" + (step >= 2 ? " on" : "");
+
+    mainBtn.disabled = false;
+    if (step === 0) {
+      mainBtn.textContent = `🚗 출발 (${label})`;
+    } else if (step === 1) {
+      mainBtn.textContent = isSend ? `🛬 공항 하차 (${label})` : `🙋 픽업 완료 (${label})`;
+    } else {
+      mainBtn.textContent = `🏨 복귀 완료 (${label})`;
+    }
+
+    undoBtn.disabled = step === 0 && (!lastTouchedKey || !logs[lastTouchedKey]);
+    const tInfo = rec.midAt ? `중간 ${rec.midAt.slice(0,5)}` : (rec.departAt ? `출발 ${rec.departAt.slice(0,5)}` : `표 ${it.time || ""}`);
+    info.textContent = `${isSend ? "호텔출발" : "공항픽업"} · ${tInfo} · ${doneCnt}/${mine.length}건`;
+  };
+
+  document.getElementById("rfp-main").addEventListener("click", () => {
+    const logs = loadLogs();
+    const { it, k, rec } = findCurrent(logs);
+    if (!it) return;
+    const day = getDay();
+    const ts = nowHHMMSS();
+    const nowIso = new Date().toISOString();
+    const next = Object.assign({
+      driver: PILOT_DRIVER,
+      day,
+      id: it.id || "",
+      kind: it.kind || "",
+      flight: it.flight || "",
+      pax: it.pax || 0,
+      schedTime: it.time || "",
+    }, rec);
+
+    const step = getStep(next);
+    if (step === 0) {
+      next.departAt = ts;
+      next.departMs = Date.now();
+      setToast(`출발 기록 (${ts.slice(0,5)})`);
+    } else if (step === 1) {
+      next.midAt = ts;
+      next.midMs = Date.now();
+      setToast(`${it.kind === "send" ? "하차" : "픽업"} 기록 (${ts.slice(0,5)})`);
+    } else {
+      next.returnAt = ts;
+      next.returnMs = Date.now();
+      next.updatedAt = nowIso;
+      if (next.departMs && next.returnMs) {
+        next.totalMin = Math.round((next.returnMs - next.departMs) / 6000) / 10;
+      }
+      setToast(`복귀 완료! 저장됨 (${next.totalMin != null ? next.totalMin + "분" : ts.slice(0,5)})`);
+    }
+    next.updatedAt = nowIso;
+    logs[k] = next;
+    lastTouchedKey = k;
+    saveLogs(logs);
+    pushFirebaseLog(day, k, next);
+    render();
+  });
+
+  document.getElementById("rfp-undo").addEventListener("click", () => {
+    const logs = loadLogs();
+    const cur = findCurrent(logs);
+    const day = getDay();
+    let targetKey = cur.k;
+    let rec = cur.rec;
+    if (!cur.it || getStep(rec) === 0) {
+      if (lastTouchedKey && logs[lastTouchedKey]) {
+        targetKey = lastTouchedKey;
+        rec = logs[lastTouchedKey];
+      } else {
+        return;
+      }
+    }
+    const step = getStep(rec);
+    if (step === 3) {
+      delete rec.returnAt; delete rec.returnMs; delete rec.totalMin;
+      setToast("복귀 취소됨");
+    } else if (step === 2) {
+      delete rec.midAt; delete rec.midMs;
+      setToast("중간 단계 취소됨");
+    } else if (step === 1) {
+      delete rec.departAt; delete rec.departMs;
+      setToast("출발 취소됨");
+    } else {
+      return;
+    }
+    rec.updatedAt = new Date().toISOString();
+    logs[targetKey] = rec;
+    saveLogs(logs);
+    pushFirebaseLog(day, targetKey, rec);
+    render();
+  });
+
+  render();
+  setInterval(render, 5000);
+})();
+</script>
+
 </body>
 </html>
