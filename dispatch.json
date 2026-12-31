@@ -454,10 +454,10 @@
       "time": "14:00",
       "kind": "pickup",
       "flight": "LJ7585",
-      "pax": 2,
+      "pax": 6,
       "driver": "",
       "name": "김남성",
-      "note": ""
+      "note": "변경"
     },
     {
       "id": "41",
@@ -597,7 +597,7 @@
       "pax": 4,
       "driver": "",
       "name": "신명호",
-      "note": ""
+      "note": "취소"
     },
     {
       "id": "55",
