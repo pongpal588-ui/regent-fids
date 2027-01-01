@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="리젠트 수송팀">
-<meta name="app-ver" content="20270101-2023">
+<meta name="app-ver" content="20270101-2026">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-rmj.png">
 <link rel="icon" type="image/png" href="icon-rmj.png">
@@ -4081,6 +4081,36 @@ setInterval(() => {
     } catch (e) {}
   }
   setInterval(checkVer, 300000);
+})();
+
+// PC 전광판 전용: 스크롤 내린 채 1분(60초) 무조작 시 맨 위로 자동 복귀 (모바일 제외)
+(function initPcAutoScrollTop() {
+  const IDLE_MS = 60000;
+  let timer = null;
+  function modalOpen() {
+    for (const id of ["adm-modal", "bell-modal", "row-edit-modal", "sched-modal"]) {
+      const el = document.getElementById(id);
+      if (el && el.style.display && el.style.display !== "none") return true;
+    }
+    return false;
+  }
+  function arm() {
+    clearTimeout(timer);
+    if (window.innerWidth < 900) return;
+    timer = setTimeout(() => {
+      if (window.innerWidth < 900 || modalOpen()) return;
+      if (window.scrollY > 40) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      // 내부 스크롤 패널(.card-body / .tbl-wrap 등)이 내려가 있으면 함께 복귀
+      document.querySelectorAll(".tbl-wrap, main, .list-wrap").forEach(el => {
+        if (el.scrollTop > 40) el.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }, IDLE_MS);
+  }
+  ["scroll", "mousemove", "wheel", "mousedown", "keydown", "touchstart"].forEach(ev => {
+    window.addEventListener(ev, arm, { passive: true, capture: true });
+  });
 })();
 </script>
 </body>
