@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="리젠트 수송팀">
-<meta name="app-ver" content="20270101-2038">
+<meta name="app-ver" content="20270101-2056">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-rmj.png">
 <link rel="icon" type="image/png" href="icon-rmj.png">
@@ -1876,9 +1876,9 @@ function render() {
     const acRaw = (f && f.type) ? String(f.type).toUpperCase() : "";
     const isWide = /^(A33|A34|A35|A38|B74|B76|B77|B78)/.test(acRaw);
     const acSafe = acRaw.replace(/[<>&]/g, "");
-    const acType = acRaw ? ` <span style="font-size:10px;font-weight:800;color:${isWide ? '#FBBF24' : '#64748B'};letter-spacing:-0.02em;">· ${isWide ? '대형' : '소형'} ${acSafe}</span>` : "";
+    const acType = acRaw ? `<div class="rt-seq" style="margin-top:2px;font-size:10px;font-weight:800;color:${isWide ? '#FBBF24' : '#94A3B8'};letter-spacing:-0.01em;">${isWide ? '대형' : '소형'} ${acSafe}</div>` : "";
     const rtHtml = r
-      ? `${depCity}${timeLbl ? ` · <span style="font-size:12px;font-weight:700;color:${(r && est && r.arrStd && est !== r.arrStd) ? 'var(--amber)' : '#F1F5F9'};">${timeLbl}</span>` : ""}${acType}`
+      ? `${depCity}${timeLbl ? ` · <span style="font-size:12px;font-weight:700;color:${(r && est && r.arrStd && est !== r.arrStd) ? 'var(--amber)' : '#F1F5F9'};">${timeLbl}</span>` : ""}`
       : (depCity || it.note || "-");
     const isPastPick = isOldPick(it, arrMap, future, nowM);
     const isCancPick = isManualCancel(it);
@@ -1910,7 +1910,7 @@ function render() {
       : "background:rgba(251,191,36,0.2);color:#FDE047;border:1px solid rgba(251,191,36,0.5);";
     const pickNoteUnder = pickSafeNote ? `<div class="rt-seq" style="margin-top:2px;"><span style="display:inline-block;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:900;${pickNoteStyle}text-decoration:none;white-space:nowrap;">${pickSafeNote}</span></div>` : "";
     return `<tr data-item-id="${it.id}" data-item-kind="${it.kind}"${soonCls}${dim}>
-      <td><div class="fln"><span class="seq">${pickSeqMap[it.id] || (idx + 1)}</span>${airBadge(fln)}${fln}</div><div class="rt rt-seq">${rtHtml}</div>${pickNoteUnder}</td>
+      <td><div class="fln"><span class="seq">${pickSeqMap[it.id] || (idx + 1)}</span>${airBadge(fln)}${fln}</div><div class="rt rt-seq">${rtHtml}</div>${acType}${pickNoteUnder}</td>
       <td>${pickCellHtml}</td>
       <td style="text-align:center;">${drvPill(it.name)}<div class="pax">${it.pax}명</div></td>
       <td style="text-align:center;"><div class="st-top"><span class="st ${badgeClass(dispSt)}">${badgeLbl}</span>${gpsOffHtml}</div>${cpBadgeHtml}${extra}</td>
