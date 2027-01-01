@@ -1608,10 +1608,13 @@ function render() {
       const fln = it.flight.trim();
       const r = arrMap[fln], f = fr24Data[fln];
       const st = r ? (r.status || "") : "";
+      const ds = r ? (r.depStatus || "") : "";
+      const cancelled = st.includes("결항") || ds.includes("결항") || isManualCancel(it);
       const landed = Boolean((r && (st.includes("도착") || st.includes("착륙"))) || (f && (f.onJejuGround || f.gpsOff)));
-      const flying = Boolean((f && f.alt > 0) || (r && (r.depStatus || "").includes("출발")));
+      const flying = Boolean((f && f.alt > 0) || ds.includes("출발"));
       const gpsOn = Boolean(f && !landed && !flying);
       const em = (f && f.eta ? toMin(f.eta) : null) ?? (r ? toMin(getEstArr(r)) : null) ?? toMin(it.time) ?? 9999;
+      if (cancelled) return [4, em];
       if (landed) return [0, em];
       if (flying) return [1, em];
       if (gpsOn) return [2, em];
