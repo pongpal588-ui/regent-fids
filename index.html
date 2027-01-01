@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="리젠트 수송팀">
-<meta name="app-ver" content="20270102-0403">
+<meta name="app-ver" content="20270102-0531">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-rmj.png">
 <link rel="icon" type="image/png" href="icon-rmj.png">
@@ -1690,7 +1690,11 @@ function render() {
     const flnLines = flns.map((f, fi) => {
       const info = depMap[f];
       const sub = info ? `${shortCity(info.arr)} ${info.depEst || info.depStd || ""}` : "";
-      const isBadDep = Boolean(liveData && liveData.day === DISPATCH_DAY && !isCancSend && /^(KE|LJ)\d+/i.test(f) && !(info && info.arr));
+      const _depStdM = (info && info.depStd) ? toMin(info.depStd) : null;
+      const _itDepM = toMin(it.time);
+      const _depGap = (_depStdM !== null && _itDepM !== null) ? (_depStdM - _itDepM) : null;
+      const _depTimeBad = _depGap !== null && (_depGap < 40 || _depGap > 150);
+      const isBadDep = Boolean(liveData && liveData.day === DISPATCH_DAY && !isCancSend && /^(KE|LJ)\d+/i.test(f) && (!(info && info.arr) || _depTimeBad));
       const fText = isBadDep ? `<span style="color:#EF4444;font-weight:900;">${f}</span> <span style="color:#F87171;font-size:10px;font-weight:800;">편명 확인</span>` : f;
       const seqHtml = fi === 0 ? `<span class="seq">${sendSeqMap[it.id] || (idx + 1)}</span>` : `<span class="seq" style="visibility:hidden;">0</span>`;
       const noteStyle = isCancSend
@@ -1911,7 +1915,10 @@ function render() {
       ? "background:rgba(239,68,68,0.22);color:#FCA5A5;border:1px solid rgba(239,68,68,0.6);"
       : "background:rgba(251,191,36,0.2);color:#FDE047;border:1px solid rgba(251,191,36,0.5);";
     const pickNoteUnder = pickSafeNote ? `<div class="rt-seq" style="margin-top:2px;"><span style="display:inline-block;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:900;${pickNoteStyle}text-decoration:none;white-space:nowrap;">${pickSafeNote}</span></div>` : "";
-    const isBadPick = Boolean(liveData && liveData.day === DISPATCH_DAY && !isCancPick && /^(KE|LJ)\d+/i.test(fln) && !depCity);
+    const _arrStdM = (r && r.arrStd) ? toMin(r.arrStd) : null;
+    const _itPickM = toMin(it.time);
+    const _pickTimeBad = (_arrStdM !== null && _itPickM !== null) && (Math.abs(_itPickM - _arrStdM) >= 60);
+    const isBadPick = Boolean(liveData && liveData.day === DISPATCH_DAY && !isCancPick && /^(KE|LJ)\d+/i.test(fln) && (!depCity || _pickTimeBad));
     const flnText = isBadPick ? `<span style="color:#EF4444;font-weight:900;">${fln}</span> <span style="color:#F87171;font-size:10px;font-weight:800;">편명 확인</span>` : fln;
     return `<tr data-item-id="${it.id}" data-item-kind="${it.kind}"${soonCls}${dim}>
       <td><div class="fln"><span class="seq">${pickSeqMap[it.id] || (idx + 1)}</span>${airBadge(fln)}${flnText}</div><div class="rt rt-seq">${rtHtml}</div>${acType}${pickNoteUnder}</td>
