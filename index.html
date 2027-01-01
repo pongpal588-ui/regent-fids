@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="리젠트 수송팀">
-<meta name="app-ver" content="20270101-2026">
+<meta name="app-ver" content="20270101-2032">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-rmj.png">
 <link rel="icon" type="image/png" href="icon-rmj.png">
@@ -589,6 +589,8 @@ thead th { position: sticky; top: 0; z-index: 25; background: #181E27; box-shado
 .go-around-pill { background:linear-gradient(135deg,#EA580C,#DC2626); color:#FFFFFF; padding:1.5px 5px; border-radius:4px; font-size:9.5px; line-height:1.15; font-weight:800; white-space:nowrap; margin:0 0 2px; display:inline-block; letter-spacing:-0.03em; box-shadow:0 0 6px rgba(234,88,12,0.5); }
 .divert-pill { background:linear-gradient(135deg,#7C3AED,#9333EA); color:#FFFFFF; padding:1.5px 5px; border-radius:4px; font-size:9.5px; line-height:1.15; font-weight:800; white-space:nowrap; margin:0 0 2px; display:inline-block; letter-spacing:-0.03em; box-shadow:0 0 6px rgba(124,58,237,0.5); }
 .hold-pill { background:#F59E0B; color:#1C1917; padding:1.5px 5px; border-radius:4px; font-size:9.5px; line-height:1.15; font-weight:800; white-space:nowrap; margin:0 0 2px; display:inline-block; letter-spacing:-0.03em; }
+.emg-pill { background:#DC2626; color:#FFFFFF; padding:1.5px 5px; border-radius:4px; font-size:9.5px; line-height:1.15; font-weight:900; white-space:nowrap; margin:0 0 2px; display:inline-block; letter-spacing:-0.02em; box-shadow:0 0 8px rgba(220,38,38,0.65); }
+.est-pill { background:rgba(148,163,184,0.22); color:#CBD5E1; border:1px solid rgba(148,163,184,0.45); padding:1px 4px; border-radius:4px; font-size:9px; line-height:1.15; font-weight:800; white-space:nowrap; margin:0 0 2px; display:inline-block; }
 .st-top { display:inline-flex; flex-direction:column; align-items:center; gap:2px; max-width:100%; margin-bottom:2px; }
 #p-arr thead th:nth-child(1) { width: 39% !important; }
 #p-arr thead th:nth-child(4) { width: 25% !important; }
@@ -605,6 +607,8 @@ thead th { position: sticky; top: 0; z-index: 25; background: #181E27; box-shado
   .go-around-pill { font-size: 13px; padding: 2.5px 8px; border-radius: 5px; margin: 0 0 2px; }
   .divert-pill { font-size: 13px; padding: 2.5px 8px; border-radius: 5px; margin: 0 0 2px; }
   .hold-pill { font-size: 13px; padding: 2.5px 8px; border-radius: 5px; margin: 0 0 2px; }
+  .emg-pill { font-size: 13px; padding: 2.5px 8px; border-radius: 5px; margin: 0 0 2px; }
+  .est-pill { font-size: 11.5px; padding: 2px 6px; border-radius: 4px; margin: 0 0 2px; }
   #p-arr thead th:nth-child(1) { width: 33% !important; }
   #p-arr thead th:nth-child(2) { width: 17% !important; }
   #p-arr thead th:nth-child(3) { width: 16% !important; }
@@ -1825,6 +1829,13 @@ function render() {
     }
     let gpsOffHtml = "";
     if (f) {
+      if (f.squawk === "7700" || f.squawk === "7600" || f.squawk === "7500") {
+        const sqLbl = f.squawk === "7600" ? "🚨 통신두절 7600" : `🚨 비상 ${f.squawk}`;
+        extra = `<span class="emg-pill">${sqLbl}</span><br>` + extra;
+      }
+      if (f.source === "ESTIMATED" && !isLanded && !f.gpsOff) {
+        extra = `<span class="est-pill">추정</span><br>` + extra;
+      }
       if (f.goAround) {
         const cnt = Number(f.goAroundCount) || 1;
         const cntStr = cnt >= 2 ? ` ${cnt}회` : "";
