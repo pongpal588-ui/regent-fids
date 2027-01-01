@@ -2414,18 +2414,33 @@ async function admPushDispatch(doc, commitMsg) {
           if (th !== null) return `theme:${th}:${tr}`;
           return "none";
         };
+        const normColorKey = ck => {
+          if (!ck || ck === "none") return "none";
+          const map = {
+            "rgb:FFFF0000": "fam:red", "rgb:FFC00000": "fam:red",
+            "rgb:FFFFC000": "fam:yellow", "rgb:FFFFFF00": "fam:yellow",
+            "rgb:FF00B050": "fam:green", "rgb:FF92D050": "fam:green",
+            "rgb:FF0070C0": "fam:blue", "rgb:FF00B0F0": "fam:blue",
+            "rgb:FF7030A0": "fam:purple"
+          };
+          return map[ck] || ck;
+        };
         if (ssXml) {
           Array.from(ssXml.getElementsByTagName("si")).forEach(si => {
             const ts = Array.from(si.getElementsByTagName("t"));
             const full = ts.map(t => t.textContent || "").join("");
             shared.push(full);
-            if (full.includes("김윤희") || full.includes("양두홍") || full.includes("신명호")) {
+            if (full.includes("김용환") || full.includes("김정길") || full.includes("김윤희") || full.includes("양두홍") || full.includes("신명호")) {
               Array.from(si.getElementsByTagName("r")).forEach(r => {
                 const rt = Array.from(r.getElementsByTagName("t")).map(t => t.textContent || "").join("").trim();
                 const col = r.getElementsByTagName("color")[0];
                 if (rt && col) {
                   const ck = colorKeyFromEl(col);
-                  if (ck !== "none" && ck !== "rgb:FFC00000") legendMap[ck] = rt;
+                  if (ck !== "none") {
+                    legendMap[ck] = rt;
+                    const nk = normColorKey(ck);
+                    if (nk !== "none") legendMap[nk] = rt;
+                  }
                 }
               });
             }
@@ -2490,14 +2505,15 @@ async function admPushDispatch(doc, commitMsg) {
             for (const [colLet, kind] of [["B", "send"], ["C", "pickup"]]) {
               const cell = cols[colLet];
               if (!cell) continue;
-              const txt = cellVal(cell).trim();
+              const txt = cellVal(cell).replace(/\s+/g, " ").trim();
               if (!txt) continue;
               const m = txt.match(/^(.+?)\s+(\d{1,2}:\d{2})\s+(\d+)$/);
               if (!m) continue;
               const xfIdx = parseInt(cell.getAttribute("s") || "0", 10) || 0;
               const fillIdx = xfs[xfIdx] || 0;
               const ck = fills[fillIdx] || "none";
-              const drvName = drvLookup[ck] || noteTxt || "미정";
+              const nk = normColorKey(ck);
+              const drvName = legendMap[ck] || legendMap[nk] || defMap[ck] || noteTxt || "미정";
               items.push({
                 id: idTxt,
                 time: m[2].padStart(5, "0"),
