@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="리젠트 수송팀">
-<meta name="app-ver" content="20270102-0531">
+<meta name="app-ver" content="20270102-0536">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-rmj.png">
 <link rel="icon" type="image/png" href="icon-rmj.png">
@@ -1348,7 +1348,15 @@ async function fetchStatus(force = false) {
       liveSource = "status";
       statusPresent = true;
       const stT = (liveData && liveData.updatedAt) ? String(liveData.updatedAt).slice(0, 5) : "";
-      if (stT) setSyncStatus("ok", stT);
+      if (stT) {
+        const stM = toMin(stT);
+        const curM = nowKstMin();
+        let lag = (stM !== null) ? (curM - stM) : 0;
+        if (lag < -720) lag += 1440;
+        if (lag > 720) lag -= 1440;
+        if (liveData.day === nowKstDay() && lag >= 3) setSyncStatus("err", `수신 지연 ${stT}`);
+        else setSyncStatus("ok", stT);
+      }
       updateSub();
       render();
       return true;
@@ -1576,6 +1584,15 @@ function render() {
 
   const sends = ITEMS.filter(x => x.kind === "send");
   const picks = ITEMS.filter(x => x.kind === "pickup");
+  const dupDepCnt = {}, dupPickCnt = {};
+  sends.forEach(x => {
+    if (isManualCancel(x)) return;
+    String(x.flight || "").split(",").map(s => s.trim().toUpperCase()).filter(f => /^(KE|LJ)\d+/.test(f)).forEach(f => { dupDepCnt[f] = (dupDepCnt[f] || 0) + 1; });
+  });
+  picks.forEach(x => {
+    if (isManualCancel(x)) return;
+    String(x.flight || "").split(",").map(s => s.trim().toUpperCase()).filter(f => /^(KE|LJ)\d+/.test(f)).forEach(f => { dupPickCnt[f] = (dupPickCnt[f] || 0) + 1; });
+  });
   setText("st-all", ITEMS.length);
   setText("st-dep", sends.length);
   setText("st-arr", picks.length);
@@ -1695,7 +1712,10 @@ function render() {
       const _depGap = (_depStdM !== null && _itDepM !== null) ? (_depStdM - _itDepM) : null;
       const _depTimeBad = _depGap !== null && (_depGap < 40 || _depGap > 150);
       const isBadDep = Boolean(liveData && liveData.day === DISPATCH_DAY && !isCancSend && /^(KE|LJ)\d+/i.test(f) && (!(info && info.arr) || _depTimeBad));
-      const fText = isBadDep ? `<span style="color:#EF4444;font-weight:900;">${f}</span> <span style="color:#F87171;font-size:10px;font-weight:800;">편명 확인</span>` : f;
+      const isDupDep = Boolean(!isCancSend && dupDepCnt[String(f).toUpperCase()] > 1);
+      const fText = (isBadDep || isDupDep)
+        ? `<span style="color:#EF4444;font-weight:900;">${f}</span> <span style="color:#F87171;font-size:10px;font-weight:800;">${isBadDep ? '편명 확인' : '중복 확인'}</span>`
+        : f;
       const seqHtml = fi === 0 ? `<span class="seq">${sendSeqMap[it.id] || (idx + 1)}</span>` : `<span class="seq" style="visibility:hidden;">0</span>`;
       const noteStyle = isCancSend
         ? "background:rgba(239,68,68,0.22);color:#FCA5A5;border:1px solid rgba(239,68,68,0.6);"
@@ -1711,7 +1731,7 @@ function render() {
     return `<tr data-item-id="${it.id}" data-item-kind="${it.kind}"${soonDepCls}${dim}>
       <td>${flnLines}</td>
       <td><div class="tm">${it.time}</div><div class="num">${it.id}번</div></td>
-      <td style="text-align:center;">${drvPill(it.name)}<div class="pax">${it.pax}명</div></td>
+      <td style="text-align:center;">${drvPill(it.name)}<div class="pax">${it.pax}명</div>${(!isCancSend && (parseInt(it.pax, 10) || 0) > 14) ? `<div style="color:#EF4444;font-size:9.5px;font-weight:900;line-height:1.1;">정원 초과</div>` : ""}</td>
       <td style="text-align:center;">${stLines}</td>
     </tr>`;
   }).join("") : `<tr><td colspan="4" class="empty">남은 호텔출발 없음</td></tr>`;
@@ -1919,11 +1939,14 @@ function render() {
     const _itPickM = toMin(it.time);
     const _pickTimeBad = (_arrStdM !== null && _itPickM !== null) && (Math.abs(_itPickM - _arrStdM) >= 60);
     const isBadPick = Boolean(liveData && liveData.day === DISPATCH_DAY && !isCancPick && /^(KE|LJ)\d+/i.test(fln) && (!depCity || _pickTimeBad));
-    const flnText = isBadPick ? `<span style="color:#EF4444;font-weight:900;">${fln}</span> <span style="color:#F87171;font-size:10px;font-weight:800;">편명 확인</span>` : fln;
+    const isDupPick = Boolean(!isCancPick && dupPickCnt[String(fln).toUpperCase()] > 1);
+    const flnText = (isBadPick || isDupPick)
+      ? `<span style="color:#EF4444;font-weight:900;">${fln}</span> <span style="color:#F87171;font-size:10px;font-weight:800;">${isBadPick ? '편명 확인' : '중복 확인'}</span>`
+      : fln;
     return `<tr data-item-id="${it.id}" data-item-kind="${it.kind}"${soonCls}${dim}>
       <td><div class="fln"><span class="seq">${pickSeqMap[it.id] || (idx + 1)}</span>${airBadge(fln)}${flnText}</div><div class="rt rt-seq">${rtHtml}</div>${acType}${pickNoteUnder}</td>
       <td>${pickCellHtml}</td>
-      <td style="text-align:center;">${drvPill(it.name)}<div class="pax">${it.pax}명</div></td>
+      <td style="text-align:center;">${drvPill(it.name)}<div class="pax">${it.pax}명</div>${(!isCancPick && (parseInt(it.pax, 10) || 0) > 14) ? `<div style="color:#EF4444;font-size:9.5px;font-weight:900;line-height:1.1;">정원 초과</div>` : ""}</td>
       <td style="text-align:center;"><div class="st-top"><span class="st ${badgeClass(dispSt)}">${badgeLbl}</span>${gpsOffHtml}</div>${cpBadgeHtml}${extra}</td>
     </tr>`;
   }).join("") : `<tr><td colspan="4" class="empty">남은 공항픽업 없음</td></tr>`;
