@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="리젠트 수송팀">
-<meta name="app-ver" content="20270101-2009">
+<meta name="app-ver" content="20270101-2011">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-rmj.png">
 <link rel="icon" type="image/png" href="icon-rmj.png">
@@ -1872,7 +1872,9 @@ function render() {
     const pickCellHtml = gate3Time
       ? `<div class="tm arr pick-main" style="color:${isLanded ? '#34D399' : '#38BDF8'};">~${gate3Time}</div><div class="pick-sub">표 ${it.time} · ${it.id}번</div>`
       : `<div class="tm arr pick-plain">${it.time}</div><div class="num">${it.id}번</div>`;
-    const badgeLbl = isPastPick ? "픽업 완료" : fidsLabel(dispSt);
+    const badgeLbl = (isCancPick || dispSt === "결항" || dispSt === "사전결항")
+      ? fidsLabel(dispSt === "사전결항" ? "사전결항" : "결항")
+      : (isPastPick ? "픽업 완료" : fidsLabel(dispSt));
     let soonCls = "";
     if (!isPastPick && !cp && f && f.alt > 0 && !f.onJejuGround && !f.gpsOff && dispSt !== "결항" && dispSt !== "도착" && dispSt !== "착륙") {
       const emSoon = toMin((f && f.eta) || (r && (r.arrEst || r.arrStd)) || "");
