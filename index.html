@@ -586,6 +586,8 @@ thead th { position: sticky; top: 0; z-index: 25; background: #181E27; box-shado
 .pick-plain { font-size: 12px; font-weight: 600; color: var(--muted); }
 .gps-off-pill { background:#10B981; color:#052218; padding:1.5px 4px; border-radius:4px; font-size:9.5px; line-height:1.15; font-weight:800; white-space:nowrap; margin:0; display:inline-block; letter-spacing:-0.03em; }
 .go-around-pill { background:linear-gradient(135deg,#EA580C,#DC2626); color:#FFFFFF; padding:1.5px 5px; border-radius:4px; font-size:9.5px; line-height:1.15; font-weight:800; white-space:nowrap; margin:0 0 2px; display:inline-block; letter-spacing:-0.03em; box-shadow:0 0 6px rgba(234,88,12,0.5); }
+.divert-pill { background:linear-gradient(135deg,#7C3AED,#9333EA); color:#FFFFFF; padding:1.5px 5px; border-radius:4px; font-size:9.5px; line-height:1.15; font-weight:800; white-space:nowrap; margin:0 0 2px; display:inline-block; letter-spacing:-0.03em; box-shadow:0 0 6px rgba(124,58,237,0.5); }
+.hold-pill { background:#F59E0B; color:#1C1917; padding:1.5px 5px; border-radius:4px; font-size:9.5px; line-height:1.15; font-weight:800; white-space:nowrap; margin:0 0 2px; display:inline-block; letter-spacing:-0.03em; }
 .st-top { display:inline-flex; flex-direction:column; align-items:center; gap:2px; max-width:100%; margin-bottom:2px; }
 #p-arr thead th:nth-child(1) { width: 39% !important; }
 #p-arr thead th:nth-child(4) { width: 25% !important; }
@@ -600,6 +602,8 @@ thead th { position: sticky; top: 0; z-index: 25; background: #181E27; box-shado
   .st-top { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px; }
   .gps-off-pill { font-size: 13px; padding: 2.5px 8px; border-radius: 5px; margin: 0; }
   .go-around-pill { font-size: 13px; padding: 2.5px 8px; border-radius: 5px; margin: 0 0 2px; }
+  .divert-pill { font-size: 13px; padding: 2.5px 8px; border-radius: 5px; margin: 0 0 2px; }
+  .hold-pill { font-size: 13px; padding: 2.5px 8px; border-radius: 5px; margin: 0 0 2px; }
   #p-arr thead th:nth-child(1) { width: 33% !important; }
   #p-arr thead th:nth-child(2) { width: 17% !important; }
   #p-arr thead th:nth-child(3) { width: 16% !important; }
@@ -1810,6 +1814,13 @@ function render() {
         const cntStr = cnt >= 2 ? ` ${cnt}회` : "";
         const gaLbl = f.goAroundAt ? `🔄 복행${cntStr} · ${f.goAroundAt}` : `🔄 복행${cntStr}`;
         extra = `<span class="go-around-pill">${gaLbl}</span><br>` + extra;
+      }
+      if (f.divert) {
+        const dvLbl = f.divertAt ? `↩️ 회항 의심 · ${f.divertAt}` : `↩️ 회항 의심`;
+        extra = `<span class="divert-pill">${dvLbl}</span><br>` + extra;
+      } else if (f.holding) {
+        const hm = Number(f.holdMin) || 1;
+        extra = `<span class="hold-pill">⏳ 체공 ${hm}분</span><br>` + extra;
       }
       if (f.gpsOff) {
         const offLbl = f.gpsOffAt ? `GPS OFF ${f.gpsOffAt}` : "GPS OFF·하차";
