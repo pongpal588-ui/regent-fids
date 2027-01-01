@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="리젠트 수송팀">
-<meta name="app-ver" content="20270101-2011">
+<meta name="app-ver" content="20270101-2023">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-rmj.png">
 <link rel="icon" type="image/png" href="icon-rmj.png">
@@ -1483,7 +1483,13 @@ function getEstArr(r) {
   if (!r) return "";
   const f = fr24Data[r.fln];
   if (f && f.eta) return f.eta;
-  if (r.arrEst && r.arrEst !== r.arrStd) return r.arrEst;
+  if (r.arrEst && r.arrEst !== r.arrStd) {
+    // FR24 미포착 상태에서 KAC가 정시보다 15분 이상 앞선 과거 시각을 오입력하면 정시(arrStd)로 보호
+    const _st = (r.status || "").trim();
+    const _stdM = toMin(r.arrStd), _estM = toMin(r.arrEst);
+    const _badEarly = !(_st.includes("도착") || _st.includes("착륙")) && _stdM !== null && _estM !== null && (_estM - _stdM) <= -15 && _estM < nowKstMin();
+    if (!_badEarly) return r.arrEst;
+  }
   const ds = (r.depStatus || "").trim();
   const st = (r.status || "").trim();
   if (st.includes("도착") || st.includes("착륙") || st.includes("결항")) return r.arrEst || r.arrStd || "";
