@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="리젠트 수송팀">
-<meta name="app-ver" content="20270101-2032">
+<meta name="app-ver" content="20270101-2036">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-rmj.png">
 <link rel="icon" type="image/png" href="icon-rmj.png">
@@ -1873,8 +1873,11 @@ function render() {
     else if (isLanded) timeLbl = `${(f && f.eta) || est} <small style="color:#34D399;font-weight:800;">도착 완료</small>`;
     else if (est) timeLbl = `${est} <small style="opacity:0.85;">예정</small>`;
     const depCity = resolveDep(r, fln, f);
+    const acRaw = (f && f.type) ? String(f.type).toUpperCase() : "";
+    const isWide = /^(A33|A34|A35|A38|B74|B76|B77|B78)/.test(acRaw);
+    const acType = acRaw ? ` <span style="font-size:10px;font-weight:800;color:${isWide ? '#FBBF24' : '#64748B'};letter-spacing:-0.02em;">· ${isWide ? '대형' : '소형'}</span>` : "";
     const rtHtml = r
-      ? `${depCity}${timeLbl ? ` · <span style="font-size:12px;font-weight:700;color:${(r && est && r.arrStd && est !== r.arrStd) ? 'var(--amber)' : '#F1F5F9'};">${timeLbl}</span>` : ""}`
+      ? `${depCity}${timeLbl ? ` · <span style="font-size:12px;font-weight:700;color:${(r && est && r.arrStd && est !== r.arrStd) ? 'var(--amber)' : '#F1F5F9'};">${timeLbl}</span>` : ""}${acType}`
       : (depCity || it.note || "-");
     const isPastPick = isOldPick(it, arrMap, future, nowM);
     const isCancPick = isManualCancel(it);
