@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="리젠트 수송팀">
-<meta name="app-ver" content="20270102-0619">
+<meta name="app-ver" content="20270102-0645">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-rmj.png">
 <link rel="icon" type="image/png" href="icon-rmj.png">
@@ -1449,6 +1449,7 @@ function isOldSend(it, future, nowM) {
 function isOldPick(it, arrMap, future, nowM) {
   if (future) return false;
   if (isManualCancel(it)) return true;
+  if (String(it.note || "").trim().startsWith("완료")) return true;
   const fln = it.flight.trim();
   const r = arrMap[fln];
   if (!r) return false;
