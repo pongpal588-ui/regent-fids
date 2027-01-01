@@ -1834,6 +1834,13 @@ function render() {
         extra = `<span class="sub-st" style="color:#FDE047;font-weight:700;display:block;">출발지 GPS ON${f.gspeed > 0 ? ` · ${f.gspeed}kt` : ""}</span>` + extra;
       }
     } else if (dispSt === "비행중") {
+      if (r && r.depEst && typeof r.depDelay === "number" && r.depDelay !== 0) {
+        const dCol = r.depDelay < 0 ? "#34D399" : "#FB923C";
+        const dSign = r.depDelay > 0 ? `+${r.depDelay}` : `${r.depDelay}`;
+        extra = `<span class="sub-st" style="color:${dCol};font-weight:800;display:block;">${r.depEst} 출발 (${dSign}분)</span>` + extra;
+      } else if (r && r.depEst) {
+        extra = `<span class="sub-st" style="color:#CBD5E1;font-weight:700;display:block;">${r.depEst} 출발</span>` + extra;
+      }
       extra = `<span class="sub-st" style="color:#94A3B8;font-weight:700;display:block;">레이더 대기</span>` + extra;
     }
     const estStyle = (r && est && r.arrStd && est !== r.arrStd) ? ` style="color:var(--amber);font-weight:700;"` : "";
