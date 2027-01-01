@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="리젠트 수송팀">
-<meta name="app-ver" content="20270101-2056">
+<meta name="app-ver" content="20270102-0402">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-rmj.png">
 <link rel="icon" type="image/png" href="icon-rmj.png">
@@ -1690,12 +1690,14 @@ function render() {
     const flnLines = flns.map((f, fi) => {
       const info = depMap[f];
       const sub = info ? `${shortCity(info.arr)} ${info.depEst || info.depStd || ""}` : "";
+      const isBadDep = Boolean(liveData && liveData.day === DISPATCH_DAY && !isCancSend && /^(KE|LJ)\d+/i.test(f) && !(info && info.arr));
+      const badDepHtml = isBadDep ? `<div class="rt-seq" style="margin-top:2px;"><span style="display:inline-block;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:900;background:#DC2626;color:#FFFFFF;white-space:nowrap;">⚠️ 편명 이상</span></div>` : "";
       const seqHtml = fi === 0 ? `<span class="seq">${sendSeqMap[it.id] || (idx + 1)}</span>` : `<span class="seq" style="visibility:hidden;">0</span>`;
       const noteStyle = isCancSend
         ? "background:rgba(239,68,68,0.22);color:#FCA5A5;border:1px solid rgba(239,68,68,0.6);"
         : "background:rgba(251,191,36,0.2);color:#FDE047;border:1px solid rgba(251,191,36,0.5);";
       const noteUnder = (fi === 0 && safeNote) ? `<div class="rt-seq" style="margin-top:2px;"><span style="display:inline-block;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:900;${noteStyle}text-decoration:none;white-space:nowrap;">${safeNote}</span></div>` : "";
-      return `<div style="margin-bottom:${flns.length > 1 ? 3 : 0}px;"><div class="fln">${seqHtml}${airBadge(f)}${f}</div>${sub ? `<div class="rt rt-seq">${sub}</div>` : ""}${noteUnder}</div>`;
+      return `<div style="margin-bottom:${flns.length > 1 ? 3 : 0}px;"><div class="fln">${seqHtml}${airBadge(f)}${f}</div>${sub ? `<div class="rt rt-seq">${sub}</div>` : ""}${badDepHtml}${noteUnder}</div>`;
     }).join("");
     const stLines = flns.map(f => {
       const info = depMap[f];
@@ -1909,8 +1911,10 @@ function render() {
       ? "background:rgba(239,68,68,0.22);color:#FCA5A5;border:1px solid rgba(239,68,68,0.6);"
       : "background:rgba(251,191,36,0.2);color:#FDE047;border:1px solid rgba(251,191,36,0.5);";
     const pickNoteUnder = pickSafeNote ? `<div class="rt-seq" style="margin-top:2px;"><span style="display:inline-block;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:900;${pickNoteStyle}text-decoration:none;white-space:nowrap;">${pickSafeNote}</span></div>` : "";
+    const isBadPick = Boolean(liveData && liveData.day === DISPATCH_DAY && !isCancPick && /^(KE|LJ)\d+/i.test(fln) && !depCity);
+    const badPickHtml = isBadPick ? `<div class="rt-seq" style="margin-top:2px;"><span style="display:inline-block;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:900;background:#DC2626;color:#FFFFFF;white-space:nowrap;">⚠️ 편명 이상</span></div>` : "";
     return `<tr data-item-id="${it.id}" data-item-kind="${it.kind}"${soonCls}${dim}>
-      <td><div class="fln"><span class="seq">${pickSeqMap[it.id] || (idx + 1)}</span>${airBadge(fln)}${fln}</div><div class="rt rt-seq">${rtHtml}</div>${acType}${pickNoteUnder}</td>
+      <td><div class="fln"><span class="seq">${pickSeqMap[it.id] || (idx + 1)}</span>${airBadge(fln)}${fln}</div><div class="rt rt-seq">${rtHtml}</div>${acType}${badPickHtml}${pickNoteUnder}</td>
       <td>${pickCellHtml}</td>
       <td style="text-align:center;">${drvPill(it.name)}<div class="pax">${it.pax}명</div></td>
       <td style="text-align:center;"><div class="st-top"><span class="st ${badgeClass(dispSt)}">${badgeLbl}</span>${gpsOffHtml}</div>${cpBadgeHtml}${extra}</td>
