@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="리젠트 수송팀">
-<meta name="app-ver" content="20270101-1950">
+<meta name="app-ver" content="20270101-1953">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-rmj.png">
 <link rel="icon" type="image/png" href="icon-rmj.png">
@@ -1486,6 +1486,10 @@ function getEstArr(r) {
   if (st.includes("도착") || st.includes("착륙") || st.includes("결항")) return r.arrEst || r.arrStd || "";
   const dur = ROUTE_FLIGHT_MIN[(r.dep || "").trim()] || 55;
   if (ds.includes("출발") || (r.depEst && r.depStd && r.depEst !== r.depStd)) {
+    // 조기 출발(depDelay < 0)은 FR24 실제 이륙 확인 전까지 도착 예정시각을 섣불리 앞당기지 않음
+    if (typeof r.depDelay === "number" && r.depDelay < 0) {
+      return r.arrStd || r.arrEst || "";
+    }
     const base = r.depEst || r.depStd;
     if (base) return addMin(base, dur);
   }
