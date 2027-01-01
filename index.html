@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="리젠트 수송팀">
-<meta name="app-ver" content="20270102-0540">
+<meta name="app-ver" content="20270102-0542">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-rmj.png">
 <link rel="icon" type="image/png" href="icon-rmj.png">
@@ -1614,7 +1614,7 @@ function render() {
       else { if (tm < drvSpan[nm][0]) drvSpan[nm][0] = tm; if (tm > drvSpan[nm][1]) drvSpan[nm][1] = tm; }
     });
     const drvKeys = Object.keys(drvSpan);
-    const tripMs = activeItems.map(x => toMin(x.time)).filter(x => x !== null).sort((a, b) => a - b);
+    const tripMs = activeItems.filter(x => x.kind === "send").map(x => toMin(x.time)).filter(x => x !== null).sort((a, b) => a - b);
     const rawPeaks = [];
     for (let t = 5 * 60; t < 23 * 60; t += 5) {
       let need = 0;
@@ -1640,7 +1640,7 @@ function render() {
     const showOv = mergedOv.filter(w => future || (w[1] + 30) >= nowM);
     if (showOv.length) {
       ovBar.style.display = "flex";
-      ovBar.innerHTML = `<span style="color:#EF4444;font-weight:900;white-space:nowrap;">⚠️ 인력 부족(30분 몰림)</span>` +
+      ovBar.innerHTML = `<span style="color:#EF4444;font-weight:900;white-space:nowrap;">⚠️ 출발 몰림(30분)</span>` +
         showOv.map(w => `<span style="background:rgba(239,68,68,0.22);border:1px solid rgba(239,68,68,0.45);padding:1px 6px;border-radius:4px;color:#FEE2E2;white-space:nowrap;">${fmtM(w[0])}~${fmtM(w[1] + 30)} (${w[2]}건/${w[3]}명)</span>`).join("");
     } else {
       ovBar.style.display = "none";
