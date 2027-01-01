@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="리젠트 수송팀">
-<meta name="app-ver" content="20270102-0536">
+<meta name="app-ver" content="20270102-0540">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-rmj.png">
 <link rel="icon" type="image/png" href="icon-rmj.png">
@@ -671,6 +671,8 @@ thead th { position: sticky; top: 0; z-index: 25; background: #181E27; box-shado
   <button id="t-fr24" class="ref" style="display:none;flex:0 0 58px;color:#B8C7F0;border-color:#2A3340;background:#1B212A;">FR24</button>
   <button id="t-ref" class="ref" aria-label="새로고침" title="새로고침" style="flex:0 0 40px;padding:0;font-size:17px;line-height:1;transition:transform .1s ease,background .18s ease,color .18s ease,border-color .18s ease;">↻</button>
 </div>
+
+<div id="overload-bar" style="display:none;margin:0 0 8px;padding:6px 10px;border-radius:8px;background:rgba(220,38,38,0.16);border:1px solid rgba(239,68,68,0.55);color:#FCA5A5;font-size:11.5px;font-weight:800;line-height:1.4;align-items:center;gap:6px;flex-wrap:wrap;"></div>
 
 <div class="boards">
   <section class="panel" id="p-dep">
@@ -1598,6 +1600,53 @@ function render() {
   setText("st-arr", picks.length);
   const future = DISPATCH_DAY > nowKstDay();
   const nowM = nowKstMin();
+
+  // FP: 30분 왕복 기준 시간대별 인력 부족(과부하) 자동 감지
+  const ovBar = document.getElementById("overload-bar");
+  if (ovBar) {
+    const activeItems = ITEMS.filter(x => !isManualCancel(x) && toMin(x.time) !== null);
+    const drvSpan = {};
+    activeItems.forEach(x => {
+      const nm = String(x.name || "").trim();
+      const tm = toMin(x.time);
+      if (!nm || tm === null) return;
+      if (!drvSpan[nm]) drvSpan[nm] = [tm, tm];
+      else { if (tm < drvSpan[nm][0]) drvSpan[nm][0] = tm; if (tm > drvSpan[nm][1]) drvSpan[nm][1] = tm; }
+    });
+    const drvKeys = Object.keys(drvSpan);
+    const tripMs = activeItems.map(x => toMin(x.time)).filter(x => x !== null).sort((a, b) => a - b);
+    const rawPeaks = [];
+    for (let t = 5 * 60; t < 23 * 60; t += 5) {
+      let need = 0;
+      for (let i = 0; i < tripMs.length; i++) {
+        if (tripMs[i] >= t && tripMs[i] < t + 30) need++;
+      }
+      let avail = 0;
+      for (let i = 0; i < drvKeys.length; i++) {
+        const sp = drvSpan[drvKeys[i]];
+        if (sp[0] - 30 <= t && t <= sp[1] + 30) avail++;
+      }
+      if (avail > 0 && need > avail) rawPeaks.push([t, t, need, avail]);
+    }
+    const mergedOv = [];
+    rawPeaks.forEach(p => {
+      const last = mergedOv[mergedOv.length - 1];
+      if (last && p[0] - last[1] <= 5) {
+        last[1] = p[1];
+        if (p[2] - p[3] > last[2] - last[3]) { last[2] = p[2]; last[3] = p[3]; }
+      } else mergedOv.push([p[0], p[1], p[2], p[3]]);
+    });
+    const fmtM = m => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+    const showOv = mergedOv.filter(w => future || (w[1] + 30) >= nowM);
+    if (showOv.length) {
+      ovBar.style.display = "flex";
+      ovBar.innerHTML = `<span style="color:#EF4444;font-weight:900;white-space:nowrap;">⚠️ 인력 부족(30분 몰림)</span>` +
+        showOv.map(w => `<span style="background:rgba(239,68,68,0.22);border:1px solid rgba(239,68,68,0.45);padding:1px 6px;border-radius:4px;color:#FEE2E2;white-space:nowrap;">${fmtM(w[0])}~${fmtM(w[1] + 30)} (${w[2]}건/${w[3]}명)</span>`).join("");
+    } else {
+      ovBar.style.display = "none";
+      ovBar.innerHTML = "";
+    }
+  }
 
   // Close-race detection ("순서확인") for flying pickups within 5 min
   const flyingEsts = picks.map(it => {
