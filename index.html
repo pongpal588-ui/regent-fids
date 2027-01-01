@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="리젠트 수송팀">
-<meta name="app-ver" content="20270101-1955">
+<meta name="app-ver" content="20270101-1956">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-rmj.png">
 <link rel="icon" type="image/png" href="icon-rmj.png">
@@ -1620,14 +1620,16 @@ function render() {
       const ds = r ? (r.depStatus || "") : "";
       const cancelled = st.includes("결항") || ds.includes("결항") || isManualCancel(it);
       const landed = Boolean((r && (st.includes("도착") || st.includes("착륙"))) || (f && (f.onJejuGround || f.gpsOff)));
-      const flying = Boolean((f && f.alt > 0) || ds.includes("출발"));
+      const flying = Boolean(f && f.alt > 0);
       const gpsOn = Boolean(f && !landed && !flying);
+      const kacDep = Boolean(!landed && !flying && !gpsOn && ds.includes("출발"));
       const em = (f && f.eta ? toMin(f.eta) : null) ?? (r ? toMin(getEstArr(r)) : null) ?? toMin(it.time) ?? 9999;
-      if (cancelled) return [4, em];
+      if (cancelled) return [5, em];
       if (landed) return [0, em];
       if (flying) return [1, em];
       if (gpsOn) return [2, em];
-      return [3, em];
+      if (kacDep) return [3, em];
+      return [4, em];
     };
     const [ta, ma] = rank(a), [tb, mb] = rank(b);
     return ta !== tb ? ta - tb : ma - mb;
