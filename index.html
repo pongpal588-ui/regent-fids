@@ -8,6 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="리젠트 수송팀">
+<meta name="app-ver" content="20270101-1945">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-rmj.png">
 <link rel="icon" type="image/png" href="icon-rmj.png">
@@ -4045,5 +4046,29 @@ setInterval(() => {
 })();
 </script>
 
+<script>
+(function initAutoReload() {
+  const curMeta = document.querySelector('meta[name="app-ver"]');
+  const curVer = curMeta ? curMeta.getAttribute("content") : "";
+  if (!curVer) return;
+  async function checkVer() {
+    try {
+      const adm = document.getElementById("adm-modal");
+      if (adm && adm.style.display && adm.style.display !== "none") return;
+      const r = await fetch("./index.html?v=" + Date.now(), { cache: "no-store" });
+      if (!r.ok) return;
+      const html = await r.text();
+      const m = html.match(/<meta\s+name="app-ver"\s+content="([^"]+)"/);
+      if (m && m[1] && m[1] !== curVer) {
+        const key = "reloaded_" + m[1];
+        if (sessionStorage.getItem(key)) return;
+        sessionStorage.setItem(key, "1");
+        location.reload();
+      }
+    } catch (e) {}
+  }
+  setInterval(checkVer, 300000);
+})();
+</script>
 </body>
 </html>
