@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="리젠트 수송팀">
-<meta name="app-ver" content="20270101-1953">
+<meta name="app-ver" content="20270101-1955">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-rmj.png">
 <link rel="icon" type="image/png" href="icon-rmj.png">
@@ -1839,12 +1839,8 @@ function render() {
         extra = `<span class="sub-st" style="color:#FDE047;font-weight:700;display:block;">출발지 GPS ON${f.gspeed > 0 ? ` · ${f.gspeed}kt` : ""}</span>` + extra;
       }
     } else if (dispSt === "이륙 대기" || dispSt === "비행중") {
-      if (r && r.depEst && typeof r.depDelay === "number" && r.depDelay !== 0) {
-        const dCol = r.depDelay < 0 ? "#34D399" : "#FB923C";
-        const dSign = r.depDelay > 0 ? `+${r.depDelay}` : `${r.depDelay}`;
-        extra = `<span class="sub-st" style="color:${dCol};font-weight:800;display:block;">${r.depEst} 출발 (${dSign}분)</span>` + extra;
-      } else if (r && r.depEst) {
-        extra = `<span class="sub-st" style="color:#CBD5E1;font-weight:700;display:block;">${r.depEst} 출발</span>` + extra;
+      if (r && r.depEst && typeof r.depDelay === "number" && r.depDelay > 0) {
+        extra = `<span class="sub-st" style="color:#FB923C;font-weight:800;display:block;">${r.depEst} 출발 (+${r.depDelay}분)</span>` + extra;
       }
       extra = `<span class="sub-st" style="color:#94A3B8;font-weight:700;display:block;">레이더 대기</span>` + extra;
     }
