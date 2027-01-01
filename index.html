@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="리젠트 수송팀">
-<meta name="app-ver" content="20270101-1956">
+<meta name="app-ver" content="20270101-2009">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-rmj.png">
 <link rel="icon" type="image/png" href="icon-rmj.png">
@@ -1439,8 +1439,11 @@ function isOldPick(it, arrMap, future, nowM) {
   const r = arrMap[fln];
   if (!r) return false;
   const st = r.status || "";
+  const ds = r.depStatus || "";
   const kacArrived = st.includes("도착") || st.includes("착륙");
   const f = (typeof fr24Data !== "undefined" && fr24Data) ? fr24Data[fln] : null;
+  // 결항/사전결항은 지난 편으로 자동 숨김(항공사에서 정상 복귀하거나 FR24에 뜨면 자동 복귀)
+  if ((st.includes("결항") || ds.includes("결항")) && !(f && (f.alt > 0 || f.onJejuGround))) return true;
   if (f && f.gpsOff && f.gpsOffAt) {
     const gm = toMin(f.gpsOffAt);
     if (gm !== null && (nowM - gm) >= 35) return true;
