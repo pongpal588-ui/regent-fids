@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="리젠트 수송팀">
-<meta name="app-ver" content="20270102-0938">
+<meta name="app-ver" content="20270102-0944">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-rmj.png">
 <link rel="icon" type="image/png" href="icon-rmj.png">
@@ -4246,6 +4246,31 @@ setInterval(() => {
   }
   ["scroll", "mousemove", "wheel", "mousedown", "keydown", "touchstart"].forEach(ev => {
     window.addEventListener(ev, arm, { passive: true, capture: true });
+  });
+})();
+</script>
+<script>
+// 날짜·시계 5번 연속 탭 → 정길 님 폰 전용 '↩ 연계' 표시 ON/OFF 토글 (홈 화면 앱 지원)
+(function(){
+  let taps = 0, lastT = 0;
+  document.addEventListener("click", function(e){
+    const clk = e.target && e.target.closest && e.target.closest(".clock");
+    if (!clk) return;
+    const now = Date.now();
+    taps = (now - lastT < 1500) ? taps + 1 : 1;
+    lastT = now;
+    if (taps >= 5) {
+      taps = 0;
+      const on = localStorage.getItem("regent_dev") !== "1";
+      if (on) localStorage.setItem("regent_dev", "1");
+      else localStorage.removeItem("regent_dev");
+      const msg = document.createElement("div");
+      msg.textContent = on ? "↩ 연계 표시 ON (내 폰 전용)" : "연계 표시 OFF";
+      msg.style.cssText = "position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#0F172A;color:#5EEAD4;border:1px solid #14B8A6;padding:10px 18px;border-radius:12px;font-weight:900;font-size:13px;z-index:9999;box-shadow:0 6px 24px rgba(0,0,0,0.5);";
+      document.body.appendChild(msg);
+      setTimeout(() => msg.remove(), 2200);
+      if (typeof render === "function") render();
+    }
   });
 })();
 </script>
