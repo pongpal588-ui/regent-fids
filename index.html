@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="리젠트 수송팀">
-<meta name="app-ver" content="20270102-0944">
+<meta name="app-ver" content="20270102-0951">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-rmj.png">
 <link rel="icon" type="image/png" href="icon-rmj.png">
@@ -4254,7 +4254,7 @@ setInterval(() => {
 (function(){
   let taps = 0, lastT = 0;
   document.addEventListener("click", function(e){
-    const clk = e.target && e.target.closest && e.target.closest(".clock");
+    const clk = e.target && e.target.closest && e.target.closest(".clock, #clk, #sub, .clock-box");
     if (!clk) return;
     const now = Date.now();
     taps = (now - lastT < 1500) ? taps + 1 : 1;
