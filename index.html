@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="리젠트 수송팀">
-<meta name="app-ver" content="20270102-0951">
+<meta name="app-ver" content="20270102-0955">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-rmj.png">
 <link rel="icon" type="image/png" href="icon-rmj.png">
@@ -1781,43 +1781,7 @@ function render() {
     </tr>`;
   }).join("") : `<tr><td colspan="4" class="empty">남은 호텔출발 없음</td></tr>`;
 
-  // ↩️ 리턴 연계 매칭 (무조건 호텔→공항 15분 기준 · 1대당 1픽업 · 같은 기사님 우선 · diff -5~+20분)
-  // 연계된 픽업은 이미 공항 가는 차가 받아 오므로 합승 제안에서 자동 제외
-  const returnPickMap = {};
-  if (!future) {
-    const _candPairs = [];
-    const _liveSends = sends.filter(s => !isManualCancel(s));
-    picks.forEach(p => {
-      if (isManualCancel(p)) return;
-      const fln = p.flight.trim();
-      const r = arrMap[fln];
-      const f = fr24Data[fln];
-      const st = r ? (r.status || "") : "";
-      if (st.includes("결항")) return;
-      const arrM = (f && f.eta ? toMin(f.eta) : null) ?? (r ? toMin(getEstArr(r)) : null) ?? toMin(p.time);
-      if (arrM === null) return;
-      const outM = arrM + 20;
-      _liveSends.forEach(s => {
-        if (s.name !== p.name) return;
-        const sm = toMin(s.time);
-        if (sm === null) return;
-        const diff = outM - (sm + 15);
-        if (diff >= -5 && diff <= 20) {
-          _candPairs.push({ pId: p.id, sId: s.id, sTime: s.time, sName: s.name, same: s.name === p.name ? 0 : 1, abs: Math.abs(diff), diff });
-        }
-      });
-    });
-    _candPairs.sort((a, b) => a.same - b.same || a.abs - b.abs);
-    const _usedS = new Set(), _usedP = new Set();
-    _candPairs.forEach(cp => {
-      if (_usedS.has(cp.sId) || _usedP.has(cp.pId)) return;
-      _usedS.add(cp.sId);
-      _usedP.add(cp.pId);
-      returnPickMap[cp.pId] = cp;
-    });
-  }
-
-  // 합승 제안 묶음 계산 (착륙 또는 제주 15km 이내 · 대한항공/진에어 분리 · 연속 진입 · 7분 간격 이내 · 합계 14명 이하 · 연계 편 제외)
+  // 합승 제안 묶음 계산 (착륙 또는 제주 15km 이내 · 대한항공/진에어 분리 · 연속 진입 · 7분 간격 이내 · 합계 14명 이하)
   const carpoolMap = {};
   if (!future) {
     const groups = [];
@@ -1827,7 +1791,6 @@ function render() {
     };
     const allCands = [];
     picks.forEach(it => {
-      if (returnPickMap[it.id]) return;
       const fln = it.flight.trim();
       const al = fln.startsWith("KE") ? "KE" : (fln.startsWith("LJ") ? "LJ" : "");
       if (!al) return;
@@ -2024,14 +1987,8 @@ function render() {
     const isDupPick = Boolean(!isCancPick && dupPickCnt[String(fln).toUpperCase()] > 1);
     const flnText = (isBadPick || isDupPick) ? `<span style="color:#EF4444;font-weight:900;">${fln}</span>` : fln;
     const badPickLine = (isBadPick || isDupPick) ? `<div class="rt-seq" style="margin-top:2px;color:#F87171;font-size:10px;font-weight:900;white-space:nowrap;">${isBadPick ? '편명 확인' : '중복 확인'}</div>` : "";
-    const _devUrl = new URLSearchParams(location.search).get("dev");
-    if (_devUrl === "1") localStorage.setItem("regent_dev", "1");
-    else if (_devUrl === "0") localStorage.removeItem("regent_dev");
-    const _isDevMode = localStorage.getItem("regent_dev") === "1";
-    const retInfo = _isDevMode ? returnPickMap[it.id] : null;
-    const retLine = retInfo ? `<div class="rt-seq" style="margin-top:2px;color:#5EEAD4;font-size:10px;font-weight:800;white-space:nowrap;">↩ 연계 ${retInfo.sTime}</div>` : "";
     return `<tr data-item-id="${it.id}" data-item-kind="${it.kind}"${soonCls}${dim}>
-      <td><div class="fln"><span class="seq">${pickSeqMap[it.id] || (idx + 1)}</span>${airBadge(fln)}${flnText}</div>${badPickLine}<div class="rt rt-seq">${rtHtml}</div>${acType}${retLine}${pickNoteUnder}</td>
+      <td><div class="fln"><span class="seq">${pickSeqMap[it.id] || (idx + 1)}</span>${airBadge(fln)}${flnText}</div>${badPickLine}<div class="rt rt-seq">${rtHtml}</div>${acType}${pickNoteUnder}</td>
       <td>${pickCellHtml}</td>
       <td style="text-align:center;">${drvPill(it.name)}<div class="pax">${it.pax}명</div>${(!isCancPick && (parseInt(it.pax, 10) || 0) > 14) ? `<div style="color:#EF4444;font-size:9.5px;font-weight:900;line-height:1.1;">정원 초과</div>` : ""}</td>
       <td style="text-align:center;"><div class="st-top"><span class="st ${badgeClass(dispSt)}">${badgeLbl}</span>${gpsOffHtml}</div>${cpBadgeHtml}${extra}</td>
@@ -4246,31 +4203,6 @@ setInterval(() => {
   }
   ["scroll", "mousemove", "wheel", "mousedown", "keydown", "touchstart"].forEach(ev => {
     window.addEventListener(ev, arm, { passive: true, capture: true });
-  });
-})();
-</script>
-<script>
-// 날짜·시계 5번 연속 탭 → 정길 님 폰 전용 '↩ 연계' 표시 ON/OFF 토글 (홈 화면 앱 지원)
-(function(){
-  let taps = 0, lastT = 0;
-  document.addEventListener("click", function(e){
-    const clk = e.target && e.target.closest && e.target.closest(".clock, #clk, #sub, .clock-box");
-    if (!clk) return;
-    const now = Date.now();
-    taps = (now - lastT < 1500) ? taps + 1 : 1;
-    lastT = now;
-    if (taps >= 5) {
-      taps = 0;
-      const on = localStorage.getItem("regent_dev") !== "1";
-      if (on) localStorage.setItem("regent_dev", "1");
-      else localStorage.removeItem("regent_dev");
-      const msg = document.createElement("div");
-      msg.textContent = on ? "↩ 연계 표시 ON (내 폰 전용)" : "연계 표시 OFF";
-      msg.style.cssText = "position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#0F172A;color:#5EEAD4;border:1px solid #14B8A6;padding:10px 18px;border-radius:12px;font-weight:900;font-size:13px;z-index:9999;box-shadow:0 6px 24px rgba(0,0,0,0.5);";
-      document.body.appendChild(msg);
-      setTimeout(() => msg.remove(), 2200);
-      if (typeof render === "function") render();
-    }
   });
 })();
 </script>
