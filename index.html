@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="리젠트 수송팀">
-<meta name="app-ver" content="20270102-1719">
+<meta name="app-ver" content="20270102-1725">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-rmj.png">
 <link rel="icon" type="image/png" href="icon-rmj.png">
@@ -4635,12 +4635,13 @@ setInterval(() => {
     else renderPin();
   }
 
-  // 더블탭(모바일) + 더블클릭(PC)
-  let _lastTapAt = 0, _lastTapId = "";
+  // 트리플탭 3번(모바일) + 트리플클릭 3번(PC)
+  let _tapCount = 0, _lastTapAt = 0, _lastTapId = "";
   ["b-dep", "b-arr"].forEach(tbId => {
     const tb = document.getElementById(tbId);
     if (!tb) return;
-    tb.addEventListener("dblclick", (e) => {
+    tb.addEventListener("click", (e) => {
+      if (e.detail !== 3) return;
       const tr = e.target && e.target.closest ? e.target.closest("tr[data-item-id]") : null;
       if (!tr) return;
       e.preventDefault();
@@ -4648,15 +4649,20 @@ setInterval(() => {
     });
     tb.addEventListener("touchend", (e) => {
       const tr = e.target && e.target.closest ? e.target.closest("tr[data-item-id]") : null;
-      if (!tr) return;
+      if (!tr) { _tapCount = 0; _lastTapId = ""; return; }
       const rid = tr.getAttribute("data-item-id") || "";
       const now = Date.now();
-      if (rid && rid === _lastTapId && (now - _lastTapAt) < 380) {
-        _lastTapAt = 0; _lastTapId = "";
+      if (rid && rid === _lastTapId && (now - _lastTapAt) < 550) {
+        _tapCount += 1;
+      } else {
+        _tapCount = 1;
+        _lastTapId = rid;
+      }
+      _lastTapAt = now;
+      if (_tapCount >= 3) {
+        _tapCount = 0; _lastTapId = ""; _lastTapAt = 0;
         e.preventDefault();
         openForRow(tr);
-      } else {
-        _lastTapAt = now; _lastTapId = rid;
       }
     }, { passive: false });
   });
